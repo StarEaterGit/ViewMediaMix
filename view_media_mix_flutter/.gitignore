@@ -9,6 +9,16 @@
 .history
 .svn/
 
+# local env
+**/.env
+**/.env.*
+
+# flutter google config
+view_media_mix_flutter/android/app/google-services.json
+
+# server secrets
+view_media_mix_server/config/passwords.yaml
+
 # IntelliJ related
 .env.android
 .env
