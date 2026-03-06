@@ -14,10 +14,19 @@ import 'package:serverpod/serverpod.dart' as _i1;
 import 'package:serverpod/protocol.dart' as _i2;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _i3;
+import 'package:serverpod_admin_server/serverpod_admin_server.dart' as _i4;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
-    as _i4;
-import 'greeting.dart' as _i5;
+    as _i5;
+import 'greeting.dart' as _i6;
+import 'shared/app_api_exception.dart' as _i7;
+import 'shared/app_bootstrap.dart' as _i8;
+import 'shared/user_profile/complete_profile_request.dart' as _i9;
+import 'shared/user_profile/user_profile_extra.dart' as _i10;
 export 'greeting.dart';
+export 'shared/app_api_exception.dart';
+export 'shared/app_bootstrap.dart';
+export 'shared/user_profile/complete_profile_request.dart';
+export 'shared/user_profile/user_profile_extra.dart';
 
 class Protocol extends _i1.SerializationManagerServer {
   Protocol._();
@@ -27,8 +36,121 @@ class Protocol extends _i1.SerializationManagerServer {
   static final Protocol _instance = Protocol._();
 
   static final List<_i2.TableDefinition> targetTableDefinitions = [
+    _i2.TableDefinition(
+      name: 'user_profile_extra',
+      dartName: 'UserProfileExtra',
+      schema: 'public',
+      module: 'view_media_mix',
+      columns: [
+        _i2.ColumnDefinition(
+          name: 'id',
+          columnType: _i2.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'nextval(\'user_profile_extra_id_seq\'::regclass)',
+        ),
+        _i2.ColumnDefinition(
+          name: 'authUserId',
+          columnType: _i2.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _i2.ColumnDefinition(
+          name: 'nickname',
+          columnType: _i2.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _i2.ColumnDefinition(
+          name: 'nicknameNormalized',
+          columnType: _i2.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _i2.ColumnDefinition(
+          name: 'countryCode',
+          columnType: _i2.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _i2.ColumnDefinition(
+          name: 'birthDate',
+          columnType: _i2.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _i2.ColumnDefinition(
+          name: 'preferredLocale',
+          columnType: _i2.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _i2.ColumnDefinition(
+          name: 'isCompleted',
+          columnType: _i2.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+        ),
+        _i2.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _i2.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _i2.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _i2.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _i2.IndexDefinition(
+          indexName: 'user_profile_extra_pkey',
+          tableSpace: null,
+          elements: [
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'id',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: true,
+        ),
+        _i2.IndexDefinition(
+          indexName: 'auth_user_id_unique_idx',
+          tableSpace: null,
+          elements: [
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'authUserId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _i2.IndexDefinition(
+          indexName: 'nickname_normalized_unique_idx',
+          tableSpace: null,
+          elements: [
+            _i2.IndexElementDefinition(
+              type: _i2.IndexElementDefinitionType.column,
+              definition: 'nicknameNormalized',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     ..._i3.Protocol.targetTableDefinitions,
     ..._i4.Protocol.targetTableDefinitions,
+    ..._i5.Protocol.targetTableDefinitions,
     ..._i2.Protocol.targetTableDefinitions,
   ];
 
@@ -59,17 +181,45 @@ class Protocol extends _i1.SerializationManagerServer {
       }
     }
 
-    if (t == _i5.Greeting) {
-      return _i5.Greeting.fromJson(data) as T;
+    if (t == _i6.Greeting) {
+      return _i6.Greeting.fromJson(data) as T;
     }
-    if (t == _i1.getType<_i5.Greeting?>()) {
-      return (data != null ? _i5.Greeting.fromJson(data) : null) as T;
+    if (t == _i7.AppApiException) {
+      return _i7.AppApiException.fromJson(data) as T;
+    }
+    if (t == _i8.AppBootstrap) {
+      return _i8.AppBootstrap.fromJson(data) as T;
+    }
+    if (t == _i9.CompleteProfileRequest) {
+      return _i9.CompleteProfileRequest.fromJson(data) as T;
+    }
+    if (t == _i10.UserProfileExtra) {
+      return _i10.UserProfileExtra.fromJson(data) as T;
+    }
+    if (t == _i1.getType<_i6.Greeting?>()) {
+      return (data != null ? _i6.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i7.AppApiException?>()) {
+      return (data != null ? _i7.AppApiException.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i8.AppBootstrap?>()) {
+      return (data != null ? _i8.AppBootstrap.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i9.CompleteProfileRequest?>()) {
+      return (data != null ? _i9.CompleteProfileRequest.fromJson(data) : null)
+          as T;
+    }
+    if (t == _i1.getType<_i10.UserProfileExtra?>()) {
+      return (data != null ? _i10.UserProfileExtra.fromJson(data) : null) as T;
     }
     try {
       return _i3.Protocol().deserialize<T>(data, t);
     } on _i1.DeserializationTypeNotFoundException catch (_) {}
     try {
       return _i4.Protocol().deserialize<T>(data, t);
+    } on _i1.DeserializationTypeNotFoundException catch (_) {}
+    try {
+      return _i5.Protocol().deserialize<T>(data, t);
     } on _i1.DeserializationTypeNotFoundException catch (_) {}
     try {
       return _i2.Protocol().deserialize<T>(data, t);
@@ -79,7 +229,11 @@ class Protocol extends _i1.SerializationManagerServer {
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
-      _i5.Greeting => 'Greeting',
+      _i6.Greeting => 'Greeting',
+      _i7.AppApiException => 'AppApiException',
+      _i8.AppBootstrap => 'AppBootstrap',
+      _i9.CompleteProfileRequest => 'CompleteProfileRequest',
+      _i10.UserProfileExtra => 'UserProfileExtra',
       _ => null,
     };
   }
@@ -97,8 +251,16 @@ class Protocol extends _i1.SerializationManagerServer {
     }
 
     switch (data) {
-      case _i5.Greeting():
+      case _i6.Greeting():
         return 'Greeting';
+      case _i7.AppApiException():
+        return 'AppApiException';
+      case _i8.AppBootstrap():
+        return 'AppBootstrap';
+      case _i9.CompleteProfileRequest():
+        return 'CompleteProfileRequest';
+      case _i10.UserProfileExtra():
+        return 'UserProfileExtra';
     }
     className = _i2.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -109,6 +271,10 @@ class Protocol extends _i1.SerializationManagerServer {
       return 'serverpod_auth_idp.$className';
     }
     className = _i4.Protocol().getClassNameForObject(data);
+    if (className != null) {
+      return 'serverpod_admin.$className';
+    }
+    className = _i5.Protocol().getClassNameForObject(data);
     if (className != null) {
       return 'serverpod_auth_core.$className';
     }
@@ -122,7 +288,19 @@ class Protocol extends _i1.SerializationManagerServer {
       return super.deserializeByClassName(data);
     }
     if (dataClassName == 'Greeting') {
-      return deserialize<_i5.Greeting>(data['data']);
+      return deserialize<_i6.Greeting>(data['data']);
+    }
+    if (dataClassName == 'AppApiException') {
+      return deserialize<_i7.AppApiException>(data['data']);
+    }
+    if (dataClassName == 'AppBootstrap') {
+      return deserialize<_i8.AppBootstrap>(data['data']);
+    }
+    if (dataClassName == 'CompleteProfileRequest') {
+      return deserialize<_i9.CompleteProfileRequest>(data['data']);
+    }
+    if (dataClassName == 'UserProfileExtra') {
+      return deserialize<_i10.UserProfileExtra>(data['data']);
     }
     if (dataClassName.startsWith('serverpod.')) {
       data['className'] = dataClassName.substring(10);
@@ -132,9 +310,13 @@ class Protocol extends _i1.SerializationManagerServer {
       data['className'] = dataClassName.substring(19);
       return _i3.Protocol().deserializeByClassName(data);
     }
+    if (dataClassName.startsWith('serverpod_admin.')) {
+      data['className'] = dataClassName.substring(16);
+      return _i4.Protocol().deserializeByClassName(data);
+    }
     if (dataClassName.startsWith('serverpod_auth_core.')) {
       data['className'] = dataClassName.substring(20);
-      return _i4.Protocol().deserializeByClassName(data);
+      return _i5.Protocol().deserializeByClassName(data);
     }
     return super.deserializeByClassName(data);
   }
@@ -154,10 +336,20 @@ class Protocol extends _i1.SerializationManagerServer {
       }
     }
     {
+      var table = _i5.Protocol().getTableForType(t);
+      if (table != null) {
+        return table;
+      }
+    }
+    {
       var table = _i2.Protocol().getTableForType(t);
       if (table != null) {
         return table;
       }
+    }
+    switch (t) {
+      case _i10.UserProfileExtra:
+        return _i10.UserProfileExtra.t;
     }
     return null;
   }

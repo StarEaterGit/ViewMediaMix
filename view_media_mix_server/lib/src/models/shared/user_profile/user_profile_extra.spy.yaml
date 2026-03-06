@@ -1,0 +1,20 @@
+class: UserProfileExtra
+table: user_profile_extra
+fields:
+  authUserId: UuidValue
+  nickname: String?
+  nicknameNormalized: String?
+  countryCode: String?
+  birthDate: DateTime?
+  preferredLocale: String?
+  isCompleted: bool
+  createdAt: DateTime
+  updatedAt: DateTime
+
+indexes:
+  auth_user_id_unique_idx:
+    fields: authUserId
+    unique: true
+  nickname_normalized_unique_idx:
+    fields: nicknameNormalized
+    unique: true

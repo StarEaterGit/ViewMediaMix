@@ -1,0 +1,5 @@
+exception: AppApiException
+fields:
+  code: String
+  messageKey: String
+  params: Map<String, String>?

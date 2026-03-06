@@ -1,0 +1,7 @@
+class: AppBootstrap
+fields:
+  authUserId: String
+  profileCompleted: bool
+  preferredLocale: String
+  nickname: String?
+  countryCode: String?

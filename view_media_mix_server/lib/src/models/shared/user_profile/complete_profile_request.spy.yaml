@@ -1,0 +1,6 @@
+class: CompleteProfileRequest
+fields:
+  nickname: String
+  countryCode: String
+  birthDate: DateTime
+  preferredLocale: String?

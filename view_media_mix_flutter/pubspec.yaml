@@ -31,6 +31,15 @@ dependencies:
     path: ../view_media_mix_client
   serverpod_flutter: 3.0.1
   serverpod_auth_idp_flutter: 3.0.1
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.8
+  shared_preferences: ^2.5.4
+  intl: any
+  pinput: ^6.0.2
+  country_picker: ^2.0.27
+  flutter_svg: ^2.2.3
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_lints: '>=3.0.0 <7.0.0'
@@ -42,7 +51,7 @@ dev_dependencies:
 
 # The following section is specific to Flutter.
 flutter:
-
+  generate: true
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

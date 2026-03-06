@@ -1,0 +1,63 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../core/client/serverpod_client_factory.dart';
+import '../core/settings/app_settings_cubit.dart';
+import '../core/settings/settings_repository.dart';
+import '../features/auth/data/auth_repository.dart';
+import '../features/profile_setup/data/profile_repository.dart';
+import '../features/session/bloc/session_bloc.dart';
+import '../features/session/bloc/session_event.dart';
+import '../features/session/data/bootstrap_repository.dart';
+import '../features/session/data/session_repository.dart';
+
+class AppProviders extends StatelessWidget {
+  const AppProviders({
+    super.key,
+    required this.child,
+    required this.settingsRepository,
+    required this.clientFactory,
+  });
+
+  final Widget child;
+  final SettingsRepository settingsRepository;
+  final ServerpodClientFactory clientFactory;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(value: clientFactory),
+        RepositoryProvider.value(value: settingsRepository),
+        RepositoryProvider(
+          create: (_) => SessionRepository(clientFactory),
+        ),
+        RepositoryProvider(
+          create: (_) => BootstrapRepository(clientFactory),
+        ),
+        RepositoryProvider(
+          create: (_) => AuthRepository(clientFactory),
+        ),
+        RepositoryProvider(
+          create: (_) => ProfileRepository(clientFactory),
+        ),
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) => AppSettingsCubit(
+              context.read<SettingsRepository>(),
+            )..restore(),
+          ),
+          BlocProvider(
+            create: (context) => SessionBloc(
+              sessionRepository: context.read<SessionRepository>(),
+              bootstrapRepository: context.read<BootstrapRepository>(),
+            )..add(const SessionStarted()),
+          ),
+        ],
+        child: child,
+      ),
+    );
+  }
+}

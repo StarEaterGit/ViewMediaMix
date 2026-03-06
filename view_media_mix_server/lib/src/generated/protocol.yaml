@@ -1,3 +1,5 @@
+appBootstrap:
+  - get:
 emailIdp:
   - login:
   - startRegistration:
@@ -6,7 +8,20 @@ emailIdp:
   - startPasswordReset:
   - verifyPasswordResetCode:
   - finishPasswordReset:
+googleIdp:
+  - login:
 jwtRefresh:
   - refreshAccessToken:
+nickname:
+  - isAvailable:
+profile:
+  - getMyProfile:
+  - completeProfile:
+userProfileEdit:
+  - removeUserImage:
+  - setUserImage:
+  - changeUserName:
+  - changeFullName:
+  - get:
 greeting:
   - hello:
