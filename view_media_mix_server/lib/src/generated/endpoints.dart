@@ -19,7 +19,7 @@ import '../endpoints/nickname_endpoint.dart' as _i6;
 import '../endpoints/profile_endpoint.dart' as _i7;
 import '../endpoints/user_profile_edit_endpoint.dart' as _i8;
 import '../greeting_endpoint.dart' as _i9;
-import 'package:view_media_mix_server/src/generated/shared/user_profile/complete_profile_request.dart'
+import 'package:view_media_mix_server/src/generated/user_profile/complete_profile_request.dart'
     as _i10;
 import 'dart:typed_data' as _i11;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'

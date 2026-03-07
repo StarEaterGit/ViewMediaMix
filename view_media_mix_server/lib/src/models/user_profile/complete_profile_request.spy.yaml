@@ -1,4 +1,5 @@
 class: CompleteProfileRequest
+immutable: true
 fields:
   nickname: String
   countryCode: String

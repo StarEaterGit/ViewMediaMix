@@ -1,0 +1,17 @@
+class: MediaTranslation
+serverOnly: true
+table: media_translation
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  media: MediaItem?, relation(onDelete=Cascade)
+  locale: String
+  title: String
+  shortDescription: String?
+  fullDescription: String?
+
+indexes:
+  media_translation_unique_idx:
+    fields: mediaId, locale
+    unique: true
+  media_translation_title_idx:
+    fields: title

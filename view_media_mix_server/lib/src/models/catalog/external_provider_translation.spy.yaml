@@ -1,0 +1,13 @@
+class: ExternalProviderTranslation
+serverOnly: true
+table: external_provider_translation
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  provider: ExternalProvider?, relation(onDelete=Cascade)
+  locale: String
+  name: String
+
+indexes:
+  external_provider_translation_unique_idx:
+    fields: providerId, locale
+    unique: true

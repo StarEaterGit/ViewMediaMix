@@ -1,0 +1,17 @@
+class: MediaAlias
+serverOnly: true
+table: media_alias
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  media: MediaItem?, relation(onDelete=Cascade)
+  locale: String?
+  alias: String
+  isOriginal: bool, default=false
+  isSearchable: bool, default=true
+  priority: int, default=0
+
+indexes:
+  media_alias_alias_idx:
+    fields: alias
+  media_alias_media_priority_idx:
+    fields: mediaId, priority

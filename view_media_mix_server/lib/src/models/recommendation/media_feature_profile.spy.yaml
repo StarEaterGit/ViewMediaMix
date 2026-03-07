@@ -1,0 +1,13 @@
+class: MediaFeatureProfile
+serverOnly: true
+table: media_feature_profile
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  media: MediaItem?, relation(onDelete=Cascade)
+  featureVectorJson: String
+  updatedAt: DateTime, default=now
+
+indexes:
+  media_feature_profile_media_unique_idx:
+    fields: mediaId
+    unique: true

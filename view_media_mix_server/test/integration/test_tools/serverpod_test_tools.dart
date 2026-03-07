@@ -19,9 +19,9 @@ import 'package:view_media_mix_server/src/generated/shared/app_bootstrap.dart'
     as _i4;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _i5;
-import 'package:view_media_mix_server/src/generated/shared/user_profile/user_profile_extra.dart'
+import 'package:view_media_mix_server/src/generated/shared/current_user_profile.dart'
     as _i6;
-import 'package:view_media_mix_server/src/generated/shared/user_profile/complete_profile_request.dart'
+import 'package:view_media_mix_server/src/generated/user_profile/complete_profile_request.dart'
     as _i7;
 import 'dart:typed_data' as _i8;
 import 'package:view_media_mix_server/src/generated/greeting.dart' as _i9;
@@ -620,7 +620,7 @@ class _ProfileEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i6.UserProfileExtra> getMyProfile(
+  _i3.Future<_i6.CurrentUserProfile> getMyProfile(
     _i1.TestSessionBuilder sessionBuilder,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -642,7 +642,7 @@ class _ProfileEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i6.UserProfileExtra>);
+                as _i3.Future<_i6.CurrentUserProfile>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -650,7 +650,7 @@ class _ProfileEndpoint {
     });
   }
 
-  _i3.Future<_i6.UserProfileExtra> completeProfile(
+  _i3.Future<_i6.CurrentUserProfile> completeProfile(
     _i1.TestSessionBuilder sessionBuilder,
     _i7.CompleteProfileRequest input,
   ) async {
@@ -673,7 +673,7 @@ class _ProfileEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i6.UserProfileExtra>);
+                as _i3.Future<_i6.CurrentUserProfile>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

@@ -1,0 +1,17 @@
+class: MediaExternalLink
+serverOnly: true
+table: media_external_link
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  media: MediaItem?, relation(onDelete=Cascade)
+  provider: ExternalProvider?, relation(onDelete=Cascade)
+  url: String
+  countryCode: String?
+  label: String?
+  sortOrder: int, default=0
+
+indexes:
+  media_external_link_media_sort_idx:
+    fields: mediaId, sortOrder
+  media_external_link_provider_idx:
+    fields: providerId

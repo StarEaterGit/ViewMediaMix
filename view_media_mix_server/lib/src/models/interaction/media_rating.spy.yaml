@@ -1,0 +1,17 @@
+class: MediaRating
+serverOnly: true
+table: media_rating
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  media: MediaItem?, relation(onDelete=Cascade)
+  userProfile: UserProfileExtra?, relation(onDelete=Cascade)
+  score: int
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  media_rating_media_user_unique_idx:
+    fields: mediaId, userProfileId
+    unique: true
+  media_rating_user_profile_idx:
+    fields: userProfileId

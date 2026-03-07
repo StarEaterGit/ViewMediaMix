@@ -1,0 +1,25 @@
+class: UserMediaState
+serverOnly: true
+table: user_media_state
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  userProfile: UserProfileExtra?, relation(onDelete=Cascade)
+  media: MediaItem?, relation(onDelete=Cascade)
+  isFavorite: bool, default=false
+  isHidden: bool, default=false
+  excludeFromRecommendations: bool, default=false
+  lastViewedAt: DateTime?
+  recommendationShownAt: DateTime?
+  recommendationConsumedAt: DateTime?
+  updatedAt: DateTime, default=now
+
+indexes:
+  user_media_state_user_media_unique_idx:
+    fields: userProfileId, mediaId
+    unique: true
+  user_media_state_user_last_viewed_idx:
+    fields: userProfileId, lastViewedAt
+  user_media_state_user_favorite_idx:
+    fields: userProfileId, isFavorite
+  user_media_state_user_hidden_idx:
+    fields: userProfileId, isHidden

@@ -1,0 +1,12 @@
+class: MediaFrame
+serverOnly: true
+table: media_frame
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  media: MediaItem?, relation(onDelete=Cascade)
+  imageUrl: String
+  sortOrder: int, default=0
+
+indexes:
+  media_frame_media_sort_idx:
+    fields: mediaId, sortOrder

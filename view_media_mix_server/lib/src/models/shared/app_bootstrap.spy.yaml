@@ -1,4 +1,5 @@
 class: AppBootstrap
+immutable: true
 fields:
   authUserId: String
   profileCompleted: bool

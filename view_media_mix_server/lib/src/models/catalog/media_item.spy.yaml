@@ -1,0 +1,26 @@
+class: MediaItem
+serverOnly: true
+table: media_item
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  mediaType: MediaType?, relation(onDelete=Restrict)
+  defaultLocale: String
+  releaseYear: int?
+  defaultAgeRatingMin: int, default=0
+  trailerUrl: String?
+  posterUrl: String?
+  averageRating: double, default=0
+  ratingsCount: int, default=0
+  commentsCount: int, default=0
+  popularityScore: double, default=0
+  isPublished: bool, default=false
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  media_item_media_type_published_idx:
+    fields: mediaTypeId, isPublished
+  media_item_popularity_score_idx:
+    fields: popularityScore
+  media_item_release_year_idx:
+    fields: releaseYear

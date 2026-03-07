@@ -38,7 +38,20 @@ services:
     command: redis-server --requirepass "lgowMY3Ap8Si61xfnXUVbyiJVhxxROTQ"
     environment:
       - REDIS_REPLICATION_MODE=master
+  minio:
+    image: minio/minio:latest
+    container_name: view_media_mix_minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
 
 volumes:
+  minio_data:
   view_media_mix_data:
   view_media_mix_test_data:

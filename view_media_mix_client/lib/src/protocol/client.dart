@@ -18,9 +18,9 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _i4;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _i5;
-import 'package:view_media_mix_client/src/protocol/shared/user_profile/user_profile_extra.dart'
+import 'package:view_media_mix_client/src/protocol/shared/current_user_profile.dart'
     as _i6;
-import 'package:view_media_mix_client/src/protocol/shared/user_profile/complete_profile_request.dart'
+import 'package:view_media_mix_client/src/protocol/user_profile/complete_profile_request.dart'
     as _i7;
 import 'dart:typed_data' as _i8;
 import 'package:view_media_mix_client/src/protocol/greeting.dart' as _i9;
@@ -303,16 +303,16 @@ class EndpointProfile extends _i1.EndpointRef {
   @override
   String get name => 'profile';
 
-  _i2.Future<_i6.UserProfileExtra> getMyProfile() =>
-      caller.callServerEndpoint<_i6.UserProfileExtra>(
+  _i2.Future<_i6.CurrentUserProfile> getMyProfile() =>
+      caller.callServerEndpoint<_i6.CurrentUserProfile>(
         'profile',
         'getMyProfile',
         {},
       );
 
-  _i2.Future<_i6.UserProfileExtra> completeProfile(
+  _i2.Future<_i6.CurrentUserProfile> completeProfile(
     _i7.CompleteProfileRequest input,
-  ) => caller.callServerEndpoint<_i6.UserProfileExtra>(
+  ) => caller.callServerEndpoint<_i6.CurrentUserProfile>(
     'profile',
     'completeProfile',
     {'input': input},

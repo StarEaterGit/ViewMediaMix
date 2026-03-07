@@ -1,0 +1,22 @@
+class: UserRecommendation
+serverOnly: true
+table: user_recommendation
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  batch: RecommendationBatch?, relation(onDelete=Cascade)
+  userProfile: UserProfileExtra?, relation(onDelete=Cascade)
+  media: MediaItem?, relation(onDelete=Cascade)
+  algorithm: String
+  score: double
+  reasonCode: String?
+  generatedAt: DateTime, default=now
+  shownAt: DateTime?
+  clickedAt: DateTime?
+  dismissedAt: DateTime?
+
+indexes:
+  user_recommendation_batch_media_unique_idx:
+    fields: batchId, mediaId
+    unique: true
+  user_recommendation_user_generated_idx:
+    fields: userProfileId, generatedAt

@@ -1,20 +1,22 @@
 class: UserProfileExtra
+serverOnly: true
 table: user_profile_extra
 fields:
+  id: UuidValue?, defaultPersist=random_v7
   authUserId: UuidValue
   nickname: String?
   nicknameNormalized: String?
   countryCode: String?
   birthDate: DateTime?
   preferredLocale: String?
-  isCompleted: bool
-  createdAt: DateTime
-  updatedAt: DateTime
+  isCompleted: bool, default=false
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
 
 indexes:
-  auth_user_id_unique_idx:
+  user_profile_extra_auth_user_id_unique_idx:
     fields: authUserId
     unique: true
-  nickname_normalized_unique_idx:
+  user_profile_extra_nickname_normalized_unique_idx:
     fields: nicknameNormalized
     unique: true

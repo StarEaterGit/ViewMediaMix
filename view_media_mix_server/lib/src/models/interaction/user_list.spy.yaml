@@ -1,0 +1,19 @@
+class: UserList
+serverOnly: true
+table: user_list
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  userProfile: UserProfileExtra?, relation(onDelete=Cascade)
+  name: String
+  nameNormalized: String
+  description: String?
+  isPinned: bool, default=false
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  user_list_user_name_unique_idx:
+    fields: userProfileId, nameNormalized
+    unique: true
+  user_list_user_pinned_idx:
+    fields: userProfileId, isPinned

@@ -1,0 +1,14 @@
+class: UserTasteProfile
+serverOnly: true
+table: user_taste_profile
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  userProfile: UserProfileExtra?, relation(onDelete=Cascade)
+  genresWeightsJson: String
+  typesWeightsJson: String
+  updatedAt: DateTime, default=now
+
+indexes:
+  user_taste_profile_user_unique_idx:
+    fields: userProfileId
+    unique: true

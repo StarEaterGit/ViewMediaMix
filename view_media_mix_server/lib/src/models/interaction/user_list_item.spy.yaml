@@ -1,0 +1,17 @@
+class: UserListItem
+serverOnly: true
+table: user_list_item
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  list: UserList?, relation(onDelete=Cascade)
+  media: MediaItem?, relation(onDelete=Cascade)
+  addedAt: DateTime, default=now
+  sortOrder: int, default=0
+  note: String?
+
+indexes:
+  user_list_item_list_media_unique_idx:
+    fields: listId, mediaId
+    unique: true
+  user_list_item_list_sort_idx:
+    fields: listId, sortOrder

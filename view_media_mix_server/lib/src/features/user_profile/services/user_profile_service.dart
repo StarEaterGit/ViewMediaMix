@@ -75,6 +75,18 @@ class UserProfileService {
     return inserted;
   }
 
+  CurrentUserProfile toCurrentUserProfile(UserProfileExtra profile) {
+    return CurrentUserProfile(
+      id: profile.id.toString(),
+      authUserId: profile.authUserId.toString(),
+      nickname: profile.nickname,
+      countryCode: profile.countryCode,
+      birthDate: profile.birthDate,
+      preferredLocale: profile.preferredLocale,
+      isCompleted: profile.isCompleted,
+    );
+  }
+
   Future<bool> isNicknameAvailable(
       Session session,
       String nickname, {
@@ -95,7 +107,7 @@ class UserProfileService {
     return false;
   }
 
-  Future<UserProfileExtra> completeProfile(
+  Future<CurrentUserProfile> completeProfile(
       Session session,
       CompleteProfileRequest input,
       ) async {
@@ -135,7 +147,7 @@ class UserProfileService {
 
     await UserProfileExtra.db.updateRow(session, updated);
 
-    return updated;
+    return toCurrentUserProfile(updated);
   }
 
   bool _isProfileCompleted(UserProfileExtra profile) {

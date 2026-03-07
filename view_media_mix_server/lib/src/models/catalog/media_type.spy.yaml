@@ -1,0 +1,15 @@
+class: MediaType
+serverOnly: true
+table: media_type
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  code: String
+  isActive: bool, default=true
+  sortOrder: int, default=0
+
+indexes:
+  media_type_code_unique_idx:
+    fields: code
+    unique: true
+  media_type_active_sort_idx:
+    fields: isActive, sortOrder

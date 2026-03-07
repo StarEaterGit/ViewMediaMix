@@ -1,0 +1,10 @@
+class: CurrentUserProfile
+immutable: true
+fields:
+  id: String
+  authUserId: String
+  nickname: String?
+  countryCode: String?
+  birthDate: DateTime?
+  preferredLocale: String?
+  isCompleted: bool

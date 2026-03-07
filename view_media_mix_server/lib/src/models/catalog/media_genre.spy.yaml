@@ -1,0 +1,16 @@
+class: MediaGenre
+serverOnly: true
+table: media_genre
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  media: MediaItem?, relation(onDelete=Cascade)
+  genre: Genre?, relation(onDelete=Cascade)
+  isPrimary: bool, default=false
+  weight: int, default=0
+
+indexes:
+  media_genre_media_genre_unique_idx:
+    fields: mediaId, genreId
+    unique: true
+  media_genre_genre_idx:
+    fields: genreId

@@ -1,0 +1,16 @@
+class: MediaCountryPolicy
+serverOnly: true
+table: media_country_policy
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  media: MediaItem?, relation(onDelete=Cascade)
+  countryCode: String
+  isBlocked: bool, default=false
+  minAgeOverride: int?
+
+indexes:
+  media_country_policy_unique_idx:
+    fields: mediaId, countryCode
+    unique: true
+  media_country_policy_country_idx:
+    fields: countryCode

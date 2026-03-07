@@ -1,0 +1,13 @@
+class: ExternalProvider
+serverOnly: true
+table: external_provider
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  code: String
+  providerType: String
+  isActive: bool, default=true
+
+indexes:
+  external_provider_code_unique_idx:
+    fields: code
+    unique: true

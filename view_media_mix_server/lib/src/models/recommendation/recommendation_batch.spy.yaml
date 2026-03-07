@@ -1,0 +1,13 @@
+class: RecommendationBatch
+serverOnly: true
+table: recommendation_batch
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  userProfile: UserProfileExtra?, relation(onDelete=Cascade)
+  algorithm: String
+  algorithmVersion: String
+  generatedAt: DateTime, default=now
+
+indexes:
+  recommendation_batch_user_generated_idx:
+    fields: userProfileId, generatedAt

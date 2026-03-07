@@ -9,11 +9,12 @@ class ProfileEndpoint extends Endpoint {
 
   final _service = UserProfileService();
 
-  Future<UserProfileExtra> getMyProfile(Session session) {
-    return _service.getMyProfile(session);
+  Future<CurrentUserProfile> getMyProfile(Session session) async {
+    final profile = await _service.getMyProfile(session);
+    return _service.toCurrentUserProfile(profile);
   }
 
-  Future<UserProfileExtra> completeProfile(
+  Future<CurrentUserProfile> completeProfile(
       Session session,
       CompleteProfileRequest input,
       ) {

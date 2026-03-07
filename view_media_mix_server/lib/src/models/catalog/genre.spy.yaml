@@ -1,0 +1,16 @@
+class: Genre
+serverOnly: true
+table: genre
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  code: String
+  isActive: bool, default=true
+  sortOrder: int, default=0
+  isSensitiveGenre: bool, default=false
+
+indexes:
+  genre_code_unique_idx:
+    fields: code
+    unique: true
+  genre_active_sort_idx:
+    fields: isActive, sortOrder

@@ -12,9 +12,10 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
 
+@_i1.immutable
 abstract class AppBootstrap
     implements _i1.SerializableModel, _i1.ProtocolSerialization {
-  AppBootstrap._({
+  const AppBootstrap._({
     required this.authUserId,
     required this.profileCompleted,
     required this.preferredLocale,
@@ -22,7 +23,7 @@ abstract class AppBootstrap
     this.countryCode,
   });
 
-  factory AppBootstrap({
+  const factory AppBootstrap({
     required String authUserId,
     required bool profileCompleted,
     required String preferredLocale,
@@ -40,15 +41,15 @@ abstract class AppBootstrap
     );
   }
 
-  String authUserId;
+  final String authUserId;
 
-  bool profileCompleted;
+  final bool profileCompleted;
 
-  String preferredLocale;
+  final String preferredLocale;
 
-  String? nickname;
+  final String? nickname;
 
-  String? countryCode;
+  final String? countryCode;
 
   /// Returns a shallow copy of this [AppBootstrap]
   /// with some or all fields replaced by the given arguments.
@@ -60,6 +61,53 @@ abstract class AppBootstrap
     String? nickname,
     String? countryCode,
   });
+  @override
+  bool operator ==(Object other) {
+    return identical(
+          other,
+          this,
+        ) ||
+        other.runtimeType == runtimeType &&
+            other is AppBootstrap &&
+            (identical(
+                  other.authUserId,
+                  authUserId,
+                ) ||
+                other.authUserId == authUserId) &&
+            (identical(
+                  other.profileCompleted,
+                  profileCompleted,
+                ) ||
+                other.profileCompleted == profileCompleted) &&
+            (identical(
+                  other.preferredLocale,
+                  preferredLocale,
+                ) ||
+                other.preferredLocale == preferredLocale) &&
+            (identical(
+                  other.nickname,
+                  nickname,
+                ) ||
+                other.nickname == nickname) &&
+            (identical(
+                  other.countryCode,
+                  countryCode,
+                ) ||
+                other.countryCode == countryCode);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      authUserId,
+      profileCompleted,
+      preferredLocale,
+      nickname,
+      countryCode,
+    );
+  }
+
   @override
   Map<String, dynamic> toJson() {
     return {
@@ -93,7 +141,7 @@ abstract class AppBootstrap
 class _Undefined {}
 
 class _AppBootstrapImpl extends AppBootstrap {
-  _AppBootstrapImpl({
+  const _AppBootstrapImpl({
     required String authUserId,
     required bool profileCompleted,
     required String preferredLocale,

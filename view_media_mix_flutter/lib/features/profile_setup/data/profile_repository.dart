@@ -11,7 +11,7 @@ class ProfileRepository {
     return _clientFactory.client.nickname.isAvailable(nickname);
   }
 
-  Future<UserProfileExtra> completeProfile({
+  Future<CurrentUserProfile> completeProfile({
     required String nickname,
     required String countryCode,
     required DateTime birthDate,

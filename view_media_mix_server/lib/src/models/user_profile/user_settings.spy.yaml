@@ -1,0 +1,16 @@
+class: UserSettings
+serverOnly: true
+table: user_settings
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  userProfile: UserProfileExtra?, relation(onDelete=Cascade)
+  themeMode: String, default='system'
+  interfaceLocale: String, default='ru'
+  showSensitiveGenres: bool, default=false
+  recommendationAlgorithm: String, default='auto'
+  updatedAt: DateTime, default=now
+
+indexes:
+  user_settings_user_profile_id_unique_idx:
+    fields: userProfileId
+    unique: true

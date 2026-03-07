@@ -1,0 +1,14 @@
+class: GenreTranslation
+serverOnly: true
+table: genre_translation
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  genre: Genre?, relation(onDelete=Cascade)
+  locale: String
+  name: String
+  description: String?
+
+indexes:
+  genre_translation_unique_idx:
+    fields: genreId, locale
+    unique: true
