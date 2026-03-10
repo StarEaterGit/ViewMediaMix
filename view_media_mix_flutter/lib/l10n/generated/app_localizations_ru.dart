@@ -175,4 +175,53 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorPasswordsDoNotMatch => 'Пароли не совпадают.';
+
+  @override
+  String get homeScreenTitle => 'Главная';
+
+  @override
+  String get homeTab => 'Новинки';
+
+  @override
+  String get searchTab => 'Поиск';
+
+  @override
+  String get recommendationsTab => 'Подборки';
+
+  @override
+  String get listsTab => 'Списки';
+
+  @override
+  String get profileTab => 'Профиль';
+
+  @override
+  String get homeSectionTrending => 'В тренде';
+
+  @override
+  String get homeSectionNewGames => 'Новые игры';
+
+  @override
+  String get homeSectionNewMovies => 'Новые фильмы';
+
+  @override
+  String get homeSectionNewBooks => 'Новые книги';
+
+  @override
+  String get homeSectionNewAnime => 'Новое аниме';
+
+  @override
+  String get comingSoonTitle => 'Скоро здесь';
+
+  @override
+  String get comingSoonSubtitle => 'Экран уже зарезервирован под функционал.';
+
+  @override
+  String get retryButton => 'Повторить';
+
+  @override
+  String get quickSettingsTitle => 'Быстрые настройки';
+
+  @override
+  String get quickSettingsSubtitle =>
+      'Временно доступны на главной. Позже перенесём их в отдельную вкладку.';
 }

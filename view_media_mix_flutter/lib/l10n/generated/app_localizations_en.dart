@@ -177,4 +177,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorPasswordsDoNotMatch => 'Passwords do not match.';
+
+  @override
+  String get homeScreenTitle => 'Home';
+
+  @override
+  String get homeTab => 'Home';
+
+  @override
+  String get searchTab => 'Search';
+
+  @override
+  String get recommendationsTab => 'Picks';
+
+  @override
+  String get listsTab => 'Lists';
+
+  @override
+  String get profileTab => 'Profile';
+
+  @override
+  String get homeSectionTrending => 'Trending now';
+
+  @override
+  String get homeSectionNewGames => 'New games';
+
+  @override
+  String get homeSectionNewMovies => 'New movies';
+
+  @override
+  String get homeSectionNewBooks => 'New books';
+
+  @override
+  String get homeSectionNewAnime => 'New anime';
+
+  @override
+  String get comingSoonTitle => 'Coming soon';
+
+  @override
+  String get comingSoonSubtitle =>
+      'This screen is already reserved for future features.';
+
+  @override
+  String get retryButton => 'Retry';
+
+  @override
+  String get quickSettingsTitle => 'Quick settings';
+
+  @override
+  String get quickSettingsSubtitle =>
+      'Temporarily available on the home screen. Later they will move to a dedicated tab.';
 }

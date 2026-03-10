@@ -18,14 +18,16 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _i4;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _i5;
-import 'package:view_media_mix_client/src/protocol/shared/current_user_profile.dart'
+import 'package:view_media_mix_client/src/protocol/shared/home_feed_dto.dart'
     as _i6;
-import 'package:view_media_mix_client/src/protocol/user_profile/complete_profile_request.dart'
+import 'package:view_media_mix_client/src/protocol/shared/current_user_profile.dart'
     as _i7;
-import 'dart:typed_data' as _i8;
-import 'package:view_media_mix_client/src/protocol/greeting.dart' as _i9;
-import 'package:serverpod_admin_client/serverpod_admin_client.dart' as _i10;
-import 'protocol.dart' as _i11;
+import 'package:view_media_mix_client/src/protocol/user_profile/complete_profile_request.dart'
+    as _i8;
+import 'dart:typed_data' as _i9;
+import 'package:view_media_mix_client/src/protocol/greeting.dart' as _i10;
+import 'package:serverpod_admin_client/serverpod_admin_client.dart' as _i11;
+import 'protocol.dart' as _i12;
 
 /// {@category Endpoint}
 class EndpointAppBootstrap extends _i1.EndpointRef {
@@ -243,6 +245,21 @@ class EndpointGoogleIdp extends _i4.EndpointGoogleIdpBase {
   );
 }
 
+/// {@category Endpoint}
+class EndpointHomeFeed extends _i1.EndpointRef {
+  EndpointHomeFeed(_i1.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'homeFeed';
+
+  _i2.Future<_i6.HomeFeedDto> get() =>
+      caller.callServerEndpoint<_i6.HomeFeedDto>(
+        'homeFeed',
+        'get',
+        {},
+      );
+}
+
 /// By extending [RefreshJwtTokensEndpoint], the JWT token refresh endpoint
 /// is made available on the server and enables automatic token refresh on the client.
 /// {@category Endpoint}
@@ -303,16 +320,16 @@ class EndpointProfile extends _i1.EndpointRef {
   @override
   String get name => 'profile';
 
-  _i2.Future<_i6.CurrentUserProfile> getMyProfile() =>
-      caller.callServerEndpoint<_i6.CurrentUserProfile>(
+  _i2.Future<_i7.CurrentUserProfile> getMyProfile() =>
+      caller.callServerEndpoint<_i7.CurrentUserProfile>(
         'profile',
         'getMyProfile',
         {},
       );
 
-  _i2.Future<_i6.CurrentUserProfile> completeProfile(
-    _i7.CompleteProfileRequest input,
-  ) => caller.callServerEndpoint<_i6.CurrentUserProfile>(
+  _i2.Future<_i7.CurrentUserProfile> completeProfile(
+    _i8.CompleteProfileRequest input,
+  ) => caller.callServerEndpoint<_i7.CurrentUserProfile>(
     'profile',
     'completeProfile',
     {'input': input},
@@ -339,7 +356,7 @@ class EndpointUserProfileEdit extends _i5.EndpointUserProfileEditBase {
 
   /// Sets a new user image for the signed in user.
   @override
-  _i2.Future<_i5.UserProfileModel> setUserImage(_i8.ByteData image) =>
+  _i2.Future<_i5.UserProfileModel> setUserImage(_i9.ByteData image) =>
       caller.callServerEndpoint<_i5.UserProfileModel>(
         'userProfileEdit',
         'setUserImage',
@@ -384,8 +401,8 @@ class EndpointGreeting extends _i1.EndpointRef {
   String get name => 'greeting';
 
   /// Returns a personalized greeting message: "Hello {name}".
-  _i2.Future<_i9.Greeting> hello(String name) =>
-      caller.callServerEndpoint<_i9.Greeting>(
+  _i2.Future<_i10.Greeting> hello(String name) =>
+      caller.callServerEndpoint<_i10.Greeting>(
         'greeting',
         'hello',
         {'name': name},
@@ -395,13 +412,13 @@ class EndpointGreeting extends _i1.EndpointRef {
 class Modules {
   Modules(Client client) {
     serverpod_auth_idp = _i4.Caller(client);
-    serverpod_admin = _i10.Caller(client);
+    serverpod_admin = _i11.Caller(client);
     serverpod_auth_core = _i5.Caller(client);
   }
 
   late final _i4.Caller serverpod_auth_idp;
 
-  late final _i10.Caller serverpod_admin;
+  late final _i11.Caller serverpod_admin;
 
   late final _i5.Caller serverpod_auth_core;
 }
@@ -426,7 +443,7 @@ class Client extends _i1.ServerpodClientShared {
     bool? disconnectStreamsOnLostInternetConnection,
   }) : super(
          host,
-         _i11.Protocol(),
+         _i12.Protocol(),
          securityContext: securityContext,
          streamingConnectionTimeout: streamingConnectionTimeout,
          connectionTimeout: connectionTimeout,
@@ -438,6 +455,7 @@ class Client extends _i1.ServerpodClientShared {
     appBootstrap = EndpointAppBootstrap(this);
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
+    homeFeed = EndpointHomeFeed(this);
     jwtRefresh = EndpointJwtRefresh(this);
     nickname = EndpointNickname(this);
     profile = EndpointProfile(this);
@@ -451,6 +469,8 @@ class Client extends _i1.ServerpodClientShared {
   late final EndpointEmailIdp emailIdp;
 
   late final EndpointGoogleIdp googleIdp;
+
+  late final EndpointHomeFeed homeFeed;
 
   late final EndpointJwtRefresh jwtRefresh;
 
@@ -469,6 +489,7 @@ class Client extends _i1.ServerpodClientShared {
     'appBootstrap': appBootstrap,
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,
+    'homeFeed': homeFeed,
     'jwtRefresh': jwtRefresh,
     'nickname': nickname,
     'profile': profile,

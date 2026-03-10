@@ -1,0 +1,4 @@
+class: HomeFeedDto
+immutable: true
+fields:
+  sections: List<HomeSectionDto>

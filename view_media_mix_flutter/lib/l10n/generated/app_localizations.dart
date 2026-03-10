@@ -427,6 +427,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passwords do not match.'**
   String get errorPasswordsDoNotMatch;
+
+  /// No description provided for @homeScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeScreenTitle;
+
+  /// No description provided for @homeTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTab;
+
+  /// No description provided for @searchTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTab;
+
+  /// No description provided for @recommendationsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks'**
+  String get recommendationsTab;
+
+  /// No description provided for @listsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get listsTab;
+
+  /// No description provided for @profileTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTab;
+
+  /// No description provided for @homeSectionTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending now'**
+  String get homeSectionTrending;
+
+  /// No description provided for @homeSectionNewGames.
+  ///
+  /// In en, this message translates to:
+  /// **'New games'**
+  String get homeSectionNewGames;
+
+  /// No description provided for @homeSectionNewMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'New movies'**
+  String get homeSectionNewMovies;
+
+  /// No description provided for @homeSectionNewBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'New books'**
+  String get homeSectionNewBooks;
+
+  /// No description provided for @homeSectionNewAnime.
+  ///
+  /// In en, this message translates to:
+  /// **'New anime'**
+  String get homeSectionNewAnime;
+
+  /// No description provided for @comingSoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoonTitle;
+
+  /// No description provided for @comingSoonSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen is already reserved for future features.'**
+  String get comingSoonSubtitle;
+
+  /// No description provided for @retryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryButton;
+
+  /// No description provided for @quickSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick settings'**
+  String get quickSettingsTitle;
+
+  /// No description provided for @quickSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporarily available on the home screen. Later they will move to a dedicated tab.'**
+  String get quickSettingsSubtitle;
 }
 
 class _AppLocalizationsDelegate

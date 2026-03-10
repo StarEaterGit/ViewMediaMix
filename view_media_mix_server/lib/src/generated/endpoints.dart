@@ -14,19 +14,20 @@ import 'package:serverpod/serverpod.dart' as _i1;
 import '../endpoints/app_bootstrap_endpoint.dart' as _i2;
 import '../endpoints/email_idp_endpoint.dart' as _i3;
 import '../endpoints/google_idp_endpoint.dart' as _i4;
-import '../endpoints/jwt_refresh_endpoint.dart' as _i5;
-import '../endpoints/nickname_endpoint.dart' as _i6;
-import '../endpoints/profile_endpoint.dart' as _i7;
-import '../endpoints/user_profile_edit_endpoint.dart' as _i8;
-import '../greeting_endpoint.dart' as _i9;
+import '../endpoints/home_feed_endpoint.dart' as _i5;
+import '../endpoints/jwt_refresh_endpoint.dart' as _i6;
+import '../endpoints/nickname_endpoint.dart' as _i7;
+import '../endpoints/profile_endpoint.dart' as _i8;
+import '../endpoints/user_profile_edit_endpoint.dart' as _i9;
+import '../greeting_endpoint.dart' as _i10;
 import 'package:view_media_mix_server/src/generated/user_profile/complete_profile_request.dart'
-    as _i10;
-import 'dart:typed_data' as _i11;
+    as _i11;
+import 'dart:typed_data' as _i12;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
-    as _i12;
-import 'package:serverpod_admin_server/serverpod_admin_server.dart' as _i13;
+    as _i13;
+import 'package:serverpod_admin_server/serverpod_admin_server.dart' as _i14;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
-    as _i14;
+    as _i15;
 
 class Endpoints extends _i1.EndpointDispatch {
   @override
@@ -50,31 +51,37 @@ class Endpoints extends _i1.EndpointDispatch {
           'googleIdp',
           null,
         ),
-      'jwtRefresh': _i5.JwtRefreshEndpoint()
+      'homeFeed': _i5.HomeFeedEndpoint()
+        ..initialize(
+          server,
+          'homeFeed',
+          null,
+        ),
+      'jwtRefresh': _i6.JwtRefreshEndpoint()
         ..initialize(
           server,
           'jwtRefresh',
           null,
         ),
-      'nickname': _i6.NicknameEndpoint()
+      'nickname': _i7.NicknameEndpoint()
         ..initialize(
           server,
           'nickname',
           null,
         ),
-      'profile': _i7.ProfileEndpoint()
+      'profile': _i8.ProfileEndpoint()
         ..initialize(
           server,
           'profile',
           null,
         ),
-      'userProfileEdit': _i8.UserProfileEditEndpoint()
+      'userProfileEdit': _i9.UserProfileEditEndpoint()
         ..initialize(
           server,
           'userProfileEdit',
           null,
         ),
-      'greeting': _i9.GreetingEndpoint()
+      'greeting': _i10.GreetingEndpoint()
         ..initialize(
           server,
           'greeting',
@@ -297,6 +304,22 @@ class Endpoints extends _i1.EndpointDispatch {
         ),
       },
     );
+    connectors['homeFeed'] = _i1.EndpointConnector(
+      name: 'homeFeed',
+      endpoint: endpoints['homeFeed']!,
+      methodConnectors: {
+        'get': _i1.MethodConnector(
+          name: 'get',
+          params: {},
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['homeFeed'] as _i5.HomeFeedEndpoint).get(session),
+        ),
+      },
+    );
     connectors['jwtRefresh'] = _i1.EndpointConnector(
       name: 'jwtRefresh',
       endpoint: endpoints['jwtRefresh']!,
@@ -314,7 +337,7 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['jwtRefresh'] as _i5.JwtRefreshEndpoint)
+              ) async => (endpoints['jwtRefresh'] as _i6.JwtRefreshEndpoint)
                   .refreshAccessToken(
                     session,
                     refreshToken: params['refreshToken'],
@@ -340,7 +363,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['nickname'] as _i6.NicknameEndpoint).isAvailable(
+                  (endpoints['nickname'] as _i7.NicknameEndpoint).isAvailable(
                     session,
                     params['nickname'],
                   ),
@@ -358,7 +381,7 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['profile'] as _i7.ProfileEndpoint)
+              ) async => (endpoints['profile'] as _i8.ProfileEndpoint)
                   .getMyProfile(session),
         ),
         'completeProfile': _i1.MethodConnector(
@@ -366,7 +389,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i10.CompleteProfileRequest>(),
+              type: _i1.getType<_i11.CompleteProfileRequest>(),
               nullable: false,
             ),
           },
@@ -375,7 +398,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['profile'] as _i7.ProfileEndpoint).completeProfile(
+                  (endpoints['profile'] as _i8.ProfileEndpoint).completeProfile(
                     session,
                     params['input'],
                   ),
@@ -394,7 +417,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i8.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i9.UserProfileEditEndpoint)
                       .removeUserImage(session),
         ),
         'setUserImage': _i1.MethodConnector(
@@ -402,7 +425,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'image': _i1.ParameterDescription(
               name: 'image',
-              type: _i1.getType<_i11.ByteData>(),
+              type: _i1.getType<_i12.ByteData>(),
               nullable: false,
             ),
           },
@@ -411,7 +434,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i8.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i9.UserProfileEditEndpoint)
                       .setUserImage(
                         session,
                         params['image'],
@@ -431,7 +454,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i8.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i9.UserProfileEditEndpoint)
                       .changeUserName(
                         session,
                         params['userName'],
@@ -451,7 +474,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i8.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i9.UserProfileEditEndpoint)
                       .changeFullName(
                         session,
                         params['fullName'],
@@ -465,7 +488,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i8.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i9.UserProfileEditEndpoint)
                       .get(session),
         ),
       },
@@ -487,17 +510,17 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['greeting'] as _i9.GreetingEndpoint).hello(
+              ) async => (endpoints['greeting'] as _i10.GreetingEndpoint).hello(
                 session,
                 params['name'],
               ),
         ),
       },
     );
-    modules['serverpod_auth_idp'] = _i12.Endpoints()
+    modules['serverpod_auth_idp'] = _i13.Endpoints()
       ..initializeEndpoints(server);
-    modules['serverpod_admin'] = _i13.Endpoints()..initializeEndpoints(server);
-    modules['serverpod_auth_core'] = _i14.Endpoints()
+    modules['serverpod_admin'] = _i14.Endpoints()..initializeEndpoints(server);
+    modules['serverpod_auth_core'] = _i15.Endpoints()
       ..initializeEndpoints(server);
   }
 }

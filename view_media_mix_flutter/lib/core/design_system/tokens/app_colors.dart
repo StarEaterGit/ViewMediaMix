@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  static const seed = Color(0xFF6750A4);
+  static const brand = Color(0xFF44E7D8);
+  static const accent = Color(0xFFFFA24B);
 
-  static const lightBackground = Color(0xFFF7F7FB);
-  static const darkBackground = Color(0xFF0F1014);
+  static const darkBackground = Color(0xFF0B0E12);
+  static const darkSurface = Color(0xFF14181E);
+  static const darkCard = Color(0xFF171C23);
+  static const darkNav = Color(0xFF11151A);
 
-  static const cardLight = Colors.white;
-  static const cardDark = Color(0xFF171923);
+  static const lightBackground = Color(0xFFF2F2F3);
+  static const lightSurface = Color(0xFFFFFFFF);
+  static const lightCard = Color(0xFFFFFFFF);
+  static const lightNav = Color(0xFFFFFFFF);
 
-  static const success = Color(0xFF1FA971);
-  static const warning = Color(0xFFF59E0B);
-  static const danger = Color(0xFFE5484D);
+  static const lightTextPrimary = Color(0xFF1B1D21);
+  static const lightTextSecondary = Color(0xFF6D7178);
 
-  static const textMutedLight = Color(0xFF6B7280);
-  static const textMutedDark = Color(0xFF9CA3AF);
+  static const darkTextPrimary = Color(0xFFF8FAFC);
+  static const darkTextSecondary = Color(0xFF9CA3AF);
+
+  static const starInactive = Color(0xFFD1D5DB);
 }

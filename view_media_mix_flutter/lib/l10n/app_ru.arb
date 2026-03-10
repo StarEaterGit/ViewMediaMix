@@ -53,5 +53,21 @@
   "errorNicknameInvalid": "Некорректный формат никнейма.",
   "errorCountryInvalid": "Некорректная страна.",
   "errorBirthDateInvalid": "Некорректная дата рождения.",
-  "errorPasswordsDoNotMatch": "Пароли не совпадают."
+  "errorPasswordsDoNotMatch": "Пароли не совпадают.",
+  "homeScreenTitle": "Главная",
+  "homeTab": "Новинки",
+  "searchTab": "Поиск",
+  "recommendationsTab": "Подборки",
+  "listsTab": "Списки",
+  "profileTab": "Профиль",
+  "homeSectionTrending": "В тренде",
+  "homeSectionNewGames": "Новые игры",
+  "homeSectionNewMovies": "Новые фильмы",
+  "homeSectionNewBooks": "Новые книги",
+  "homeSectionNewAnime": "Новое аниме",
+  "comingSoonTitle": "Скоро здесь",
+  "comingSoonSubtitle": "Экран уже зарезервирован под функционал.",
+  "retryButton": "Повторить",
+  "quickSettingsTitle": "Быстрые настройки",
+  "quickSettingsSubtitle": "Временно доступны на главной. Позже перенесём их в отдельную вкладку."
 }

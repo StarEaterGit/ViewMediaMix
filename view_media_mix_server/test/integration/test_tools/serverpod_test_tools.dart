@@ -19,12 +19,14 @@ import 'package:view_media_mix_server/src/generated/shared/app_bootstrap.dart'
     as _i4;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _i5;
-import 'package:view_media_mix_server/src/generated/shared/current_user_profile.dart'
+import 'package:view_media_mix_server/src/generated/shared/home_feed_dto.dart'
     as _i6;
-import 'package:view_media_mix_server/src/generated/user_profile/complete_profile_request.dart'
+import 'package:view_media_mix_server/src/generated/shared/current_user_profile.dart'
     as _i7;
-import 'dart:typed_data' as _i8;
-import 'package:view_media_mix_server/src/generated/greeting.dart' as _i9;
+import 'package:view_media_mix_server/src/generated/user_profile/complete_profile_request.dart'
+    as _i8;
+import 'dart:typed_data' as _i9;
+import 'package:view_media_mix_server/src/generated/greeting.dart' as _i10;
 import 'package:view_media_mix_server/src/generated/protocol.dart';
 import 'package:view_media_mix_server/src/generated/endpoints.dart';
 export 'package:serverpod_test/serverpod_test_public_exports.dart';
@@ -138,6 +140,8 @@ class TestEndpoints {
 
   late final _GoogleIdpEndpoint googleIdp;
 
+  late final _HomeFeedEndpoint homeFeed;
+
   late final _JwtRefreshEndpoint jwtRefresh;
 
   late final _NicknameEndpoint nickname;
@@ -165,6 +169,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     googleIdp = _GoogleIdpEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    homeFeed = _HomeFeedEndpoint(
       endpoints,
       serializationManager,
     );
@@ -526,6 +534,45 @@ class _GoogleIdpEndpoint {
   }
 }
 
+class _HomeFeedEndpoint {
+  _HomeFeedEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _i2.EndpointDispatch _endpointDispatch;
+
+  final _i2.SerializationManager _serializationManager;
+
+  _i3.Future<_i6.HomeFeedDto> get(_i1.TestSessionBuilder sessionBuilder) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'homeFeed',
+            method: 'get',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'homeFeed',
+          methodName: 'get',
+          parameters: _i1.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<_i6.HomeFeedDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
 class _JwtRefreshEndpoint {
   _JwtRefreshEndpoint(
     this._endpointDispatch,
@@ -620,7 +667,7 @@ class _ProfileEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i6.CurrentUserProfile> getMyProfile(
+  _i3.Future<_i7.CurrentUserProfile> getMyProfile(
     _i1.TestSessionBuilder sessionBuilder,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -642,7 +689,7 @@ class _ProfileEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i6.CurrentUserProfile>);
+                as _i3.Future<_i7.CurrentUserProfile>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -650,9 +697,9 @@ class _ProfileEndpoint {
     });
   }
 
-  _i3.Future<_i6.CurrentUserProfile> completeProfile(
+  _i3.Future<_i7.CurrentUserProfile> completeProfile(
     _i1.TestSessionBuilder sessionBuilder,
-    _i7.CompleteProfileRequest input,
+    _i8.CompleteProfileRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -673,7 +720,7 @@ class _ProfileEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i6.CurrentUserProfile>);
+                as _i3.Future<_i7.CurrentUserProfile>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -724,7 +771,7 @@ class _UserProfileEditEndpoint {
 
   _i3.Future<_i5.UserProfileModel> setUserImage(
     _i1.TestSessionBuilder sessionBuilder,
-    _i8.ByteData image,
+    _i9.ByteData image,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -856,7 +903,7 @@ class _GreetingEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i9.Greeting> hello(
+  _i3.Future<_i10.Greeting> hello(
     _i1.TestSessionBuilder sessionBuilder,
     String name,
   ) async {
@@ -879,7 +926,7 @@ class _GreetingEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i9.Greeting>);
+                as _i3.Future<_i10.Greeting>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

@@ -1,0 +1,6 @@
+class: HomeSectionDto
+immutable: true
+fields:
+  code: String
+  title: String
+  items: List<HomeMediaCardDto>

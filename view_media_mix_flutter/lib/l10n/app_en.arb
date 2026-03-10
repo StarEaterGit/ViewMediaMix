@@ -53,5 +53,22 @@
   "errorNicknameInvalid": "Nickname format is invalid.",
   "errorCountryInvalid": "Country is invalid.",
   "errorBirthDateInvalid": "Birth date is invalid.",
-  "errorPasswordsDoNotMatch": "Passwords do not match."
+  "errorPasswordsDoNotMatch": "Passwords do not match.",
+  "homeScreenTitle": "Home",
+  "homeTab": "Home",
+  "searchTab": "Search",
+  "recommendationsTab": "Picks",
+  "listsTab": "Lists",
+  "profileTab": "Profile",
+  "homeSectionTrending": "Trending now",
+  "homeSectionNewGames": "New games",
+  "homeSectionNewMovies": "New movies",
+  "homeSectionNewBooks": "New books",
+  "homeSectionNewAnime": "New anime",
+  "comingSoonTitle": "Coming soon",
+  "comingSoonSubtitle": "This screen is already reserved for future features.",
+  "retryButton": "Retry",
+  "quickSettingsTitle": "Quick settings",
+  "quickSettingsSubtitle": "Temporarily available on the home screen. Later they will move to a dedicated tab."
+
 }

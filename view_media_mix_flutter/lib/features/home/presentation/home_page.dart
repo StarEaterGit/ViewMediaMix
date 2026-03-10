@@ -1,98 +1,178 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/design_system/tokens/app_radius.dart';
+import '../../../core/design_system/tokens/app_spacing.dart';
+import '../../../core/widgets/app_loader.dart';
 import '../../../core/i18n/l10n.dart';
-import '../../../core/settings/app_settings_cubit.dart';
-import '../../session/bloc/session_bloc.dart';
-import '../../session/bloc/session_event.dart';
+import '../bloc/home_cubit.dart';
+import '../bloc/home_state.dart';
+import '../data/home_repository.dart';
+import '../domain/home_models.dart';
+import 'widgets/home_section_carousel.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final settings = context.watch<AppSettingsCubit>().state;
-    final l10n = context.l10n;
+  State<HomePage> createState() => _HomePageState();
+}
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
+class _HomePageState extends State<HomePage>
+    with AutomaticKeepAliveClientMixin<HomePage> {
+  late final HomeCubit _cubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = HomeCubit(context.read<HomeRepository>())..load();
+  }
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    return BlocProvider.value(
+      value: _cubit,
+      child: BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) {
+          return switch (state.status) {
+            HomeStatus.initial || HomeStatus.loading => const _HomeLoadingView(),
+            HomeStatus.failure => _HomeErrorView(
+              message: state.errorMessage,
+              onRetry: () => context.read<HomeCubit>().load(),
+            ),
+            HomeStatus.success => _HomeContentView(
+              sections: state.sections,
+            ),
+          };
+        },
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Card(
-            child: Column(
-              children: [
-                RadioListTile<ThemeMode>(
-                  title: Text(l10n.themeSystem),
-                  value: ThemeMode.system,
-                  groupValue: settings.themeMode,
-                  onChanged: (value) {
-                    if (value != null) {
-                      context.read<AppSettingsCubit>().setThemeMode(value);
-                    }
-                  },
-                ),
-                RadioListTile<ThemeMode>(
-                  title: Text(l10n.themeLight),
-                  value: ThemeMode.light,
-                  groupValue: settings.themeMode,
-                  onChanged: (value) {
-                    if (value != null) {
-                      context.read<AppSettingsCubit>().setThemeMode(value);
-                    }
-                  },
-                ),
-                RadioListTile<ThemeMode>(
-                  title: Text(l10n.themeDark),
-                  value: ThemeMode.dark,
-                  groupValue: settings.themeMode,
-                  onChanged: (value) {
-                    if (value != null) {
-                      context.read<AppSettingsCubit>().setThemeMode(value);
-                    }
-                  },
-                ),
-              ],
+    );
+  }
+}
+
+class _HomeLoadingView extends StatelessWidget {
+  const _HomeLoadingView();
+
+  @override
+  Widget build(BuildContext context) {
+    return const CustomScrollView(
+      slivers: [
+        _HomeAppBar(),
+        SliverFillRemaining(
+          child: Center(child: AppLoader()),
+        ),
+      ],
+    );
+  }
+}
+
+class _HomeErrorView extends StatelessWidget {
+  const _HomeErrorView({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String? message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        const _HomeAppBar(),
+        SliverFillRemaining(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xxl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(message ?? context.l10n.errorGeneric),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: onRetry,
+                    child: Text(context.l10n.retryButton),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 16),
-          Card(
-            child: Column(
-              children: [
-                RadioListTile<String>(
-                  title: const Text('Русский'),
-                  value: 'ru',
-                  groupValue: settings.locale.languageCode,
-                  onChanged: (value) {
-                    if (value != null) {
-                      context.read<AppSettingsCubit>().setLocale(Locale(value));
-                    }
-                  },
-                ),
-                RadioListTile<String>(
-                  title: const Text('English'),
-                  value: 'en',
-                  groupValue: settings.locale.languageCode,
-                  onChanged: (value) {
-                    if (value != null) {
-                      context.read<AppSettingsCubit>().setLocale(Locale(value));
-                    }
-                  },
-                ),
-              ],
+        ),
+      ],
+    );
+  }
+}
+
+class _HomeContentView extends StatelessWidget {
+  const _HomeContentView({
+    required this.sections,
+  });
+
+  final List<HomeSectionVm> sections;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        const _HomeAppBar(),
+        SliverPadding(
+          padding: const EdgeInsets.only(top: AppSpacing.lg),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                final section = sections[index];
+
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: index == sections.length - 1 ? 120 : AppSpacing.sectionGap,
+                  ),
+                  child: HomeSectionCarousel(
+                    title: section.title,
+                    items: section.items,
+                  ),
+                );
+              },
+              childCount: sections.length,
             ),
           ),
-          const SizedBox(height: 24),
-          FilledButton.tonal(
-            onPressed: () {
-              context.read<SessionBloc>().add(const SessionSignedOutRequested());
-            },
-            child: Text(l10n.signOutButton),
-          ),
-        ],
+        ),
+      ],
+    );
+  }
+
+
+}
+
+class _HomeAppBar extends StatelessWidget {
+  const _HomeAppBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverAppBar(
+      pinned: true,
+      toolbarHeight: 78,
+      centerTitle: true,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(AppRadius.lg),
+        ),
       ),
+      title: Text(context.l10n.homeScreenTitle),
     );
   }
 }

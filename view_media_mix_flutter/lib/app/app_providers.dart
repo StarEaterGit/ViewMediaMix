@@ -5,6 +5,7 @@ import '../core/client/serverpod_client_factory.dart';
 import '../core/settings/app_settings_cubit.dart';
 import '../core/settings/settings_repository.dart';
 import '../features/auth/data/auth_repository.dart';
+import '../features/home/data/home_repository.dart';
 import '../features/profile_setup/data/profile_repository.dart';
 import '../features/session/bloc/session_bloc.dart';
 import '../features/session/bloc/session_event.dart';
@@ -40,6 +41,9 @@ class AppProviders extends StatelessWidget {
         ),
         RepositoryProvider(
           create: (_) => ProfileRepository(clientFactory),
+        ),
+        RepositoryProvider(
+          create: (_) => HomeRepository(clientFactory),
         ),
       ],
       child: MultiBlocProvider(

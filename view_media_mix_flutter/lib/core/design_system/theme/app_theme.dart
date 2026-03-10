@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
-import '../tokens/app_spacing.dart';
+import '../tokens/app_radius.dart';
 import '../tokens/app_typography.dart';
 
 abstract final class AppTheme {
   static ThemeData light() {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.seed,
+    final colorScheme = const ColorScheme(
       brightness: Brightness.light,
+      primary: AppColors.brand,
+      onPrimary: Colors.black,
+      secondary: AppColors.accent,
+      onSecondary: Colors.black,
+      error: Color(0xFFE5484D),
+      onError: Colors.white,
+      surface: AppColors.lightSurface,
+      onSurface: AppColors.lightTextPrimary,
     );
 
     return ThemeData(
@@ -16,22 +23,72 @@ abstract final class AppTheme {
       fontFamily: AppTypography.fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.lightBackground,
-      inputDecorationTheme: _inputTheme(colorScheme),
-      filledButtonTheme: _filledButtonTheme(),
-      cardTheme: CardThemeData(
-        color: AppColors.cardLight,
+      cardColor: AppColors.lightCard,
+      canvasColor: AppColors.lightBackground,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      appBarTheme: AppBarTheme(
+        centerTitle: true,
+        backgroundColor: AppColors.lightSurface,
+        foregroundColor: AppColors.lightTextPrimary,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: const TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          color: AppColors.lightTextPrimary,
+        ),
+      ),
+      textTheme: const TextTheme(
+        headlineSmall: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          color: AppColors.lightTextPrimary,
+        ),
+        titleLarge: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: AppColors.lightTextPrimary,
+        ),
+        titleMedium: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: AppColors.lightTextPrimary,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: AppColors.lightTextSecondary,
+        ),
+        bodySmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          color: AppColors.lightTextSecondary,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: AppColors.lightCard,
+        elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
       ),
     );
   }
 
   static ThemeData dark() {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.seed,
+    final colorScheme = const ColorScheme(
       brightness: Brightness.dark,
+      primary: AppColors.brand,
+      onPrimary: Colors.black,
+      secondary: AppColors.accent,
+      onSecondary: Colors.black,
+      error: Color(0xFFFF6B6B),
+      onError: Colors.black,
+      surface: AppColors.darkSurface,
+      onSurface: AppColors.darkTextPrimary,
     );
 
     return ThemeData(
@@ -39,46 +96,56 @@ abstract final class AppTheme {
       fontFamily: AppTypography.fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.darkBackground,
-      inputDecorationTheme: _inputTheme(colorScheme),
-      filledButtonTheme: _filledButtonTheme(),
-      cardTheme: CardThemeData(
-        color: AppColors.cardDark,
+      cardColor: AppColors.darkCard,
+      canvasColor: AppColors.darkBackground,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      appBarTheme: AppBarTheme(
+        centerTitle: true,
+        backgroundColor: AppColors.darkSurface,
+        foregroundColor: AppColors.darkTextPrimary,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: const TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          color: AppColors.darkTextPrimary,
         ),
       ),
-    );
-  }
-
-  static InputDecorationTheme _inputTheme(ColorScheme colorScheme) {
-    return InputDecorationTheme(
-      filled: true,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide.none,
+      textTheme: const TextTheme(
+        headlineSmall: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          color: AppColors.darkTextPrimary,
+        ),
+        titleLarge: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: AppColors.darkTextPrimary,
+        ),
+        titleMedium: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: AppColors.darkTextPrimary,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: AppColors.darkTextSecondary,
+        ),
+        bodySmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          color: AppColors.darkTextSecondary,
+        ),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: colorScheme.outlineVariant),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
-      ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
-    );
-  }
-
-  static FilledButtonThemeData _filledButtonTheme() {
-    return FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(54),
+      cardTheme: CardThemeData(
+        color: AppColors.darkCard,
+        elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
       ),
     );
