@@ -224,4 +224,161 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get quickSettingsSubtitle =>
       'Временно доступны на главной. Позже перенесём их в отдельную вкладку.';
+
+  @override
+  String get noMediaAvailable => 'Пока нет доступного медиа';
+
+  @override
+  String get mediaActionViewed => 'Отметить просмотренным';
+
+  @override
+  String get mediaActionViewedSubtitle =>
+      'Добавить в историю и зафиксировать просмотр';
+
+  @override
+  String get mediaActionViewedDone => 'Медиа отмечено как просмотренное';
+
+  @override
+  String get mediaActionAddToList => 'Добавить в список';
+
+  @override
+  String get mediaActionAddToListSubtitle =>
+      'Сохранить в один из ваших списков';
+
+  @override
+  String get mediaActionAddToListDone => 'Медиа добавлено в список';
+
+  @override
+  String get mediaActionRate => 'Оценить';
+
+  @override
+  String get mediaActionRateSubtitle => 'Поставить оценку от 1 до 5';
+
+  @override
+  String get mediaActionRateDone => 'Оценка сохранена';
+
+  @override
+  String get mediaActionClearRating => 'Убрать оценку';
+
+  @override
+  String get mediaActionHide => 'Скрыть';
+
+  @override
+  String get mediaActionHideSubtitle => 'Не показывать в каталоге и лентах';
+
+  @override
+  String get mediaActionHideDone => 'Медиа скрыто';
+
+  @override
+  String get mediaActionExclude => 'Не рекомендовать';
+
+  @override
+  String get mediaActionExcludeSubtitle => 'Больше не показывать в подборках';
+
+  @override
+  String get mediaActionExcludeDone => 'Медиа исключено из рекомендаций';
+
+  @override
+  String get librarySectionUserLists => 'Пользовательские списки';
+
+  @override
+  String get librarySectionUserListsSubtitle =>
+      'Ваши собственные коллекции медиа';
+
+  @override
+  String get librarySectionRatings => 'Оценки';
+
+  @override
+  String get librarySectionRatingsSubtitle =>
+      'Разделение по вашим оценкам от 1 до 5';
+
+  @override
+  String get librarySectionTypes => 'Типы';
+
+  @override
+  String get librarySectionTypesSubtitle => 'Группировка по типам медиа';
+
+  @override
+  String get libraryChooseSectionHint =>
+      'Выберите раздел и откройте нужную группу.';
+
+  @override
+  String get libraryEmptyBucket => 'Здесь пока ничего нет.';
+
+  @override
+  String get libraryEmptyLists => 'У вас пока нет пользовательских списков.';
+
+  @override
+  String get libraryCreateListButton => 'Создать список';
+
+  @override
+  String get libraryCreateListTitle => 'Новый список';
+
+  @override
+  String get libraryRenameListTitle => 'Переименовать список';
+
+  @override
+  String get libraryListNameLabel => 'Название списка';
+
+  @override
+  String get libraryListCreated => 'Список создан';
+
+  @override
+  String get libraryListRenamed => 'Список переименован';
+
+  @override
+  String get libraryListDeleted => 'Список удалён';
+
+  @override
+  String get libraryDeleteListTitle => 'Удалить список?';
+
+  @override
+  String libraryDeleteListMessage(Object name) {
+    return 'Список \"$name\" будет удалён без возможности восстановления.';
+  }
+
+  @override
+  String get favoriteListTitle => 'Избранное';
+
+  @override
+  String get createButton => 'Создать';
+
+  @override
+  String get saveButton => 'Сохранить';
+
+  @override
+  String get renameButton => 'Переименовать';
+
+  @override
+  String get deleteButton => 'Удалить';
+
+  @override
+  String get cancelButton => 'Отмена';
+
+  @override
+  String get errorListInvalidName =>
+      'Название списка должно быть от 2 до 40 символов.';
+
+  @override
+  String get errorListNameTaken => 'Список с таким названием уже существует.';
+
+  @override
+  String get errorListNotFound => 'Список не найден.';
+
+  @override
+  String get errorListInvalidId => 'Некорректный идентификатор списка.';
+
+  @override
+  String get mediaActionRemoveFromList => 'Удалить из списка';
+
+  @override
+  String mediaActionRemoveFromListSubtitle(Object listTitle) {
+    return 'Убрать из списка «$listTitle»';
+  }
+
+  @override
+  String get mediaActionRemoveFromListDone => 'Медиа удалено из списка';
+
+  @override
+  String get shareButton => 'Поделиться';
 }

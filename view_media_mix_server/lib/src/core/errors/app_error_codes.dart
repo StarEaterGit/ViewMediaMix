@@ -5,4 +5,11 @@ abstract final class AppErrorCodes {
   static const nicknameTaken = 'nickname_taken';
   static const countryInvalid = 'country_invalid';
   static const birthDateInvalid = 'birth_date_invalid';
+  static const invalidMediaId = 'invalid_media_id';
+  static const invalidListId = 'invalid_list_id';
+  static const invalidRatingScore = 'invalid_rating_score';
+  static const listNotFound = 'list_not_found';
+
+  static const invalidListName = 'invalid_list_name';
+  static const listNameTaken = 'list_name_taken';
 }

@@ -14,11 +14,32 @@ homeFeed:
   - get:
 jwtRefresh:
   - refreshAccessToken:
+library:
+  - getOverview:
+  - getFavoritesItems:
+  - getUserListItems:
+  - getRatedItems:
+  - getItemsByType:
+  - getFavoritesShareText:
+  - getUserListShareText:
+mediaRating:
+  - setRating:
+mediaState:
+  - toggleFavorite:
+  - markViewed:
+  - setVisibility:
 nickname:
   - isAvailable:
 profile:
   - getMyProfile:
   - completeProfile:
+userList:
+  - getMyLists:
+  - addMedia:
+  - removeMedia:
+  - createUserList:
+  - renameUserList:
+  - deleteUserList:
 userProfileEdit:
   - removeUserImage:
   - setUserImage:

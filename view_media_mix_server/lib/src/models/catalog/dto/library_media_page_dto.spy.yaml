@@ -1,0 +1,5 @@
+class: LibraryMediaPageDto
+immutable: true
+fields:
+  items: List<HomeMediaCardDto>
+  nextOffset: int?

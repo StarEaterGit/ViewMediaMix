@@ -7,6 +7,7 @@ import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../home/presentation/home_page.dart';
 import '../../home/presentation/widgets/quick_settings_sheet.dart';
+import '../../library/presentation/library_page.dart';
 
 class MainShellPage extends StatefulWidget {
   const MainShellPage({super.key});
@@ -86,6 +87,7 @@ class _MainShellPageState extends State<MainShellPage> {
             title: l10n.recommendationsTab,
             icon: Icons.card_giftcard_rounded,
           ),
+          const LibraryPage(),
           _ShellPlaceholderPage(
             title: l10n.listsTab,
             icon: Icons.article_outlined,

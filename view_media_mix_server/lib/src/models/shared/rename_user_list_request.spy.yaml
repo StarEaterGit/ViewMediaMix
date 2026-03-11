@@ -1,0 +1,5 @@
+class: RenameUserListRequest
+immutable: true
+fields:
+  listId: String
+  name: String

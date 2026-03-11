@@ -1,0 +1,6 @@
+class: AddMediaToListRequest
+immutable: true
+fields:
+  listId: String
+  mediaId: String
+  note: String?

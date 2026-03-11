@@ -9,7 +9,13 @@ class HomeFeedEndpoint extends Endpoint {
 
   final _service = HomeFeedService();
 
-  Future<HomeFeedDto> get(Session session) {
-    return _service.build(session);
+  Future<HomeFeedDto> get(
+      Session session, {
+        String? locale,
+      }) {
+    return _service.build(
+      session,
+      localeOverride: locale,
+    );
   }
 }

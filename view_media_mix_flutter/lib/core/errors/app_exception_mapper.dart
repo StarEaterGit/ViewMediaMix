@@ -19,6 +19,13 @@ abstract final class AppExceptionMapper {
           return l10n.errorBirthDateInvalid;
         case 'unauthorized':
           return l10n.errorUnauthorized;
+        case 'list_not_found':
+          return context.l10n.errorListNotFound;
+        case 'invalid_list_id':
+          return context.l10n.errorListInvalidId;
+        case 'invalid_list_name':
+          return context.l10n.errorListInvalidName;
+
       }
     }
 

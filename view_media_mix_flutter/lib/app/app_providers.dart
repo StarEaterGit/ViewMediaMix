@@ -6,6 +6,10 @@ import '../core/settings/app_settings_cubit.dart';
 import '../core/settings/settings_repository.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/home/data/home_repository.dart';
+import '../features/library/data/library_repository.dart';
+import '../features/media_actions/bloc/library_sync_cubit.dart';
+import '../features/media_actions/bloc/media_favorites_cubit.dart';
+import '../features/media_actions/data/media_actions_repository.dart';
 import '../features/profile_setup/data/profile_repository.dart';
 import '../features/session/bloc/session_bloc.dart';
 import '../features/session/bloc/session_event.dart';
@@ -30,21 +34,15 @@ class AppProviders extends StatelessWidget {
       providers: [
         RepositoryProvider.value(value: clientFactory),
         RepositoryProvider.value(value: settingsRepository),
-        RepositoryProvider(
-          create: (_) => SessionRepository(clientFactory),
-        ),
-        RepositoryProvider(
-          create: (_) => BootstrapRepository(clientFactory),
-        ),
-        RepositoryProvider(
-          create: (_) => AuthRepository(clientFactory),
-        ),
-        RepositoryProvider(
-          create: (_) => ProfileRepository(clientFactory),
-        ),
-        RepositoryProvider(
-          create: (_) => HomeRepository(clientFactory),
-        ),
+        RepositoryProvider(create: (_) => SessionRepository(clientFactory)),
+        RepositoryProvider(create: (_) => BootstrapRepository(clientFactory)),
+        RepositoryProvider(create: (_) => AuthRepository(clientFactory)),
+        RepositoryProvider(create: (_) => ProfileRepository(clientFactory)),
+        RepositoryProvider(create: (_) => HomeRepository(clientFactory)),
+        RepositoryProvider(create: (_) => MediaActionsRepository(clientFactory)),
+        RepositoryProvider(create: (_) => LibraryRepository(clientFactory)),
+        BlocProvider(create: (_) => MediaFavoritesCubit()),
+        BlocProvider(create: (_) => LibrarySyncCubit()),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -59,6 +57,8 @@ class AppProviders extends StatelessWidget {
               bootstrapRepository: context.read<BootstrapRepository>(),
             )..add(const SessionStarted()),
           ),
+          BlocProvider(create: (_) => MediaFavoritesCubit()),
+          BlocProvider(create: (_) => LibrarySyncCubit()),
         ],
         child: child,
       ),

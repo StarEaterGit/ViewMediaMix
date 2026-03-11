@@ -1,0 +1,6 @@
+class: SetMediaVisibilityRequest
+immutable: true
+fields:
+  mediaId: String
+  isHidden: bool?
+  excludeFromRecommendations: bool?

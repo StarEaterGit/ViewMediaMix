@@ -1,0 +1,4 @@
+class: MarkViewedRequest
+immutable: true
+fields:
+  mediaId: String

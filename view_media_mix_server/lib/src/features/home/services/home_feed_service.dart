@@ -1,25 +1,37 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../../../core/i18n/locale_resolver.dart';
-import '../../../generated/protocol.dart';
 import '../../../core/media/media_url_resolver.dart';
+import '../../../generated/protocol.dart';
+import '../../policies/media_visibility_policy.dart';
+import '../models/home_feed_bundle.dart';
+import '../repositories/home_feed_repository.dart';
 
 class HomeFeedService {
-  HomeFeedService();
+  HomeFeedService({
+    HomeFeedRepository? repository,
+    MediaVisibilityPolicy? visibilityPolicy,
+  })  : _repository = repository ?? const HomeFeedRepository(),
+        _visibilityPolicy = visibilityPolicy ?? const MediaVisibilityPolicy();
 
   static const _sectionLimit = 12;
-  final MediaUrlResolver _mediaUrlResolver = const MediaUrlResolver();
+
   final LocaleResolver _localeResolver = LocaleResolver();
+  final MediaUrlResolver _mediaUrlResolver = const MediaUrlResolver();
+  final HomeFeedRepository _repository;
+  final MediaVisibilityPolicy _visibilityPolicy;
 
-  Future<HomeFeedDto> build(Session session) async {
-    final locale = _localeResolver.resolve(session, fallback: 'ru');
-    final userProfileId = await _resolveCurrentUserProfileId(session);
-    final activeTypes = await MediaType.db.find(
-      session,
-      where: (t) => t.isActive.equals(true),
-      orderBy: (t) => t.sortOrder,
-    );
+  Future<HomeFeedDto> build(
+      Session session, {
+        String? localeOverride,
+      }) async {
+    final locale = _normalizeLocale(localeOverride) ??
+        _normalizeLocale(_localeResolver.resolve(session, fallback: 'ru')) ??
+        'ru';
 
+    final userContext = await _repository.loadUserContext(session);
+
+    final activeTypes = await _repository.loadActiveTypes(session);
     if (activeTypes.isEmpty) {
       return const HomeFeedDto(sections: []);
     }
@@ -29,19 +41,10 @@ class HomeFeedService {
         .whereType<UuidValue>()
         .toSet();
 
-    final typeTranslations = activeTypeIds.isEmpty
-        ? const <MediaTypeTranslation>[]
-        : await MediaTypeTranslation.db.find(
+    final typeTranslations = await _repository.loadTypeTranslations(
       session,
-      where: (t) => t.mediaTypeId.inSet(activeTypeIds),
+      activeTypeIds,
     );
-
-    final typeTranslationByTypeId = <UuidValue, List<MediaTypeTranslation>>{};
-    for (final row in typeTranslations) {
-      final mediaTypeId = row.mediaTypeId;
-      if (mediaTypeId == null) continue;
-      typeTranslationByTypeId.putIfAbsent(mediaTypeId, () => []).add(row);
-    }
 
     final typeById = <UuidValue, MediaType>{};
     for (final type in activeTypes) {
@@ -50,35 +53,17 @@ class HomeFeedService {
       typeById[id] = type;
     }
 
-    final trendingItems = activeTypeIds.isEmpty
-        ? const <MediaItem>[]
-        : await MediaItem.db.find(
+    final trendingItems = await _repository.loadTrendingItems(
       session,
-      where: (t) =>
-      t.isPublished.equals(true) & t.mediaTypeId.inSet(activeTypeIds),
-      orderBy: (t) => t.popularityScore,
-      orderDescending: true,
+      activeTypeIds,
       limit: _sectionLimit,
     );
 
-    final newestByType = <UuidValue, List<MediaItem>>{};
-    for (final type in activeTypes) {
-      final typeId = type.id;
-      if (typeId == null) continue;
-
-      final items = await MediaItem.db.find(
-        session,
-        where: (t) =>
-        t.isPublished.equals(true) & t.mediaTypeId.equals(typeId),
-        orderBy: (t) => t.createdAt,
-        orderDescending: true,
-        limit: _sectionLimit,
-      );
-
-      if (items.isNotEmpty) {
-        newestByType[typeId] = items;
-      }
-    }
+    final newestByType = await _repository.loadNewestByType(
+      session,
+      activeTypes,
+      limit: _sectionLimit,
+    );
 
     final allMedia = <UuidValue, MediaItem>{};
     for (final item in trendingItems) {
@@ -94,16 +79,26 @@ class HomeFeedService {
       }
     }
 
-    final bundle = await _loadBundle(
+    final bundle = await _repository.loadBundle(
       session,
-      locale: locale,
       mediaItems: allMedia.values.toList(),
-      userProfileId: userProfileId,
+      userProfileId: userContext.userProfileId,
+      userCountryCode: userContext.countryCode,
     );
 
     final sections = <HomeSectionDto>[];
 
-    final trendingCards = trendingItems
+    final visibleTrending = trendingItems
+        .where(
+          (item) => _visibilityPolicy.canView(
+        item: item,
+        userContext: userContext,
+        bundle: bundle,
+      ),
+    )
+        .toList();
+
+    final trendingCards = visibleTrending
         .map((item) => _toCardOrNull(item, locale, bundle, typeById))
         .whereType<HomeMediaCardDto>()
         .toList();
@@ -125,13 +120,25 @@ class HomeFeedService {
       final items = newestByType[typeId];
       if (items == null || items.isEmpty) continue;
 
+      final visibleItems = items
+          .where(
+            (item) => _visibilityPolicy.canView(
+          item: item,
+          userContext: userContext,
+          bundle: bundle,
+        ),
+      )
+          .toList();
+
+      if (visibleItems.isEmpty) continue;
+
       final translatedTypeName = _pickMediaTypeTitle(
         locale: locale,
         code: type.code,
-        rows: typeTranslationByTypeId[typeId] ?? const [],
+        rows: typeTranslations[typeId] ?? const [],
       );
 
-      final cards = items
+      final cards = visibleItems
           .map((item) => _toCardOrNull(item, locale, bundle, typeById))
           .whereType<HomeMediaCardDto>()
           .toList();
@@ -154,124 +161,10 @@ class HomeFeedService {
     return HomeFeedDto(sections: sections);
   }
 
-  Future<_HomeFeedBundle> _loadBundle(
-      Session session, {
-        required String locale,
-        required List<MediaItem> mediaItems,
-        required UuidValue? userProfileId,
-      }) async {
-    if (mediaItems.isEmpty) {
-      return const _HomeFeedBundle.empty();
-    }
-
-    final mediaIds = mediaItems
-        .map((e) => e.id)
-        .whereType<UuidValue>()
-        .toSet();
-
-    if (mediaIds.isEmpty) {
-      return const _HomeFeedBundle.empty();
-    }
-
-    final translations = await MediaTranslation.db.find(
-      session,
-      where: (t) => t.mediaId.inSet(mediaIds),
-    );
-
-    final translationsByMediaId = <UuidValue, List<MediaTranslation>>{};
-    for (final row in translations) {
-      final mediaId = row.mediaId;
-      if (mediaId == null) continue;
-      translationsByMediaId.putIfAbsent(mediaId, () => []).add(row);
-    }
-
-    final frames = await MediaFrame.db.find(
-      session,
-      where: (t) => t.mediaId.inSet(mediaIds),
-      orderBy: (t) => t.sortOrder,
-    );
-
-    final firstFrameByMediaId = <UuidValue, MediaFrame>{};
-    for (final frame in frames) {
-      final mediaId = frame.mediaId;
-      if (mediaId == null) continue;
-      firstFrameByMediaId.putIfAbsent(mediaId, () => frame);
-    }
-
-    final mediaGenres = await MediaGenre.db.find(
-      session,
-      where: (t) => t.mediaId.inSet(mediaIds),
-    );
-
-    final mediaGenresByMediaId = <UuidValue, List<MediaGenre>>{};
-    final genreIds = <UuidValue>{};
-
-    for (final link in mediaGenres) {
-      final mediaId = link.mediaId;
-      final genreId = link.genreId;
-      if (mediaId == null || genreId == null) continue;
-
-      mediaGenresByMediaId.putIfAbsent(mediaId, () => []).add(link);
-      genreIds.add(genreId);
-    }
-
-    final genres = genreIds.isEmpty
-        ? const <Genre>[]
-        : await Genre.db.find(
-      session,
-      where: (t) => t.id.inSet(genreIds),
-    );
-
-    final genreById = <UuidValue, Genre>{};
-    for (final genre in genres) {
-      final id = genre.id;
-      if (id == null) continue;
-      genreById[id] = genre;
-    }
-
-    final genreTranslations = genreIds.isEmpty
-        ? const <GenreTranslation>[]
-        : await GenreTranslation.db.find(
-      session,
-      where: (t) => t.genreId.inSet(genreIds),
-    );
-
-    final genreTranslationsByGenreId = <UuidValue, List<GenreTranslation>>{};
-    for (final row in genreTranslations) {
-      final genreId = row.genreId;
-      if (genreId == null) continue;
-      genreTranslationsByGenreId.putIfAbsent(genreId, () => []).add(row);
-    }
-
-    final favoritesByMediaId = <UuidValue, bool>{};
-    if (userProfileId != null) {
-      final states = await UserMediaState.db.find(
-        session,
-        where: (t) =>
-        t.userProfileId.equals(userProfileId) & t.mediaId.inSet(mediaIds),
-      );
-
-      for (final state in states) {
-        final mediaId = state.mediaId;
-        if (mediaId == null) continue;
-        favoritesByMediaId[mediaId] = state.isFavorite;
-      }
-    }
-
-    return _HomeFeedBundle(
-      translationsByMediaId: translationsByMediaId,
-      firstFrameByMediaId: firstFrameByMediaId,
-      mediaGenresByMediaId: mediaGenresByMediaId,
-      genreById: genreById,
-      genreTranslationsByGenreId: genreTranslationsByGenreId,
-      favoritesByMediaId: favoritesByMediaId,
-    );
-  }
-
   HomeMediaCardDto? _toCardOrNull(
       MediaItem item,
       String locale,
-      _HomeFeedBundle bundle,
+      HomeFeedBundle bundle,
       Map<UuidValue, MediaType> typeById,
       ) {
     final itemId = item.id;
@@ -345,10 +238,18 @@ class HomeFeedService {
     MediaTranslation? fallback;
     MediaTranslation? first;
 
+    final normalizedDefaultLocale = _normalizeLocale(defaultLocale);
+
     for (final row in rows) {
       first ??= row;
-      if (row.locale == locale) preferred = row;
-      if (row.locale == defaultLocale) fallback = row;
+
+      if (_sameLocale(row.locale, locale)) {
+        preferred = row;
+      }
+      if (normalizedDefaultLocale != null &&
+          _sameLocale(row.locale, normalizedDefaultLocale)) {
+        fallback = row;
+      }
     }
 
     return preferred?.title ?? fallback?.title ?? first?.title ?? 'Untitled';
@@ -364,7 +265,9 @@ class HomeFeedService {
 
     for (final row in rows) {
       first ??= row;
-      if (row.locale == locale) preferred = row;
+      if (_sameLocale(row.locale, locale)) {
+        preferred = row;
+      }
     }
 
     return preferred?.name ?? first?.name ?? fallbackCode;
@@ -380,7 +283,9 @@ class HomeFeedService {
 
     for (final row in rows) {
       first ??= row;
-      if (row.locale == locale) preferred = row;
+      if (_sameLocale(row.locale, locale)) {
+        preferred = row;
+      }
     }
 
     return preferred?.name ?? first?.name ?? code;
@@ -391,7 +296,7 @@ class HomeFeedService {
       String code, {
         String? fallbackTypeName,
       }) {
-    final isRu = locale.startsWith('ru');
+    final isRu = locale == 'ru';
 
     switch (code) {
       case 'trending':
@@ -411,45 +316,14 @@ class HomeFeedService {
     }
   }
 
-  Future<UuidValue?> _resolveCurrentUserProfileId(Session session) async {
-    final userIdentifier = session.authenticated?.userIdentifier;
-    if (userIdentifier == null || userIdentifier.trim().isEmpty) {
-      return null;
-    }
-
-    final authUserId = UuidValue.fromString(userIdentifier);
-
-    final profile = await UserProfileExtra.db.findFirstRow(
-      session,
-      where: (t) => t.authUserId.equals(authUserId),
-    );
-
-    return profile?.id;
+  String? _normalizeLocale(String? value) {
+    if (value == null) return null;
+    final normalized = value.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+    return normalized.split(RegExp(r'[-_]')).first;
   }
-}
 
-class _HomeFeedBundle {
-  const _HomeFeedBundle({
-    required this.translationsByMediaId,
-    required this.firstFrameByMediaId,
-    required this.mediaGenresByMediaId,
-    required this.genreById,
-    required this.genreTranslationsByGenreId,
-    required this.favoritesByMediaId,
-  });
-
-  const _HomeFeedBundle.empty()
-      : translationsByMediaId = const {},
-        firstFrameByMediaId = const {},
-        mediaGenresByMediaId = const {},
-        genreById = const {},
-        genreTranslationsByGenreId = const {},
-        favoritesByMediaId = const {};
-
-  final Map<UuidValue, List<MediaTranslation>> translationsByMediaId;
-  final Map<UuidValue, MediaFrame> firstFrameByMediaId;
-  final Map<UuidValue, List<MediaGenre>> mediaGenresByMediaId;
-  final Map<UuidValue, Genre> genreById;
-  final Map<UuidValue, List<GenreTranslation>> genreTranslationsByGenreId;
-  final Map<UuidValue, bool> favoritesByMediaId;
+  bool _sameLocale(String rowLocale, String targetLocale) {
+    return _normalizeLocale(rowLocale) == _normalizeLocale(targetLocale);
+  }
 }

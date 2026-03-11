@@ -69,6 +69,64 @@
   "comingSoonSubtitle": "This screen is already reserved for future features.",
   "retryButton": "Retry",
   "quickSettingsTitle": "Quick settings",
-  "quickSettingsSubtitle": "Temporarily available on the home screen. Later they will move to a dedicated tab."
-
+  "quickSettingsSubtitle": "Temporarily available on the home screen. Later they will move to a dedicated tab.",
+  "noMediaAvailable": "No media available yet",
+  "mediaActionViewed": "Mark as viewed",
+  "mediaActionViewedSubtitle": "Add to history and save viewing state",
+  "mediaActionViewedDone": "Marked as viewed",
+  "mediaActionAddToList": "Add to list",
+  "mediaActionAddToListSubtitle": "Save to one of your lists",
+  "mediaActionAddToListDone": "Added to list",
+  "mediaActionRate": "Rate",
+  "mediaActionRateSubtitle": "Set a rating from 1 to 5",
+  "mediaActionRateDone": "Rating saved",
+  "mediaActionClearRating": "Clear rating",
+  "mediaActionHide": "Hide",
+  "mediaActionHideSubtitle": "Remove from catalog and feeds",
+  "mediaActionHideDone": "Media hidden",
+  "mediaActionExclude": "Don't recommend",
+  "mediaActionExcludeSubtitle": "Exclude from future recommendations",
+  "mediaActionExcludeDone": "Excluded from recommendations",
+  "librarySectionUserLists": "Your lists",
+  "librarySectionUserListsSubtitle": "Custom collections you created",
+  "librarySectionRatings": "Ratings",
+  "librarySectionRatingsSubtitle": "Grouped by your ratings from 1 to 5",
+  "librarySectionTypes": "Media types",
+  "librarySectionTypesSubtitle": "Grouped by media type",
+  "libraryChooseSectionHint": "Choose a section and open a group.",
+  "libraryEmptyBucket": "Nothing here yet.",
+  "libraryEmptyLists": "You don't have any custom lists yet.",
+  "libraryCreateListButton": "Create list",
+  "libraryCreateListTitle": "New list",
+  "libraryRenameListTitle": "Rename list",
+  "libraryListNameLabel": "List name",
+  "libraryListCreated": "List created",
+  "libraryListRenamed": "List renamed",
+  "libraryListDeleted": "List deleted",
+  "libraryDeleteListTitle": "Delete list?",
+  "libraryDeleteListMessage": "The list \"{name}\" will be permanently deleted.",
+  "@libraryDeleteListMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "favoriteListTitle": "Favorites",
+  "createButton": "Create",
+  "saveButton": "Save",
+  "renameButton": "Rename",
+  "deleteButton": "Delete",
+  "cancelButton": "Cancel",
+  "errorListInvalidName": "List name must be between 2 and 40 characters.",
+  "errorListNameTaken": "A list with this name already exists.",
+  "errorListNotFound": "List not found.",
+  "errorListInvalidId": "Invalid list id.",
+    "mediaActionRemoveFromList": "Remove from list",
+    "mediaActionRemoveFromListSubtitle": "Remove from “{listTitle}”",
+    "@mediaActionRemoveFromListSubtitle": {
+      "placeholders": {
+        "listTitle": {}
+      }
+    },
+    "mediaActionRemoveFromListDone": "Removed from list",
+    "shareButton": "Share"
 }

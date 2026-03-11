@@ -1,0 +1,5 @@
+class: RemoveMediaFromListRequest
+immutable: true
+fields:
+  listId: String
+  mediaId: String

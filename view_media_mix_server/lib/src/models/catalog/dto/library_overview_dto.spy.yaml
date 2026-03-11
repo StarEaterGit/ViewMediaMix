@@ -1,0 +1,6 @@
+class: LibraryOverviewDto
+immutable: true
+fields:
+  userLists: List<LibraryBucketDto>
+  ratings: List<LibraryBucketDto>
+  mediaTypes: List<LibraryBucketDto>

@@ -1,0 +1,5 @@
+class: ToggleFavoriteRequest
+immutable: true
+fields:
+  mediaId: String
+  isFavorite: bool

@@ -523,6 +523,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Temporarily available on the home screen. Later they will move to a dedicated tab.'**
   String get quickSettingsSubtitle;
+
+  /// No description provided for @noMediaAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No media available yet'**
+  String get noMediaAvailable;
+
+  /// No description provided for @mediaActionViewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as viewed'**
+  String get mediaActionViewed;
+
+  /// No description provided for @mediaActionViewedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to history and save viewing state'**
+  String get mediaActionViewedSubtitle;
+
+  /// No description provided for @mediaActionViewedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as viewed'**
+  String get mediaActionViewedDone;
+
+  /// No description provided for @mediaActionAddToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to list'**
+  String get mediaActionAddToList;
+
+  /// No description provided for @mediaActionAddToListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to one of your lists'**
+  String get mediaActionAddToListSubtitle;
+
+  /// No description provided for @mediaActionAddToListDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to list'**
+  String get mediaActionAddToListDone;
+
+  /// No description provided for @mediaActionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get mediaActionRate;
+
+  /// No description provided for @mediaActionRateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a rating from 1 to 5'**
+  String get mediaActionRateSubtitle;
+
+  /// No description provided for @mediaActionRateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating saved'**
+  String get mediaActionRateDone;
+
+  /// No description provided for @mediaActionClearRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear rating'**
+  String get mediaActionClearRating;
+
+  /// No description provided for @mediaActionHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get mediaActionHide;
+
+  /// No description provided for @mediaActionHideSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from catalog and feeds'**
+  String get mediaActionHideSubtitle;
+
+  /// No description provided for @mediaActionHideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Media hidden'**
+  String get mediaActionHideDone;
+
+  /// No description provided for @mediaActionExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t recommend'**
+  String get mediaActionExclude;
+
+  /// No description provided for @mediaActionExcludeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude from future recommendations'**
+  String get mediaActionExcludeSubtitle;
+
+  /// No description provided for @mediaActionExcludeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded from recommendations'**
+  String get mediaActionExcludeDone;
+
+  /// No description provided for @librarySectionUserLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lists'**
+  String get librarySectionUserLists;
+
+  /// No description provided for @librarySectionUserListsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom collections you created'**
+  String get librarySectionUserListsSubtitle;
+
+  /// No description provided for @librarySectionRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get librarySectionRatings;
+
+  /// No description provided for @librarySectionRatingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouped by your ratings from 1 to 5'**
+  String get librarySectionRatingsSubtitle;
+
+  /// No description provided for @librarySectionTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Media types'**
+  String get librarySectionTypes;
+
+  /// No description provided for @librarySectionTypesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouped by media type'**
+  String get librarySectionTypesSubtitle;
+
+  /// No description provided for @libraryChooseSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a section and open a group.'**
+  String get libraryChooseSectionHint;
+
+  /// No description provided for @libraryEmptyBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get libraryEmptyBucket;
+
+  /// No description provided for @libraryEmptyLists.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have any custom lists yet.'**
+  String get libraryEmptyLists;
+
+  /// No description provided for @libraryCreateListButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create list'**
+  String get libraryCreateListButton;
+
+  /// No description provided for @libraryCreateListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New list'**
+  String get libraryCreateListTitle;
+
+  /// No description provided for @libraryRenameListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename list'**
+  String get libraryRenameListTitle;
+
+  /// No description provided for @libraryListNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'List name'**
+  String get libraryListNameLabel;
+
+  /// No description provided for @libraryListCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'List created'**
+  String get libraryListCreated;
+
+  /// No description provided for @libraryListRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'List renamed'**
+  String get libraryListRenamed;
+
+  /// No description provided for @libraryListDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'List deleted'**
+  String get libraryListDeleted;
+
+  /// No description provided for @libraryDeleteListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete list?'**
+  String get libraryDeleteListTitle;
+
+  /// No description provided for @libraryDeleteListMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The list \"{name}\" will be permanently deleted.'**
+  String libraryDeleteListMessage(Object name);
+
+  /// No description provided for @favoriteListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favoriteListTitle;
+
+  /// No description provided for @createButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get createButton;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// No description provided for @renameButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameButton;
+
+  /// No description provided for @deleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteButton;
+
+  /// No description provided for @cancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelButton;
+
+  /// No description provided for @errorListInvalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'List name must be between 2 and 40 characters.'**
+  String get errorListInvalidName;
+
+  /// No description provided for @errorListNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A list with this name already exists.'**
+  String get errorListNameTaken;
+
+  /// No description provided for @errorListNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'List not found.'**
+  String get errorListNotFound;
+
+  /// No description provided for @errorListInvalidId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid list id.'**
+  String get errorListInvalidId;
+
+  /// No description provided for @mediaActionRemoveFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get mediaActionRemoveFromList;
+
+  /// No description provided for @mediaActionRemoveFromListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from “{listTitle}”'**
+  String mediaActionRemoveFromListSubtitle(Object listTitle);
+
+  /// No description provided for @mediaActionRemoveFromListDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from list'**
+  String get mediaActionRemoveFromListDone;
+
+  /// No description provided for @shareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareButton;
 }
 
 class _AppLocalizationsDelegate

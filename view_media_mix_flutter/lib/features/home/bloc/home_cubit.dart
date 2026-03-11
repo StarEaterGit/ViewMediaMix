@@ -8,11 +8,15 @@ class HomeCubit extends Cubit<HomeState> {
 
   final HomeRepository _repository;
 
-  Future<void> load() async {
+  Future<void> load({
+    required String localeCode,
+  }) async {
     emit(state.copyWith(status: HomeStatus.loading, errorMessage: null));
 
     try {
-      final sections = await _repository.fetchSections();
+      final sections = await _repository.fetchSections(
+        localeCode: localeCode,
+      );
 
       emit(
         state.copyWith(

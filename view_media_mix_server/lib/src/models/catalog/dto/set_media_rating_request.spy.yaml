@@ -1,0 +1,5 @@
+class: SetMediaRatingRequest
+immutable: true
+fields:
+  mediaId: String
+  score: int?

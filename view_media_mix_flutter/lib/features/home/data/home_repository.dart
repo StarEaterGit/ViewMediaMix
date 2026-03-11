@@ -8,8 +8,13 @@ class HomeRepository {
 
   final ServerpodClientFactory _clientFactory;
 
-  Future<List<HomeSectionVm>> fetchSections() async {
-    final feed = await _clientFactory.client.homeFeed.get();
+  Future<List<HomeSectionVm>> fetchSections({
+    required String localeCode,
+  }) async {
+    final feed = await _clientFactory.client.homeFeed.get(
+      locale: localeCode,
+    );
+
     return feed.sections.map(_mapSection).toList();
   }
 

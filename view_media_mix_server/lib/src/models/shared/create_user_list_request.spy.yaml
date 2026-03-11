@@ -1,0 +1,4 @@
+class: CreateUserListRequest
+immutable: true
+fields:
+  name: String

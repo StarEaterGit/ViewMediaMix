@@ -1,0 +1,4 @@
+class: DeleteUserListRequest
+immutable: true
+fields:
+  listId: String

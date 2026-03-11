@@ -227,4 +227,160 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quickSettingsSubtitle =>
       'Temporarily available on the home screen. Later they will move to a dedicated tab.';
+
+  @override
+  String get noMediaAvailable => 'No media available yet';
+
+  @override
+  String get mediaActionViewed => 'Mark as viewed';
+
+  @override
+  String get mediaActionViewedSubtitle =>
+      'Add to history and save viewing state';
+
+  @override
+  String get mediaActionViewedDone => 'Marked as viewed';
+
+  @override
+  String get mediaActionAddToList => 'Add to list';
+
+  @override
+  String get mediaActionAddToListSubtitle => 'Save to one of your lists';
+
+  @override
+  String get mediaActionAddToListDone => 'Added to list';
+
+  @override
+  String get mediaActionRate => 'Rate';
+
+  @override
+  String get mediaActionRateSubtitle => 'Set a rating from 1 to 5';
+
+  @override
+  String get mediaActionRateDone => 'Rating saved';
+
+  @override
+  String get mediaActionClearRating => 'Clear rating';
+
+  @override
+  String get mediaActionHide => 'Hide';
+
+  @override
+  String get mediaActionHideSubtitle => 'Remove from catalog and feeds';
+
+  @override
+  String get mediaActionHideDone => 'Media hidden';
+
+  @override
+  String get mediaActionExclude => 'Don\'t recommend';
+
+  @override
+  String get mediaActionExcludeSubtitle =>
+      'Exclude from future recommendations';
+
+  @override
+  String get mediaActionExcludeDone => 'Excluded from recommendations';
+
+  @override
+  String get librarySectionUserLists => 'Your lists';
+
+  @override
+  String get librarySectionUserListsSubtitle =>
+      'Custom collections you created';
+
+  @override
+  String get librarySectionRatings => 'Ratings';
+
+  @override
+  String get librarySectionRatingsSubtitle =>
+      'Grouped by your ratings from 1 to 5';
+
+  @override
+  String get librarySectionTypes => 'Media types';
+
+  @override
+  String get librarySectionTypesSubtitle => 'Grouped by media type';
+
+  @override
+  String get libraryChooseSectionHint => 'Choose a section and open a group.';
+
+  @override
+  String get libraryEmptyBucket => 'Nothing here yet.';
+
+  @override
+  String get libraryEmptyLists => 'You don\'t have any custom lists yet.';
+
+  @override
+  String get libraryCreateListButton => 'Create list';
+
+  @override
+  String get libraryCreateListTitle => 'New list';
+
+  @override
+  String get libraryRenameListTitle => 'Rename list';
+
+  @override
+  String get libraryListNameLabel => 'List name';
+
+  @override
+  String get libraryListCreated => 'List created';
+
+  @override
+  String get libraryListRenamed => 'List renamed';
+
+  @override
+  String get libraryListDeleted => 'List deleted';
+
+  @override
+  String get libraryDeleteListTitle => 'Delete list?';
+
+  @override
+  String libraryDeleteListMessage(Object name) {
+    return 'The list \"$name\" will be permanently deleted.';
+  }
+
+  @override
+  String get favoriteListTitle => 'Favorites';
+
+  @override
+  String get createButton => 'Create';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get renameButton => 'Rename';
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get errorListInvalidName =>
+      'List name must be between 2 and 40 characters.';
+
+  @override
+  String get errorListNameTaken => 'A list with this name already exists.';
+
+  @override
+  String get errorListNotFound => 'List not found.';
+
+  @override
+  String get errorListInvalidId => 'Invalid list id.';
+
+  @override
+  String get mediaActionRemoveFromList => 'Remove from list';
+
+  @override
+  String mediaActionRemoveFromListSubtitle(Object listTitle) {
+    return 'Remove from “$listTitle”';
+  }
+
+  @override
+  String get mediaActionRemoveFromListDone => 'Removed from list';
+
+  @override
+  String get shareButton => 'Share';
 }
