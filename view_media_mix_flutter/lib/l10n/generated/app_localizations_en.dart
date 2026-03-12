@@ -383,4 +383,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareButton => 'Share';
+
+  @override
+  String get ratingDragHint =>
+      'Drag across the stars or tap the score you want';
+
+  @override
+  String get ratingChooseHint => 'Choose a rating';
+
+  @override
+  String get ratingSaveButton => 'Save rating';
+
+  @override
+  String get ratingValue1 => 'Very weak';
+
+  @override
+  String get ratingValue2 => 'Weak';
+
+  @override
+  String get ratingValue3 => 'Okay';
+
+  @override
+  String get ratingValue4 => 'Very good';
+
+  @override
+  String get ratingValue5 => 'Excellent';
+
+  @override
+  String get mediaDetailAboutTitle => 'About';
+
+  @override
+  String get mediaDetailSourcesTitle => 'Where to watch / sources';
+
+  @override
+  String get mediaDetailReadMore => 'Read more';
+
+  @override
+  String get mediaDetailReadLess => 'Show less';
+
+  @override
+  String get mediaDetailNoDescription => 'Description is not available yet.';
+
+  @override
+  String get mediaDetailOpenSourceButton => 'Open';
+
+  @override
+  String get mediaDetailOpenSourceFailed => 'Couldn\'t open the link.';
+
+  @override
+  String mediaDetailRatingsCount(Object count) {
+    return '$count ratings';
+  }
+
+  @override
+  String mediaDetailCommentsCount(Object count) {
+    return '$count comments';
+  }
+
+  @override
+  String mediaDetailAgeChip(Object age) {
+    return '$age+';
+  }
+
+  @override
+  String get mediaDetailMyRatingTitle => 'Your rating';
+
+  @override
+  String get mediaDetailMyRatingHint => 'Tap a star to rate this media quickly';
+
+  @override
+  String get mediaDetailClearMyRating => 'Clear';
+
+  @override
+  String get mediaDetailRateButton => 'Open rating picker';
 }

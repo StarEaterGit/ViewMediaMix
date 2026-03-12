@@ -817,6 +817,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share'**
   String get shareButton;
+
+  /// No description provided for @ratingDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag across the stars or tap the score you want'**
+  String get ratingDragHint;
+
+  /// No description provided for @ratingChooseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a rating'**
+  String get ratingChooseHint;
+
+  /// No description provided for @ratingSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rating'**
+  String get ratingSaveButton;
+
+  /// No description provided for @ratingValue1.
+  ///
+  /// In en, this message translates to:
+  /// **'Very weak'**
+  String get ratingValue1;
+
+  /// No description provided for @ratingValue2.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get ratingValue2;
+
+  /// No description provided for @ratingValue3.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay'**
+  String get ratingValue3;
+
+  /// No description provided for @ratingValue4.
+  ///
+  /// In en, this message translates to:
+  /// **'Very good'**
+  String get ratingValue4;
+
+  /// No description provided for @ratingValue5.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get ratingValue5;
+
+  /// No description provided for @mediaDetailAboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get mediaDetailAboutTitle;
+
+  /// No description provided for @mediaDetailSourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to watch / sources'**
+  String get mediaDetailSourcesTitle;
+
+  /// No description provided for @mediaDetailReadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get mediaDetailReadMore;
+
+  /// No description provided for @mediaDetailReadLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get mediaDetailReadLess;
+
+  /// No description provided for @mediaDetailNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is not available yet.'**
+  String get mediaDetailNoDescription;
+
+  /// No description provided for @mediaDetailOpenSourceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get mediaDetailOpenSourceButton;
+
+  /// No description provided for @mediaDetailOpenSourceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link.'**
+  String get mediaDetailOpenSourceFailed;
+
+  /// No description provided for @mediaDetailRatingsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ratings'**
+  String mediaDetailRatingsCount(Object count);
+
+  /// No description provided for @mediaDetailCommentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} comments'**
+  String mediaDetailCommentsCount(Object count);
+
+  /// No description provided for @mediaDetailAgeChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{age}+'**
+  String mediaDetailAgeChip(Object age);
+
+  /// No description provided for @mediaDetailMyRatingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating'**
+  String get mediaDetailMyRatingTitle;
+
+  /// No description provided for @mediaDetailMyRatingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a star to rate this media quickly'**
+  String get mediaDetailMyRatingHint;
+
+  /// No description provided for @mediaDetailClearMyRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get mediaDetailClearMyRating;
+
+  /// No description provided for @mediaDetailRateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open rating picker'**
+  String get mediaDetailRateButton;
 }
 
 class _AppLocalizationsDelegate

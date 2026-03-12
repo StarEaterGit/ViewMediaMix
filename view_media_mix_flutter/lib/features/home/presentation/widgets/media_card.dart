@@ -16,10 +16,12 @@ import '../../../media_actions/domain/media_action_models.dart';
 import '../../../media_actions/presentation/widgets/add_to_list_sheet.dart';
 import '../../../media_actions/presentation/widgets/media_action_menu_sheet.dart';
 import '../../../media_actions/presentation/widgets/rating_sheet.dart';
+
+import '../../../media_detail/presentation/widgets/media_detail_page.dart';
 import '../../domain/home_models.dart';
 import 'media_preview.dart';
 
-class MediaCard extends StatelessWidget {
+class MediaCard extends StatefulWidget {
   const MediaCard({
     super.key,
     required this.item,
@@ -36,21 +38,35 @@ class MediaCard extends StatelessWidget {
   final String? currentUserListTitle;
 
   @override
+  State<MediaCard> createState() => _MediaCardState();
+}
+
+class _MediaCardState extends State<MediaCard> {
+  late final Object _heroTag;
+
+  @override
+  void initState() {
+    super.initState();
+    _heroTag = Object();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => MediaActionsCubit(
         repository: context.read<MediaActionsRepository>(),
         favoritesCubit: context.read<MediaFavoritesCubit>(),
         librarySyncCubit: context.read<LibrarySyncCubit>(),
-        mediaId: item.id,
-        initialIsFavorite: item.isFavorite,
+        mediaId: widget.item.id,
+        initialIsFavorite: widget.item.isFavorite,
       ),
       child: _MediaCardBody(
-        item: item,
-        highlighted: highlighted,
-        parallax: parallax,
-        currentUserListId: currentUserListId,
-        currentUserListTitle: currentUserListTitle,
+        item: widget.item,
+        highlighted: widget.highlighted,
+        parallax: widget.parallax,
+        currentUserListId: widget.currentUserListId,
+        currentUserListTitle: widget.currentUserListTitle,
+        heroTag: _heroTag,
       ),
     );
   }
@@ -63,6 +79,7 @@ class _MediaCardBody extends StatelessWidget {
     required this.parallax,
     required this.currentUserListId,
     required this.currentUserListTitle,
+    required this.heroTag,
   });
 
   final MediaCardVm item;
@@ -70,6 +87,16 @@ class _MediaCardBody extends StatelessWidget {
   final double parallax;
   final String? currentUserListId;
   final String? currentUserListTitle;
+  final Object heroTag;
+
+  void _openDetail(BuildContext context) {
+    Navigator.of(context).push(
+      MediaDetailPage.route(
+        preview: item,
+        heroTag: heroTag,
+      ),
+    );
+  }
 
   Future<void> _handleFavoriteTap(BuildContext context) async {
     try {
@@ -98,14 +125,6 @@ class _MediaCardBody extends StatelessWidget {
 
     try {
       switch (action) {
-        case MediaMenuAction.markViewed:
-          await context.read<MediaActionsCubit>().markViewed();
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.mediaActionViewedDone)),
-          );
-          break;
-
         case MediaMenuAction.hide:
           await context.read<MediaActionsCubit>().hideMedia();
           if (!context.mounted) return;
@@ -216,22 +235,95 @@ class _MediaCardBody extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                MediaPreview(
-                  posterUrl: item.imageUrl,
-                  trailerUrl: item.trailerUrl,
-                  highlighted: highlighted,
-                  parallax: parallax,
-                ),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0x4D000000),
-                        Color(0x00000000),
-                        Color(0xD9000000),
-                      ],
+                Positioned.fill(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      splashColor: Colors.white.withOpacity(0.08),
+                      highlightColor: Colors.white.withOpacity(0.04),
+                      onTap: () => _openDetail(context),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Hero(
+                            tag: heroTag,
+                            child: MediaPreview(
+                              posterUrl: item.imageUrl,
+                              trailerUrl: item.trailerUrl,
+                              highlighted: highlighted,
+                              parallax: parallax,
+                            ),
+                          ),
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0x4D000000),
+                                  Color(0x00000000),
+                                  Color(0xD9000000),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 14,
+                            right: 14,
+                            bottom: 14,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    for (var i = 0; i < 5; i++)
+                                      Padding(
+                                        padding:
+                                        const EdgeInsets.only(right: 2),
+                                        child: Icon(
+                                          Icons.star_rounded,
+                                          size: 14,
+                                          color: i < filledStars
+                                              ? AppColors.brand
+                                              : AppColors.starInactive,
+                                        ),
+                                      ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      item.rating.toStringAsFixed(1),
+                                      style:
+                                      theme.textTheme.bodySmall?.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  item.genres.join(', '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:
+                                  theme.textTheme.bodySmall?.copyWith(
+                                    color: Colors.white.withOpacity(0.88),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -241,86 +333,26 @@ class _MediaCardBody extends StatelessWidget {
                   right: 4,
                   child: Row(
                     children: [
-                      InkWell(
-                        borderRadius: BorderRadius.circular(999),
+                      _TopActionButton(
                         onTap: state.isBusy
                             ? null
                             : () => _handleFavoriteTap(context),
-                        child: Padding(
-                          padding: const EdgeInsets.all(2),
-                          child: Icon(
-                            isFavorite
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            color: Colors.white,
-                            size: 28,
-                          ),
+                        child: Icon(
+                          isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          color: Colors.white,
+                          size: 28,
                         ),
                       ),
                       const Spacer(),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(999),
+                      _TopActionButton(
                         onTap:
                         state.isBusy ? null : () => _handleMore(context),
-                        child: const Padding(
-                          padding: EdgeInsets.all(2),
-                          child: Icon(
-                            Icons.more_vert_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  left: 14,
-                  right: 14,
-                  bottom: 14,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
+                        child: const Icon(
+                          Icons.more_vert_rounded,
                           color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          for (var i = 0; i < 5; i++)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 2),
-                              child: Icon(
-                                Icons.star_rounded,
-                                size: 14,
-                                color: i < filledStars
-                                    ? AppColors.brand
-                                    : AppColors.starInactive,
-                              ),
-                            ),
-                          const SizedBox(width: 8),
-                          Text(
-                            item.rating.toStringAsFixed(1),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        item.genres.join(', '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withOpacity(0.88),
+                          size: 24,
                         ),
                       ),
                     ],
@@ -331,6 +363,32 @@ class _MediaCardBody extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _TopActionButton extends StatelessWidget {
+  const _TopActionButton({
+    required this.child,
+    this.onTap,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      shape: const CircleBorder(),
+      child: InkResponse(
+        onTap: onTap,
+        radius: 22,
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: child,
+        ),
+      ),
     );
   }
 }

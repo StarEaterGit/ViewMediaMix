@@ -1,0 +1,21 @@
+class: MediaDetailDto
+immutable: true
+fields:
+  id: String
+  title: String
+  originalTitle: String?
+  mediaTypeCode: String
+  mediaTypeName: String
+  posterUrl: String
+  trailerUrl: String?
+  releaseYear: int?
+  ageRatingMin: int
+  averageRating: double
+  ratingsCount: int
+  commentsCount: int
+  genres: List<String>
+  shortDescription: String?
+  fullDescription: String?
+  isFavorite: bool
+  myRating: int?
+  externalLinks: List<MediaExternalLinkDto>

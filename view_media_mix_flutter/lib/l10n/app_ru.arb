@@ -128,5 +128,42 @@
     }
   },
   "mediaActionRemoveFromListDone": "Медиа удалено из списка",
-  "shareButton": "Поделиться"
+  "shareButton": "Поделиться",
+  "ratingDragHint": "Проведите по звёздам или нажмите на нужную оценку",
+  "ratingChooseHint": "Выберите оценку",
+  "ratingSaveButton": "Сохранить оценку",
+  "ratingValue1": "Очень слабо",
+  "ratingValue2": "Слабо",
+  "ratingValue3": "Нормально",
+  "ratingValue4": "Очень хорошо",
+  "ratingValue5": "Отлично",
+  "mediaDetailAboutTitle": "Описание",
+  "mediaDetailSourcesTitle": "Где посмотреть / источники",
+  "mediaDetailReadMore": "Показать полностью",
+  "mediaDetailReadLess": "Свернуть",
+  "mediaDetailNoDescription": "Описание пока не добавлено.",
+  "mediaDetailOpenSourceButton": "Открыть",
+  "mediaDetailOpenSourceFailed": "Не удалось открыть ссылку.",
+  "mediaDetailRatingsCount": "{count} оценок",
+  "@mediaDetailRatingsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "mediaDetailCommentsCount": "{count} комментариев",
+  "@mediaDetailCommentsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "mediaDetailAgeChip": "{age}+",
+  "@mediaDetailAgeChip": {
+    "placeholders": {
+      "age": {}
+    }
+  },
+  "mediaDetailMyRatingTitle": "Ваша оценка",
+  "mediaDetailMyRatingHint": "Нажмите на звезду, чтобы быстро поставить оценку",
+  "mediaDetailClearMyRating": "Сбросить",
+  "mediaDetailRateButton": "Открыть выбор оценки"
 }

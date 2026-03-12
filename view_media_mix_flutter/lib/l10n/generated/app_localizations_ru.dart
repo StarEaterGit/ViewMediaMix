@@ -381,4 +381,78 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareButton => 'Поделиться';
+
+  @override
+  String get ratingDragHint =>
+      'Проведите по звёздам или нажмите на нужную оценку';
+
+  @override
+  String get ratingChooseHint => 'Выберите оценку';
+
+  @override
+  String get ratingSaveButton => 'Сохранить оценку';
+
+  @override
+  String get ratingValue1 => 'Очень слабо';
+
+  @override
+  String get ratingValue2 => 'Слабо';
+
+  @override
+  String get ratingValue3 => 'Нормально';
+
+  @override
+  String get ratingValue4 => 'Очень хорошо';
+
+  @override
+  String get ratingValue5 => 'Отлично';
+
+  @override
+  String get mediaDetailAboutTitle => 'Описание';
+
+  @override
+  String get mediaDetailSourcesTitle => 'Где посмотреть / источники';
+
+  @override
+  String get mediaDetailReadMore => 'Показать полностью';
+
+  @override
+  String get mediaDetailReadLess => 'Свернуть';
+
+  @override
+  String get mediaDetailNoDescription => 'Описание пока не добавлено.';
+
+  @override
+  String get mediaDetailOpenSourceButton => 'Открыть';
+
+  @override
+  String get mediaDetailOpenSourceFailed => 'Не удалось открыть ссылку.';
+
+  @override
+  String mediaDetailRatingsCount(Object count) {
+    return '$count оценок';
+  }
+
+  @override
+  String mediaDetailCommentsCount(Object count) {
+    return '$count комментариев';
+  }
+
+  @override
+  String mediaDetailAgeChip(Object age) {
+    return '$age+';
+  }
+
+  @override
+  String get mediaDetailMyRatingTitle => 'Ваша оценка';
+
+  @override
+  String get mediaDetailMyRatingHint =>
+      'Нажмите на звезду, чтобы быстро поставить оценку';
+
+  @override
+  String get mediaDetailClearMyRating => 'Сбросить';
+
+  @override
+  String get mediaDetailRateButton => 'Открыть выбор оценки';
 }

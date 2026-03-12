@@ -6,15 +6,17 @@ class MediaPreview extends StatefulWidget {
   const MediaPreview({
     super.key,
     required this.posterUrl,
-    required this.trailerUrl,
-    required this.highlighted,
+    this.trailerUrl,
+    this.highlighted = false,
     this.parallax = 0,
+    this.enableVideo = true,
   });
 
   final String posterUrl;
   final String? trailerUrl;
   final bool highlighted;
   final double parallax;
+  final bool enableVideo;
 
   @override
   State<MediaPreview> createState() => _MediaPreviewState();
@@ -22,85 +24,114 @@ class MediaPreview extends StatefulWidget {
 
 class _MediaPreviewState extends State<MediaPreview> {
   VideoPlayerController? _controller;
-  bool _initialized = false;
-  bool _isVisibleEnough = true;
+  bool _videoReady = false;
+  bool _videoFailed = false;
+  bool _isInitializing = false;
+  double _visibleFraction = 1;
 
-  bool get _hasTrailer =>
-      widget.trailerUrl != null && widget.trailerUrl!.trim().isNotEmpty;
+  bool _looksLikeVideoUrl(String? value) {
+    if (value == null || value.trim().isEmpty) return false;
 
-  bool get _shouldPlay => _hasTrailer && widget.highlighted && _isVisibleEnough;
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null) return false;
+
+    final path = uri.path.toLowerCase();
+
+    return path.endsWith('.mp4') ||
+        path.endsWith('.m4v') ||
+        path.endsWith('.mov') ||
+        path.endsWith('.webm') ||
+        path.endsWith('.m3u8');
+  }
+
+  bool get _hasPlayableVideo =>
+      widget.enableVideo && _looksLikeVideoUrl(widget.trailerUrl);
+
+  bool get _shouldPlay =>
+      _hasPlayableVideo &&
+          widget.highlighted &&
+          _visibleFraction > 0.65 &&
+          !_videoFailed;
 
   @override
   void initState() {
     super.initState();
-    _initVideoIfNeeded();
+    _syncPlayback();
   }
 
   @override
   void didUpdateWidget(covariant MediaPreview oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    final oldTrailer = oldWidget.trailerUrl?.trim();
-    final newTrailer = widget.trailerUrl?.trim();
-
-    if (oldTrailer != newTrailer) {
+    final trailerChanged = oldWidget.trailerUrl != widget.trailerUrl;
+    if (trailerChanged) {
       _disposeController();
-      _initialized = false;
-      _initVideoIfNeeded();
-      return;
+      _videoReady = false;
+      _videoFailed = false;
     }
 
     _syncPlayback();
   }
 
-  Future<void> _initVideoIfNeeded() async {
-    if (!_hasTrailer) return;
+  Future<void> _ensureController() async {
+    if (_controller != null || !_hasPlayableVideo || _isInitializing) return;
 
-    final controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.trailerUrl!.trim()),
-    );
+    final rawUrl = widget.trailerUrl?.trim();
+    if (rawUrl == null || rawUrl.isEmpty) return;
 
-    _controller = controller;
+    _isInitializing = true;
 
     try {
+      final controller = VideoPlayerController.networkUrl(Uri.parse(rawUrl));
+
       await controller.initialize();
       await controller.setLooping(true);
       await controller.setVolume(0);
-      _initialized = true;
+
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+
+      _controller = controller;
+      _videoReady = true;
+
+      if (_shouldPlay) {
+        await controller.play();
+      }
 
       if (mounted) {
         setState(() {});
       }
-
-      await _syncPlayback();
     } catch (_) {
-      _disposeController();
+      _videoFailed = true;
       if (mounted) {
         setState(() {});
       }
+    } finally {
+      _isInitializing = false;
     }
   }
 
   Future<void> _syncPlayback() async {
-    final controller = _controller;
-    if (controller == null || !_initialized) return;
-
     if (_shouldPlay) {
-      if (!controller.value.isPlaying) {
-        await controller.play();
+      await _ensureController();
+      if (_controller != null && _controller!.value.isInitialized) {
+        await _controller!.play();
       }
     } else {
-      if (controller.value.isPlaying) {
-        await controller.pause();
+      if (_controller != null && _controller!.value.isInitialized) {
+        await _controller!.pause();
       }
     }
   }
 
-  void _disposeController() {
+  Future<void> _disposeController() async {
     final controller = _controller;
     _controller = null;
+
     if (controller != null) {
-      controller.dispose();
+      await controller.dispose();
     }
   }
 
@@ -110,74 +141,87 @@ class _MediaPreviewState extends State<MediaPreview> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return VisibilityDetector(
-      key: ValueKey(
-        'media-preview-${widget.posterUrl}-${widget.trailerUrl}-${widget.highlighted}',
+  Widget _buildPoster() {
+    return Transform.translate(
+      offset: Offset(widget.parallax, 0),
+      child: Transform.scale(
+        scale: 1.06,
+        child: Image.network(
+          widget.posterUrl,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+
+            return const ColoredBox(
+              color: Colors.black12,
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            );
+          },
+          errorBuilder: (_, __, ___) {
+            return const ColoredBox(
+              color: Colors.black26,
+              child: Center(
+                child: Icon(Icons.broken_image_outlined),
+              ),
+            );
+          },
+        ),
       ),
-      onVisibilityChanged: (info) {
-        final visibleEnough = info.visibleFraction > 0.55;
+    );
+  }
 
-        if (visibleEnough == _isVisibleEnough) return;
+  Widget _buildVideo() {
+    final controller = _controller;
+    if (!_videoReady || controller == null || !controller.value.isInitialized) {
+      return const SizedBox.shrink();
+    }
 
-        _isVisibleEnough = visibleEnough;
-        _syncPlayback();
-      },
-      child: ClipRect(
-        child: Transform.translate(
-          offset: Offset(widget.parallax, 0),
-          child: Transform.scale(
-            scale: 1.08,
-            child: _buildContent(context),
+    return Transform.translate(
+      offset: Offset(widget.parallax, 0),
+      child: Transform.scale(
+        scale: 1.06,
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(
+            width: controller.value.size.width,
+            height: controller.value.size.height,
+            child: VideoPlayer(controller),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildContent(BuildContext context) {
-    final controller = _controller;
-
-    if (_hasTrailer &&
-        controller != null &&
-        _initialized &&
-        controller.value.isInitialized) {
-      return FittedBox(
-        fit: BoxFit.cover,
-        child: SizedBox(
-          width: controller.value.size.width,
-          height: controller.value.size.height,
-          child: VideoPlayer(controller),
-        ),
-      );
-    }
-
-    return Image.network(
-      widget.posterUrl,
-      fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-
-        return ColoredBox(
-          color: Theme.of(context).colorScheme.surface,
-          child: const Center(
-            child: SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
+  @override
+  Widget build(BuildContext context) {
+    return VisibilityDetector(
+      key: ValueKey(
+        'media_preview_${widget.posterUrl}_${widget.trailerUrl}_${widget.highlighted}',
+      ),
+      onVisibilityChanged: (info) {
+        _visibleFraction = info.visibleFraction;
+        _syncPlayback();
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _buildPoster(),
+          if (_hasPlayableVideo)
+            AnimatedOpacity(
+              duration: const Duration(milliseconds: 220),
+              opacity: _videoReady && _shouldPlay ? 1 : 0,
+              child: IgnorePointer(
+                child: _buildVideo(),
+              ),
             ),
-          ),
-        );
-      },
-      errorBuilder: (_, __, ___) {
-        return ColoredBox(
-          color: Theme.of(context).colorScheme.surface,
-          child: const Center(
-            child: Icon(Icons.broken_image_outlined),
-          ),
-        );
-      },
+        ],
+      ),
     );
   }
 }

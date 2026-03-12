@@ -22,6 +22,8 @@ library:
   - getItemsByType:
   - getFavoritesShareText:
   - getUserListShareText:
+mediaDetail:
+  - getById:
 mediaRating:
   - setRating:
 mediaState:

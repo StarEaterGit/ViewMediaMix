@@ -10,6 +10,7 @@ import '../features/library/data/library_repository.dart';
 import '../features/media_actions/bloc/library_sync_cubit.dart';
 import '../features/media_actions/bloc/media_favorites_cubit.dart';
 import '../features/media_actions/data/media_actions_repository.dart';
+import '../features/media_detail/data/media_detail_repository.dart';
 import '../features/profile_setup/data/profile_repository.dart';
 import '../features/session/bloc/session_bloc.dart';
 import '../features/session/bloc/session_event.dart';
@@ -41,6 +42,7 @@ class AppProviders extends StatelessWidget {
         RepositoryProvider(create: (_) => HomeRepository(clientFactory)),
         RepositoryProvider(create: (_) => MediaActionsRepository(clientFactory)),
         RepositoryProvider(create: (_) => LibraryRepository(clientFactory)),
+        RepositoryProvider(create: (_) => MediaDetailRepository(clientFactory)),
         BlocProvider(create: (_) => MediaFavoritesCubit()),
         BlocProvider(create: (_) => LibrarySyncCubit()),
       ],

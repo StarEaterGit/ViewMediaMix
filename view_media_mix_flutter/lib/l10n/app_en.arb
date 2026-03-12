@@ -127,6 +127,43 @@
         "listTitle": {}
       }
     },
-    "mediaActionRemoveFromListDone": "Removed from list",
-    "shareButton": "Share"
+  "mediaActionRemoveFromListDone": "Removed from list",
+  "shareButton": "Share",
+  "ratingDragHint": "Drag across the stars or tap the score you want",
+  "ratingChooseHint": "Choose a rating",
+  "ratingSaveButton": "Save rating",
+  "ratingValue1": "Very weak",
+  "ratingValue2": "Weak",
+  "ratingValue3": "Okay",
+  "ratingValue4": "Very good",
+  "ratingValue5": "Excellent",
+  "mediaDetailAboutTitle": "About",
+  "mediaDetailSourcesTitle": "Where to watch / sources",
+  "mediaDetailReadMore": "Read more",
+  "mediaDetailReadLess": "Show less",
+  "mediaDetailNoDescription": "Description is not available yet.",
+  "mediaDetailOpenSourceButton": "Open",
+  "mediaDetailOpenSourceFailed": "Couldn't open the link.",
+  "mediaDetailRatingsCount": "{count} ratings",
+  "@mediaDetailRatingsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "mediaDetailCommentsCount": "{count} comments",
+  "@mediaDetailCommentsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "mediaDetailAgeChip": "{age}+",
+  "@mediaDetailAgeChip": {
+    "placeholders": {
+      "age": {}
+    }
+  },
+  "mediaDetailMyRatingTitle": "Your rating",
+  "mediaDetailMyRatingHint": "Tap a star to rate this media quickly",
+  "mediaDetailClearMyRating": "Clear",
+  "mediaDetailRateButton": "Open rating picker"
 }

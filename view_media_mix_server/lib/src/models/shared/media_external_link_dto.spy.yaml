@@ -1,0 +1,8 @@
+class: MediaExternalLinkDto
+immutable: true
+fields:
+  providerCode: String
+  providerName: String
+  url: String
+  label: String?
+  countryCode: String?

@@ -1,0 +1,51 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../data/media_detail_repository.dart';
+import 'media_detail_state.dart';
+
+class MediaDetailCubit extends Cubit<MediaDetailState> {
+  MediaDetailCubit(this._repository)
+      : super(const MediaDetailState.initial());
+
+  final MediaDetailRepository _repository;
+
+  Future<void> load({
+    required String mediaId,
+    required String localeCode,
+    bool markOpened = true,
+  }) async {
+    emit(
+      state.copyWith(
+        status: MediaDetailStatus.loading,
+        errorMessage: null,
+      ),
+    );
+
+    try {
+      final detail = await _repository.fetchById(
+        mediaId: mediaId,
+        localeCode: localeCode,
+      );
+
+      emit(
+        state.copyWith(
+          status: MediaDetailStatus.success,
+          detail: detail,
+        ),
+      );
+
+      if (markOpened) {
+        unawaited(_repository.markOpened(mediaId));
+      }
+    } catch (e) {
+      emit(
+        state.copyWith(
+          status: MediaDetailStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+}

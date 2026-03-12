@@ -57,13 +57,15 @@ import 'shared/delete_user_list_request.dart' as _i42;
 import 'shared/home_feed_dto.dart' as _i43;
 import 'shared/home_media_card_dto.dart' as _i44;
 import 'shared/home_section_dto.dart' as _i45;
-import 'shared/rename_user_list_request.dart' as _i46;
-import 'shared/user_settings_dto.dart' as _i47;
-import 'user_profile/complete_profile_request.dart' as _i48;
-import 'user_profile/user_profile_extra.dart' as _i49;
-import 'user_profile/user_settings.dart' as _i50;
+import 'shared/media_detail_dto.dart' as _i46;
+import 'shared/media_external_link_dto.dart' as _i47;
+import 'shared/rename_user_list_request.dart' as _i48;
+import 'shared/user_settings_dto.dart' as _i49;
+import 'user_profile/complete_profile_request.dart' as _i50;
+import 'user_profile/user_profile_extra.dart' as _i51;
+import 'user_profile/user_settings.dart' as _i52;
 import 'package:view_media_mix_server/src/generated/catalog/dto/library_bucket_dto.dart'
-    as _i51;
+    as _i53;
 export 'catalog/dto/add_media_to_list_request.dart';
 export 'catalog/dto/library_bucket_dto.dart';
 export 'catalog/dto/library_media_page_dto.dart';
@@ -104,6 +106,8 @@ export 'shared/delete_user_list_request.dart';
 export 'shared/home_feed_dto.dart';
 export 'shared/home_media_card_dto.dart';
 export 'shared/home_section_dto.dart';
+export 'shared/media_detail_dto.dart';
+export 'shared/media_external_link_dto.dart';
 export 'shared/rename_user_list_request.dart';
 export 'shared/user_settings_dto.dart';
 export 'user_profile/complete_profile_request.dart';
@@ -2847,20 +2851,26 @@ class Protocol extends _i1.SerializationManagerServer {
     if (t == _i45.HomeSectionDto) {
       return _i45.HomeSectionDto.fromJson(data) as T;
     }
-    if (t == _i46.RenameUserListRequest) {
-      return _i46.RenameUserListRequest.fromJson(data) as T;
+    if (t == _i46.MediaDetailDto) {
+      return _i46.MediaDetailDto.fromJson(data) as T;
     }
-    if (t == _i47.UserSettingsDto) {
-      return _i47.UserSettingsDto.fromJson(data) as T;
+    if (t == _i47.MediaExternalLinkDto) {
+      return _i47.MediaExternalLinkDto.fromJson(data) as T;
     }
-    if (t == _i48.CompleteProfileRequest) {
-      return _i48.CompleteProfileRequest.fromJson(data) as T;
+    if (t == _i48.RenameUserListRequest) {
+      return _i48.RenameUserListRequest.fromJson(data) as T;
     }
-    if (t == _i49.UserProfileExtra) {
-      return _i49.UserProfileExtra.fromJson(data) as T;
+    if (t == _i49.UserSettingsDto) {
+      return _i49.UserSettingsDto.fromJson(data) as T;
     }
-    if (t == _i50.UserSettings) {
-      return _i50.UserSettings.fromJson(data) as T;
+    if (t == _i50.CompleteProfileRequest) {
+      return _i50.CompleteProfileRequest.fromJson(data) as T;
+    }
+    if (t == _i51.UserProfileExtra) {
+      return _i51.UserProfileExtra.fromJson(data) as T;
+    }
+    if (t == _i52.UserSettings) {
+      return _i52.UserSettings.fromJson(data) as T;
     }
     if (t == _i1.getType<_i6.AddMediaToListRequest?>()) {
       return (data != null ? _i6.AddMediaToListRequest.fromJson(data) : null)
@@ -3003,22 +3013,29 @@ class Protocol extends _i1.SerializationManagerServer {
     if (t == _i1.getType<_i45.HomeSectionDto?>()) {
       return (data != null ? _i45.HomeSectionDto.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i46.RenameUserListRequest?>()) {
-      return (data != null ? _i46.RenameUserListRequest.fromJson(data) : null)
+    if (t == _i1.getType<_i46.MediaDetailDto?>()) {
+      return (data != null ? _i46.MediaDetailDto.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i47.MediaExternalLinkDto?>()) {
+      return (data != null ? _i47.MediaExternalLinkDto.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i47.UserSettingsDto?>()) {
-      return (data != null ? _i47.UserSettingsDto.fromJson(data) : null) as T;
-    }
-    if (t == _i1.getType<_i48.CompleteProfileRequest?>()) {
-      return (data != null ? _i48.CompleteProfileRequest.fromJson(data) : null)
+    if (t == _i1.getType<_i48.RenameUserListRequest?>()) {
+      return (data != null ? _i48.RenameUserListRequest.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i49.UserProfileExtra?>()) {
-      return (data != null ? _i49.UserProfileExtra.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i49.UserSettingsDto?>()) {
+      return (data != null ? _i49.UserSettingsDto.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i50.UserSettings?>()) {
-      return (data != null ? _i50.UserSettings.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i50.CompleteProfileRequest?>()) {
+      return (data != null ? _i50.CompleteProfileRequest.fromJson(data) : null)
+          as T;
+    }
+    if (t == _i1.getType<_i51.UserProfileExtra?>()) {
+      return (data != null ? _i51.UserProfileExtra.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i52.UserSettings?>()) {
+      return (data != null ? _i52.UserSettings.fromJson(data) : null) as T;
     }
     if (t == List<_i44.HomeMediaCardDto>) {
       return (data as List)
@@ -3041,9 +3058,15 @@ class Protocol extends _i1.SerializationManagerServer {
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
-    if (t == List<_i51.LibraryBucketDto>) {
+    if (t == List<_i47.MediaExternalLinkDto>) {
       return (data as List)
-              .map((e) => deserialize<_i51.LibraryBucketDto>(e))
+              .map((e) => deserialize<_i47.MediaExternalLinkDto>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i53.LibraryBucketDto>) {
+      return (data as List)
+              .map((e) => deserialize<_i53.LibraryBucketDto>(e))
               .toList()
           as T;
     }
@@ -3104,11 +3127,13 @@ class Protocol extends _i1.SerializationManagerServer {
       _i43.HomeFeedDto => 'HomeFeedDto',
       _i44.HomeMediaCardDto => 'HomeMediaCardDto',
       _i45.HomeSectionDto => 'HomeSectionDto',
-      _i46.RenameUserListRequest => 'RenameUserListRequest',
-      _i47.UserSettingsDto => 'UserSettingsDto',
-      _i48.CompleteProfileRequest => 'CompleteProfileRequest',
-      _i49.UserProfileExtra => 'UserProfileExtra',
-      _i50.UserSettings => 'UserSettings',
+      _i46.MediaDetailDto => 'MediaDetailDto',
+      _i47.MediaExternalLinkDto => 'MediaExternalLinkDto',
+      _i48.RenameUserListRequest => 'RenameUserListRequest',
+      _i49.UserSettingsDto => 'UserSettingsDto',
+      _i50.CompleteProfileRequest => 'CompleteProfileRequest',
+      _i51.UserProfileExtra => 'UserProfileExtra',
+      _i52.UserSettings => 'UserSettings',
       _ => null,
     };
   }
@@ -3206,15 +3231,19 @@ class Protocol extends _i1.SerializationManagerServer {
         return 'HomeMediaCardDto';
       case _i45.HomeSectionDto():
         return 'HomeSectionDto';
-      case _i46.RenameUserListRequest():
+      case _i46.MediaDetailDto():
+        return 'MediaDetailDto';
+      case _i47.MediaExternalLinkDto():
+        return 'MediaExternalLinkDto';
+      case _i48.RenameUserListRequest():
         return 'RenameUserListRequest';
-      case _i47.UserSettingsDto():
+      case _i49.UserSettingsDto():
         return 'UserSettingsDto';
-      case _i48.CompleteProfileRequest():
+      case _i50.CompleteProfileRequest():
         return 'CompleteProfileRequest';
-      case _i49.UserProfileExtra():
+      case _i51.UserProfileExtra():
         return 'UserProfileExtra';
-      case _i50.UserSettings():
+      case _i52.UserSettings():
         return 'UserSettings';
     }
     className = _i2.Protocol().getClassNameForObject(data);
@@ -3362,20 +3391,26 @@ class Protocol extends _i1.SerializationManagerServer {
     if (dataClassName == 'HomeSectionDto') {
       return deserialize<_i45.HomeSectionDto>(data['data']);
     }
+    if (dataClassName == 'MediaDetailDto') {
+      return deserialize<_i46.MediaDetailDto>(data['data']);
+    }
+    if (dataClassName == 'MediaExternalLinkDto') {
+      return deserialize<_i47.MediaExternalLinkDto>(data['data']);
+    }
     if (dataClassName == 'RenameUserListRequest') {
-      return deserialize<_i46.RenameUserListRequest>(data['data']);
+      return deserialize<_i48.RenameUserListRequest>(data['data']);
     }
     if (dataClassName == 'UserSettingsDto') {
-      return deserialize<_i47.UserSettingsDto>(data['data']);
+      return deserialize<_i49.UserSettingsDto>(data['data']);
     }
     if (dataClassName == 'CompleteProfileRequest') {
-      return deserialize<_i48.CompleteProfileRequest>(data['data']);
+      return deserialize<_i50.CompleteProfileRequest>(data['data']);
     }
     if (dataClassName == 'UserProfileExtra') {
-      return deserialize<_i49.UserProfileExtra>(data['data']);
+      return deserialize<_i51.UserProfileExtra>(data['data']);
     }
     if (dataClassName == 'UserSettings') {
-      return deserialize<_i50.UserSettings>(data['data']);
+      return deserialize<_i52.UserSettings>(data['data']);
     }
     if (dataClassName.startsWith('serverpod.')) {
       data['className'] = dataClassName.substring(10);
@@ -3467,10 +3502,10 @@ class Protocol extends _i1.SerializationManagerServer {
         return _i36.UserRecommendation.t;
       case _i37.UserTasteProfile:
         return _i37.UserTasteProfile.t;
-      case _i49.UserProfileExtra:
-        return _i49.UserProfileExtra.t;
-      case _i50.UserSettings:
-        return _i50.UserSettings.t;
+      case _i51.UserProfileExtra:
+        return _i51.UserProfileExtra.t;
+      case _i52.UserSettings:
+        return _i52.UserSettings.t;
     }
     return null;
   }

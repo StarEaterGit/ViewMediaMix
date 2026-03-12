@@ -75,6 +75,17 @@ class MediaActionsService {
     );
   }
 
+  void _validateRatingScore(int? score) {
+    if (score == null) return;
+
+    if (score < 1 || score > 5) {
+      throw AppApiException(
+        code: AppErrorCodes.invalidRatingScore,
+        messageKey: 'error.rating.invalidScore',
+      );
+    }
+  }
+
   Future<void> setRating(
       Session session,
       SetMediaRatingRequest input,
@@ -88,19 +99,13 @@ class MediaActionsService {
 
     await _repository.requireMedia(session, mediaId);
 
-    final score = input.score;
-    if (score != null && (score < 1 || score > 5)) {
-      throw AppApiException(
-        code: AppErrorCodes.invalidRatingScore,
-        messageKey: 'error.rating.invalidScore',
-      );
-    }
+    _validateRatingScore(input.score);
 
     await _repository.setRating(
       session,
       userProfileId: profile.id!,
       mediaId: mediaId,
-      score: score,
+      score: input.score,
     );
   }
 

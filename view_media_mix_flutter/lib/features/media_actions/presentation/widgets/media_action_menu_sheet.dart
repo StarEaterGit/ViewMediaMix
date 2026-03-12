@@ -8,7 +8,6 @@ import '../../../home/domain/home_models.dart';
 enum MediaMenuAction {
   addToList,
   removeFromCurrentList,
-  markViewed,
   rate,
   hide,
   excludeFromRecommendations,
@@ -65,6 +64,13 @@ class MediaActionMenuSheet extends StatelessWidget {
                     width: 48,
                     height: 64,
                     fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 48,
+                      height: 64,
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      alignment: Alignment.center,
+                      child: const Icon(Icons.broken_image_outlined),
+                    ),
                   ),
                 ),
                 title: Text(item.title),
@@ -72,17 +78,21 @@ class MediaActionMenuSheet extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _ActionTile(
-                icon: Icons.play_circle_outline_rounded,
-                title: context.l10n.mediaActionViewed,
-                subtitle: context.l10n.mediaActionViewedSubtitle,
-                onTap: () => Navigator.of(context).pop(MediaMenuAction.markViewed),
-              ),
-              _ActionTile(
                 icon: Icons.playlist_add_rounded,
                 title: context.l10n.mediaActionAddToList,
                 subtitle: context.l10n.mediaActionAddToListSubtitle,
                 onTap: () => Navigator.of(context).pop(MediaMenuAction.addToList),
               ),
+              if (currentListTitle != null)
+                _ActionTile(
+                  icon: Icons.playlist_remove_rounded,
+                  title: context.l10n.mediaActionRemoveFromList,
+                  subtitle: context.l10n.mediaActionRemoveFromListSubtitle(
+                    currentListTitle!,
+                  ),
+                  onTap: () => Navigator.of(context)
+                      .pop(MediaMenuAction.removeFromCurrentList),
+                ),
               _ActionTile(
                 icon: Icons.star_outline_rounded,
                 title: context.l10n.mediaActionRate,
@@ -102,16 +112,6 @@ class MediaActionMenuSheet extends StatelessWidget {
                 onTap: () => Navigator.of(context)
                     .pop(MediaMenuAction.excludeFromRecommendations),
               ),
-              if (currentListTitle != null)
-                _ActionTile(
-                  icon: Icons.playlist_remove_rounded,
-                  title: context.l10n.mediaActionRemoveFromList,
-                  subtitle: context.l10n.mediaActionRemoveFromListSubtitle(
-                    currentListTitle!,
-                  ),
-                  onTap: () => Navigator.of(context)
-                      .pop(MediaMenuAction.removeFromCurrentList),
-                ),
             ],
           ),
         ),

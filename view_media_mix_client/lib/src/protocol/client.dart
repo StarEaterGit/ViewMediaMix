@@ -24,34 +24,36 @@ import 'package:view_media_mix_client/src/protocol/catalog/dto/library_overview_
     as _i7;
 import 'package:view_media_mix_client/src/protocol/catalog/dto/library_media_page_dto.dart'
     as _i8;
-import 'package:view_media_mix_client/src/protocol/catalog/dto/set_media_rating_request.dart'
+import 'package:view_media_mix_client/src/protocol/shared/media_detail_dto.dart'
     as _i9;
-import 'package:view_media_mix_client/src/protocol/catalog/dto/toggle_favorite_request.dart'
+import 'package:view_media_mix_client/src/protocol/catalog/dto/set_media_rating_request.dart'
     as _i10;
-import 'package:view_media_mix_client/src/protocol/catalog/dto/mark_viewed_request.dart'
+import 'package:view_media_mix_client/src/protocol/catalog/dto/toggle_favorite_request.dart'
     as _i11;
-import 'package:view_media_mix_client/src/protocol/catalog/dto/set_media_visibility_request.dart'
+import 'package:view_media_mix_client/src/protocol/catalog/dto/mark_viewed_request.dart'
     as _i12;
-import 'package:view_media_mix_client/src/protocol/shared/current_user_profile.dart'
+import 'package:view_media_mix_client/src/protocol/catalog/dto/set_media_visibility_request.dart'
     as _i13;
-import 'package:view_media_mix_client/src/protocol/user_profile/complete_profile_request.dart'
+import 'package:view_media_mix_client/src/protocol/shared/current_user_profile.dart'
     as _i14;
-import 'package:view_media_mix_client/src/protocol/catalog/dto/library_bucket_dto.dart'
+import 'package:view_media_mix_client/src/protocol/user_profile/complete_profile_request.dart'
     as _i15;
-import 'package:view_media_mix_client/src/protocol/catalog/dto/add_media_to_list_request.dart'
+import 'package:view_media_mix_client/src/protocol/catalog/dto/library_bucket_dto.dart'
     as _i16;
-import 'package:view_media_mix_client/src/protocol/catalog/dto/remove_media_from_list_request.dart'
+import 'package:view_media_mix_client/src/protocol/catalog/dto/add_media_to_list_request.dart'
     as _i17;
-import 'package:view_media_mix_client/src/protocol/shared/create_user_list_request.dart'
+import 'package:view_media_mix_client/src/protocol/catalog/dto/remove_media_from_list_request.dart'
     as _i18;
-import 'package:view_media_mix_client/src/protocol/shared/rename_user_list_request.dart'
+import 'package:view_media_mix_client/src/protocol/shared/create_user_list_request.dart'
     as _i19;
-import 'package:view_media_mix_client/src/protocol/shared/delete_user_list_request.dart'
+import 'package:view_media_mix_client/src/protocol/shared/rename_user_list_request.dart'
     as _i20;
-import 'dart:typed_data' as _i21;
-import 'package:view_media_mix_client/src/protocol/greeting.dart' as _i22;
-import 'package:serverpod_admin_client/serverpod_admin_client.dart' as _i23;
-import 'protocol.dart' as _i24;
+import 'package:view_media_mix_client/src/protocol/shared/delete_user_list_request.dart'
+    as _i21;
+import 'dart:typed_data' as _i22;
+import 'package:view_media_mix_client/src/protocol/greeting.dart' as _i23;
+import 'package:serverpod_admin_client/serverpod_admin_client.dart' as _i24;
+import 'protocol.dart' as _i25;
 
 /// {@category Endpoint}
 class EndpointAppBootstrap extends _i1.EndpointRef {
@@ -419,13 +421,33 @@ class EndpointLibrary extends _i1.EndpointRef {
 }
 
 /// {@category Endpoint}
+class EndpointMediaDetail extends _i1.EndpointRef {
+  EndpointMediaDetail(_i1.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'mediaDetail';
+
+  _i2.Future<_i9.MediaDetailDto> getById(
+    String mediaId, {
+    String? locale,
+  }) => caller.callServerEndpoint<_i9.MediaDetailDto>(
+    'mediaDetail',
+    'getById',
+    {
+      'mediaId': mediaId,
+      'locale': locale,
+    },
+  );
+}
+
+/// {@category Endpoint}
 class EndpointMediaRating extends _i1.EndpointRef {
   EndpointMediaRating(_i1.EndpointCaller caller) : super(caller);
 
   @override
   String get name => 'mediaRating';
 
-  _i2.Future<void> setRating(_i9.SetMediaRatingRequest input) =>
+  _i2.Future<void> setRating(_i10.SetMediaRatingRequest input) =>
       caller.callServerEndpoint<void>(
         'mediaRating',
         'setRating',
@@ -440,21 +462,21 @@ class EndpointMediaState extends _i1.EndpointRef {
   @override
   String get name => 'mediaState';
 
-  _i2.Future<void> toggleFavorite(_i10.ToggleFavoriteRequest input) =>
+  _i2.Future<void> toggleFavorite(_i11.ToggleFavoriteRequest input) =>
       caller.callServerEndpoint<void>(
         'mediaState',
         'toggleFavorite',
         {'input': input},
       );
 
-  _i2.Future<void> markViewed(_i11.MarkViewedRequest input) =>
+  _i2.Future<void> markViewed(_i12.MarkViewedRequest input) =>
       caller.callServerEndpoint<void>(
         'mediaState',
         'markViewed',
         {'input': input},
       );
 
-  _i2.Future<void> setVisibility(_i12.SetMediaVisibilityRequest input) =>
+  _i2.Future<void> setVisibility(_i13.SetMediaVisibilityRequest input) =>
       caller.callServerEndpoint<void>(
         'mediaState',
         'setVisibility',
@@ -484,16 +506,16 @@ class EndpointProfile extends _i1.EndpointRef {
   @override
   String get name => 'profile';
 
-  _i2.Future<_i13.CurrentUserProfile> getMyProfile() =>
-      caller.callServerEndpoint<_i13.CurrentUserProfile>(
+  _i2.Future<_i14.CurrentUserProfile> getMyProfile() =>
+      caller.callServerEndpoint<_i14.CurrentUserProfile>(
         'profile',
         'getMyProfile',
         {},
       );
 
-  _i2.Future<_i13.CurrentUserProfile> completeProfile(
-    _i14.CompleteProfileRequest input,
-  ) => caller.callServerEndpoint<_i13.CurrentUserProfile>(
+  _i2.Future<_i14.CurrentUserProfile> completeProfile(
+    _i15.CompleteProfileRequest input,
+  ) => caller.callServerEndpoint<_i14.CurrentUserProfile>(
     'profile',
     'completeProfile',
     {'input': input},
@@ -507,42 +529,42 @@ class EndpointUserList extends _i1.EndpointRef {
   @override
   String get name => 'userList';
 
-  _i2.Future<List<_i15.LibraryBucketDto>> getMyLists() =>
-      caller.callServerEndpoint<List<_i15.LibraryBucketDto>>(
+  _i2.Future<List<_i16.LibraryBucketDto>> getMyLists() =>
+      caller.callServerEndpoint<List<_i16.LibraryBucketDto>>(
         'userList',
         'getMyLists',
         {},
       );
 
-  _i2.Future<void> addMedia(_i16.AddMediaToListRequest input) =>
+  _i2.Future<void> addMedia(_i17.AddMediaToListRequest input) =>
       caller.callServerEndpoint<void>(
         'userList',
         'addMedia',
         {'input': input},
       );
 
-  _i2.Future<void> removeMedia(_i17.RemoveMediaFromListRequest input) =>
+  _i2.Future<void> removeMedia(_i18.RemoveMediaFromListRequest input) =>
       caller.callServerEndpoint<void>(
         'userList',
         'removeMedia',
         {'input': input},
       );
 
-  _i2.Future<void> createUserList(_i18.CreateUserListRequest input) =>
+  _i2.Future<void> createUserList(_i19.CreateUserListRequest input) =>
       caller.callServerEndpoint<void>(
         'userList',
         'createUserList',
         {'input': input},
       );
 
-  _i2.Future<void> renameUserList(_i19.RenameUserListRequest input) =>
+  _i2.Future<void> renameUserList(_i20.RenameUserListRequest input) =>
       caller.callServerEndpoint<void>(
         'userList',
         'renameUserList',
         {'input': input},
       );
 
-  _i2.Future<void> deleteUserList(_i20.DeleteUserListRequest input) =>
+  _i2.Future<void> deleteUserList(_i21.DeleteUserListRequest input) =>
       caller.callServerEndpoint<void>(
         'userList',
         'deleteUserList',
@@ -570,7 +592,7 @@ class EndpointUserProfileEdit extends _i5.EndpointUserProfileEditBase {
 
   /// Sets a new user image for the signed in user.
   @override
-  _i2.Future<_i5.UserProfileModel> setUserImage(_i21.ByteData image) =>
+  _i2.Future<_i5.UserProfileModel> setUserImage(_i22.ByteData image) =>
       caller.callServerEndpoint<_i5.UserProfileModel>(
         'userProfileEdit',
         'setUserImage',
@@ -615,8 +637,8 @@ class EndpointGreeting extends _i1.EndpointRef {
   String get name => 'greeting';
 
   /// Returns a personalized greeting message: "Hello {name}".
-  _i2.Future<_i22.Greeting> hello(String name) =>
-      caller.callServerEndpoint<_i22.Greeting>(
+  _i2.Future<_i23.Greeting> hello(String name) =>
+      caller.callServerEndpoint<_i23.Greeting>(
         'greeting',
         'hello',
         {'name': name},
@@ -626,13 +648,13 @@ class EndpointGreeting extends _i1.EndpointRef {
 class Modules {
   Modules(Client client) {
     serverpod_auth_idp = _i4.Caller(client);
-    serverpod_admin = _i23.Caller(client);
+    serverpod_admin = _i24.Caller(client);
     serverpod_auth_core = _i5.Caller(client);
   }
 
   late final _i4.Caller serverpod_auth_idp;
 
-  late final _i23.Caller serverpod_admin;
+  late final _i24.Caller serverpod_admin;
 
   late final _i5.Caller serverpod_auth_core;
 }
@@ -657,7 +679,7 @@ class Client extends _i1.ServerpodClientShared {
     bool? disconnectStreamsOnLostInternetConnection,
   }) : super(
          host,
-         _i24.Protocol(),
+         _i25.Protocol(),
          securityContext: securityContext,
          streamingConnectionTimeout: streamingConnectionTimeout,
          connectionTimeout: connectionTimeout,
@@ -672,6 +694,7 @@ class Client extends _i1.ServerpodClientShared {
     homeFeed = EndpointHomeFeed(this);
     jwtRefresh = EndpointJwtRefresh(this);
     library = EndpointLibrary(this);
+    mediaDetail = EndpointMediaDetail(this);
     mediaRating = EndpointMediaRating(this);
     mediaState = EndpointMediaState(this);
     nickname = EndpointNickname(this);
@@ -693,6 +716,8 @@ class Client extends _i1.ServerpodClientShared {
   late final EndpointJwtRefresh jwtRefresh;
 
   late final EndpointLibrary library;
+
+  late final EndpointMediaDetail mediaDetail;
 
   late final EndpointMediaRating mediaRating;
 
@@ -718,6 +743,7 @@ class Client extends _i1.ServerpodClientShared {
     'homeFeed': homeFeed,
     'jwtRefresh': jwtRefresh,
     'library': library,
+    'mediaDetail': mediaDetail,
     'mediaRating': mediaRating,
     'mediaState': mediaState,
     'nickname': nickname,
