@@ -22,6 +22,11 @@ library:
   - getItemsByType:
   - getFavoritesShareText:
   - getUserListShareText:
+mediaComment:
+  - getComments:
+  - createComment:
+  - updateComment:
+  - deleteComment:
 mediaDetail:
   - getById:
 mediaRating:

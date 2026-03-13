@@ -12,4 +12,8 @@ abstract final class AppErrorCodes {
 
   static const invalidListName = 'invalid_list_name';
   static const listNameTaken = 'list_name_taken';
+  static const invalidCommentId = 'invalid_comment_id';
+  static const commentNotFound = 'comment_not_found';
+  static const commentForbidden = 'comment_forbidden';
+  static const invalidCommentBody = 'invalid_comment_body';
 }

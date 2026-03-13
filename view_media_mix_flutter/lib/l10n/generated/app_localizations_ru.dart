@@ -455,4 +455,71 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mediaDetailRateButton => 'Открыть выбор оценки';
+
+  @override
+  String get mediaCommentsTitle => 'Комментарии';
+
+  @override
+  String get mediaCommentsEmpty => 'Пока никто не оставил комментарий.';
+
+  @override
+  String get mediaCommentFieldHint => 'Напишите комментарий…';
+
+  @override
+  String mediaCommentReplyingTo(Object name) {
+    return 'Ответ для $name';
+  }
+
+  @override
+  String get mediaCommentEditingLabel => 'Редактирование';
+
+  @override
+  String get mediaCommentSendButton => 'Отправить';
+
+  @override
+  String get mediaCommentSaveButton => 'Сохранить';
+
+  @override
+  String get mediaCommentReplyButton => 'Ответить';
+
+  @override
+  String get mediaCommentEditButton => 'Редактировать';
+
+  @override
+  String get mediaCommentDeleteButton => 'Удалить';
+
+  @override
+  String get mediaCommentDeleteConfirmTitle => 'Удалить комментарий?';
+
+  @override
+  String get mediaCommentDeleteConfirmMessage =>
+      'Комментарий будет скрыт, но ветка обсуждения сохранится.';
+
+  @override
+  String get mediaCommentDeleted => 'Комментарий удалён';
+
+  @override
+  String get mediaCommentDeletedDone => 'Комментарий удалён';
+
+  @override
+  String get mediaCommentEditedLabel => 'изменено';
+
+  @override
+  String get mediaCommentSpoilerToggle => 'Есть спойлер';
+
+  @override
+  String get mediaCommentRevealSpoiler => 'Показать спойлер';
+
+  @override
+  String get errorCommentInvalidId => 'Некорректный идентификатор комментария.';
+
+  @override
+  String get errorCommentNotFound => 'Комментарий не найден.';
+
+  @override
+  String get errorCommentForbidden => 'У вас нет прав на это действие.';
+
+  @override
+  String get errorCommentInvalidBody =>
+      'Комментарий должен быть от 1 до 2000 символов.';
 }

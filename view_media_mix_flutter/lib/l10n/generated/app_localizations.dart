@@ -949,6 +949,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open rating picker'**
   String get mediaDetailRateButton;
+
+  /// No description provided for @mediaCommentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get mediaCommentsTitle;
+
+  /// No description provided for @mediaCommentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet.'**
+  String get mediaCommentsEmpty;
+
+  /// No description provided for @mediaCommentFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment…'**
+  String get mediaCommentFieldHint;
+
+  /// No description provided for @mediaCommentReplyingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {name}'**
+  String mediaCommentReplyingTo(Object name);
+
+  /// No description provided for @mediaCommentEditingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing'**
+  String get mediaCommentEditingLabel;
+
+  /// No description provided for @mediaCommentSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get mediaCommentSendButton;
+
+  /// No description provided for @mediaCommentSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get mediaCommentSaveButton;
+
+  /// No description provided for @mediaCommentReplyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get mediaCommentReplyButton;
+
+  /// No description provided for @mediaCommentEditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get mediaCommentEditButton;
+
+  /// No description provided for @mediaCommentDeleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get mediaCommentDeleteButton;
+
+  /// No description provided for @mediaCommentDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment?'**
+  String get mediaCommentDeleteConfirmTitle;
+
+  /// No description provided for @mediaCommentDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The comment will be hidden, but the discussion thread will remain.'**
+  String get mediaCommentDeleteConfirmMessage;
+
+  /// No description provided for @mediaCommentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment deleted'**
+  String get mediaCommentDeleted;
+
+  /// No description provided for @mediaCommentDeletedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment deleted'**
+  String get mediaCommentDeletedDone;
+
+  /// No description provided for @mediaCommentEditedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get mediaCommentEditedLabel;
+
+  /// No description provided for @mediaCommentSpoilerToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains spoiler'**
+  String get mediaCommentSpoilerToggle;
+
+  /// No description provided for @mediaCommentRevealSpoiler.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal spoiler'**
+  String get mediaCommentRevealSpoiler;
+
+  /// No description provided for @errorCommentInvalidId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid comment id.'**
+  String get errorCommentInvalidId;
+
+  /// No description provided for @errorCommentNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment not found.'**
+  String get errorCommentNotFound;
+
+  /// No description provided for @errorCommentForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission for this action.'**
+  String get errorCommentForbidden;
+
+  /// No description provided for @errorCommentInvalidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment must be between 1 and 2000 characters.'**
+  String get errorCommentInvalidBody;
 }
 
 class _AppLocalizationsDelegate

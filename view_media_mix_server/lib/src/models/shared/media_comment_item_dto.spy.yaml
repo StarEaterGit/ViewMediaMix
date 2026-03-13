@@ -1,0 +1,14 @@
+class: MediaCommentItemDto
+immutable: true
+fields:
+  id: String
+  mediaId: String
+  authorProfileId: String
+  authorNickname: String
+  body: String
+  containsSpoiler: bool
+  createdAt: DateTime
+  updatedAt: DateTime?
+  deletedAt: DateTime?
+  parentCommentId: String?
+  isMine: bool

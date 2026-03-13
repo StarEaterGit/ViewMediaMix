@@ -1,0 +1,7 @@
+class: CreateMediaCommentRequest
+immutable: true
+fields:
+  mediaId: String
+  body: String
+  containsSpoiler: bool
+  parentCommentId: String?

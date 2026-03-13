@@ -165,5 +165,31 @@
   "mediaDetailMyRatingTitle": "Your rating",
   "mediaDetailMyRatingHint": "Tap a star to rate this media quickly",
   "mediaDetailClearMyRating": "Clear",
-  "mediaDetailRateButton": "Open rating picker"
+  "mediaDetailRateButton": "Open rating picker",
+  "mediaCommentsTitle": "Comments",
+  "mediaCommentsEmpty": "No comments yet.",
+  "mediaCommentFieldHint": "Write a comment…",
+  "mediaCommentReplyingTo": "Replying to {name}",
+  "@mediaCommentReplyingTo": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "mediaCommentEditingLabel": "Editing",
+  "mediaCommentSendButton": "Send",
+  "mediaCommentSaveButton": "Save",
+  "mediaCommentReplyButton": "Reply",
+  "mediaCommentEditButton": "Edit",
+  "mediaCommentDeleteButton": "Delete",
+  "mediaCommentDeleteConfirmTitle": "Delete comment?",
+  "mediaCommentDeleteConfirmMessage": "The comment will be hidden, but the discussion thread will remain.",
+  "mediaCommentDeleted": "Comment deleted",
+  "mediaCommentDeletedDone": "Comment deleted",
+  "mediaCommentEditedLabel": "edited",
+  "mediaCommentSpoilerToggle": "Contains spoiler",
+  "mediaCommentRevealSpoiler": "Reveal spoiler",
+  "errorCommentInvalidId": "Invalid comment id.",
+  "errorCommentNotFound": "Comment not found.",
+  "errorCommentForbidden": "You don't have permission for this action.",
+  "errorCommentInvalidBody": "Comment must be between 1 and 2000 characters."
 }

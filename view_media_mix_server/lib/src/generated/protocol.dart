@@ -51,21 +51,25 @@ import 'recommendation/user_recommendation.dart' as _i36;
 import 'recommendation/user_taste_profile.dart' as _i37;
 import 'shared/app_api_exception.dart' as _i38;
 import 'shared/app_bootstrap.dart' as _i39;
-import 'shared/create_user_list_request.dart' as _i40;
-import 'shared/current_user_profile.dart' as _i41;
-import 'shared/delete_user_list_request.dart' as _i42;
-import 'shared/home_feed_dto.dart' as _i43;
-import 'shared/home_media_card_dto.dart' as _i44;
-import 'shared/home_section_dto.dart' as _i45;
-import 'shared/media_detail_dto.dart' as _i46;
-import 'shared/media_external_link_dto.dart' as _i47;
-import 'shared/rename_user_list_request.dart' as _i48;
-import 'shared/user_settings_dto.dart' as _i49;
-import 'user_profile/complete_profile_request.dart' as _i50;
-import 'user_profile/user_profile_extra.dart' as _i51;
-import 'user_profile/user_settings.dart' as _i52;
+import 'shared/create_media_comment_request.dart' as _i40;
+import 'shared/create_user_list_request.dart' as _i41;
+import 'shared/current_user_profile.dart' as _i42;
+import 'shared/delete_user_list_request.dart' as _i43;
+import 'shared/home_feed_dto.dart' as _i44;
+import 'shared/home_media_card_dto.dart' as _i45;
+import 'shared/home_section_dto.dart' as _i46;
+import 'shared/media_comment_item_dto.dart' as _i47;
+import 'shared/media_comments_page_dto.dart' as _i48;
+import 'shared/media_detail_dto.dart' as _i49;
+import 'shared/media_external_link_dto.dart' as _i50;
+import 'shared/rename_user_list_request.dart' as _i51;
+import 'shared/update_media_comment_request.dart' as _i52;
+import 'shared/user_settings_dto.dart' as _i53;
+import 'user_profile/complete_profile_request.dart' as _i54;
+import 'user_profile/user_profile_extra.dart' as _i55;
+import 'user_profile/user_settings.dart' as _i56;
 import 'package:view_media_mix_server/src/generated/catalog/dto/library_bucket_dto.dart'
-    as _i53;
+    as _i57;
 export 'catalog/dto/add_media_to_list_request.dart';
 export 'catalog/dto/library_bucket_dto.dart';
 export 'catalog/dto/library_media_page_dto.dart';
@@ -100,15 +104,19 @@ export 'recommendation/user_recommendation.dart';
 export 'recommendation/user_taste_profile.dart';
 export 'shared/app_api_exception.dart';
 export 'shared/app_bootstrap.dart';
+export 'shared/create_media_comment_request.dart';
 export 'shared/create_user_list_request.dart';
 export 'shared/current_user_profile.dart';
 export 'shared/delete_user_list_request.dart';
 export 'shared/home_feed_dto.dart';
 export 'shared/home_media_card_dto.dart';
 export 'shared/home_section_dto.dart';
+export 'shared/media_comment_item_dto.dart';
+export 'shared/media_comments_page_dto.dart';
 export 'shared/media_detail_dto.dart';
 export 'shared/media_external_link_dto.dart';
 export 'shared/rename_user_list_request.dart';
+export 'shared/update_media_comment_request.dart';
 export 'shared/user_settings_dto.dart';
 export 'user_profile/complete_profile_request.dart';
 export 'user_profile/user_profile_extra.dart';
@@ -2833,44 +2841,56 @@ class Protocol extends _i1.SerializationManagerServer {
     if (t == _i39.AppBootstrap) {
       return _i39.AppBootstrap.fromJson(data) as T;
     }
-    if (t == _i40.CreateUserListRequest) {
-      return _i40.CreateUserListRequest.fromJson(data) as T;
+    if (t == _i40.CreateMediaCommentRequest) {
+      return _i40.CreateMediaCommentRequest.fromJson(data) as T;
     }
-    if (t == _i41.CurrentUserProfile) {
-      return _i41.CurrentUserProfile.fromJson(data) as T;
+    if (t == _i41.CreateUserListRequest) {
+      return _i41.CreateUserListRequest.fromJson(data) as T;
     }
-    if (t == _i42.DeleteUserListRequest) {
-      return _i42.DeleteUserListRequest.fromJson(data) as T;
+    if (t == _i42.CurrentUserProfile) {
+      return _i42.CurrentUserProfile.fromJson(data) as T;
     }
-    if (t == _i43.HomeFeedDto) {
-      return _i43.HomeFeedDto.fromJson(data) as T;
+    if (t == _i43.DeleteUserListRequest) {
+      return _i43.DeleteUserListRequest.fromJson(data) as T;
     }
-    if (t == _i44.HomeMediaCardDto) {
-      return _i44.HomeMediaCardDto.fromJson(data) as T;
+    if (t == _i44.HomeFeedDto) {
+      return _i44.HomeFeedDto.fromJson(data) as T;
     }
-    if (t == _i45.HomeSectionDto) {
-      return _i45.HomeSectionDto.fromJson(data) as T;
+    if (t == _i45.HomeMediaCardDto) {
+      return _i45.HomeMediaCardDto.fromJson(data) as T;
     }
-    if (t == _i46.MediaDetailDto) {
-      return _i46.MediaDetailDto.fromJson(data) as T;
+    if (t == _i46.HomeSectionDto) {
+      return _i46.HomeSectionDto.fromJson(data) as T;
     }
-    if (t == _i47.MediaExternalLinkDto) {
-      return _i47.MediaExternalLinkDto.fromJson(data) as T;
+    if (t == _i47.MediaCommentItemDto) {
+      return _i47.MediaCommentItemDto.fromJson(data) as T;
     }
-    if (t == _i48.RenameUserListRequest) {
-      return _i48.RenameUserListRequest.fromJson(data) as T;
+    if (t == _i48.MediaCommentsPageDto) {
+      return _i48.MediaCommentsPageDto.fromJson(data) as T;
     }
-    if (t == _i49.UserSettingsDto) {
-      return _i49.UserSettingsDto.fromJson(data) as T;
+    if (t == _i49.MediaDetailDto) {
+      return _i49.MediaDetailDto.fromJson(data) as T;
     }
-    if (t == _i50.CompleteProfileRequest) {
-      return _i50.CompleteProfileRequest.fromJson(data) as T;
+    if (t == _i50.MediaExternalLinkDto) {
+      return _i50.MediaExternalLinkDto.fromJson(data) as T;
     }
-    if (t == _i51.UserProfileExtra) {
-      return _i51.UserProfileExtra.fromJson(data) as T;
+    if (t == _i51.RenameUserListRequest) {
+      return _i51.RenameUserListRequest.fromJson(data) as T;
     }
-    if (t == _i52.UserSettings) {
-      return _i52.UserSettings.fromJson(data) as T;
+    if (t == _i52.UpdateMediaCommentRequest) {
+      return _i52.UpdateMediaCommentRequest.fromJson(data) as T;
+    }
+    if (t == _i53.UserSettingsDto) {
+      return _i53.UserSettingsDto.fromJson(data) as T;
+    }
+    if (t == _i54.CompleteProfileRequest) {
+      return _i54.CompleteProfileRequest.fromJson(data) as T;
+    }
+    if (t == _i55.UserProfileExtra) {
+      return _i55.UserProfileExtra.fromJson(data) as T;
+    }
+    if (t == _i56.UserSettings) {
+      return _i56.UserSettings.fromJson(data) as T;
     }
     if (t == _i1.getType<_i6.AddMediaToListRequest?>()) {
       return (data != null ? _i6.AddMediaToListRequest.fromJson(data) : null)
@@ -2992,54 +3012,74 @@ class Protocol extends _i1.SerializationManagerServer {
     if (t == _i1.getType<_i39.AppBootstrap?>()) {
       return (data != null ? _i39.AppBootstrap.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i40.CreateUserListRequest?>()) {
-      return (data != null ? _i40.CreateUserListRequest.fromJson(data) : null)
+    if (t == _i1.getType<_i40.CreateMediaCommentRequest?>()) {
+      return (data != null
+              ? _i40.CreateMediaCommentRequest.fromJson(data)
+              : null)
           as T;
     }
-    if (t == _i1.getType<_i41.CurrentUserProfile?>()) {
-      return (data != null ? _i41.CurrentUserProfile.fromJson(data) : null)
+    if (t == _i1.getType<_i41.CreateUserListRequest?>()) {
+      return (data != null ? _i41.CreateUserListRequest.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i42.DeleteUserListRequest?>()) {
-      return (data != null ? _i42.DeleteUserListRequest.fromJson(data) : null)
+    if (t == _i1.getType<_i42.CurrentUserProfile?>()) {
+      return (data != null ? _i42.CurrentUserProfile.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i43.HomeFeedDto?>()) {
-      return (data != null ? _i43.HomeFeedDto.fromJson(data) : null) as T;
-    }
-    if (t == _i1.getType<_i44.HomeMediaCardDto?>()) {
-      return (data != null ? _i44.HomeMediaCardDto.fromJson(data) : null) as T;
-    }
-    if (t == _i1.getType<_i45.HomeSectionDto?>()) {
-      return (data != null ? _i45.HomeSectionDto.fromJson(data) : null) as T;
-    }
-    if (t == _i1.getType<_i46.MediaDetailDto?>()) {
-      return (data != null ? _i46.MediaDetailDto.fromJson(data) : null) as T;
-    }
-    if (t == _i1.getType<_i47.MediaExternalLinkDto?>()) {
-      return (data != null ? _i47.MediaExternalLinkDto.fromJson(data) : null)
+    if (t == _i1.getType<_i43.DeleteUserListRequest?>()) {
+      return (data != null ? _i43.DeleteUserListRequest.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i48.RenameUserListRequest?>()) {
-      return (data != null ? _i48.RenameUserListRequest.fromJson(data) : null)
+    if (t == _i1.getType<_i44.HomeFeedDto?>()) {
+      return (data != null ? _i44.HomeFeedDto.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i45.HomeMediaCardDto?>()) {
+      return (data != null ? _i45.HomeMediaCardDto.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i46.HomeSectionDto?>()) {
+      return (data != null ? _i46.HomeSectionDto.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i47.MediaCommentItemDto?>()) {
+      return (data != null ? _i47.MediaCommentItemDto.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i49.UserSettingsDto?>()) {
-      return (data != null ? _i49.UserSettingsDto.fromJson(data) : null) as T;
-    }
-    if (t == _i1.getType<_i50.CompleteProfileRequest?>()) {
-      return (data != null ? _i50.CompleteProfileRequest.fromJson(data) : null)
+    if (t == _i1.getType<_i48.MediaCommentsPageDto?>()) {
+      return (data != null ? _i48.MediaCommentsPageDto.fromJson(data) : null)
           as T;
     }
-    if (t == _i1.getType<_i51.UserProfileExtra?>()) {
-      return (data != null ? _i51.UserProfileExtra.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i49.MediaDetailDto?>()) {
+      return (data != null ? _i49.MediaDetailDto.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i52.UserSettings?>()) {
-      return (data != null ? _i52.UserSettings.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i50.MediaExternalLinkDto?>()) {
+      return (data != null ? _i50.MediaExternalLinkDto.fromJson(data) : null)
+          as T;
     }
-    if (t == List<_i44.HomeMediaCardDto>) {
+    if (t == _i1.getType<_i51.RenameUserListRequest?>()) {
+      return (data != null ? _i51.RenameUserListRequest.fromJson(data) : null)
+          as T;
+    }
+    if (t == _i1.getType<_i52.UpdateMediaCommentRequest?>()) {
+      return (data != null
+              ? _i52.UpdateMediaCommentRequest.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _i1.getType<_i53.UserSettingsDto?>()) {
+      return (data != null ? _i53.UserSettingsDto.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i54.CompleteProfileRequest?>()) {
+      return (data != null ? _i54.CompleteProfileRequest.fromJson(data) : null)
+          as T;
+    }
+    if (t == _i1.getType<_i55.UserProfileExtra?>()) {
+      return (data != null ? _i55.UserProfileExtra.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i56.UserSettings?>()) {
+      return (data != null ? _i56.UserSettings.fromJson(data) : null) as T;
+    }
+    if (t == List<_i45.HomeMediaCardDto>) {
       return (data as List)
-              .map((e) => deserialize<_i44.HomeMediaCardDto>(e))
+              .map((e) => deserialize<_i45.HomeMediaCardDto>(e))
               .toList()
           as T;
     }
@@ -3049,24 +3089,30 @@ class Protocol extends _i1.SerializationManagerServer {
               .toList()
           as T;
     }
-    if (t == List<_i45.HomeSectionDto>) {
+    if (t == List<_i46.HomeSectionDto>) {
       return (data as List)
-              .map((e) => deserialize<_i45.HomeSectionDto>(e))
+              .map((e) => deserialize<_i46.HomeSectionDto>(e))
               .toList()
           as T;
     }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
-    if (t == List<_i47.MediaExternalLinkDto>) {
+    if (t == List<_i47.MediaCommentItemDto>) {
       return (data as List)
-              .map((e) => deserialize<_i47.MediaExternalLinkDto>(e))
+              .map((e) => deserialize<_i47.MediaCommentItemDto>(e))
               .toList()
           as T;
     }
-    if (t == List<_i53.LibraryBucketDto>) {
+    if (t == List<_i50.MediaExternalLinkDto>) {
       return (data as List)
-              .map((e) => deserialize<_i53.LibraryBucketDto>(e))
+              .map((e) => deserialize<_i50.MediaExternalLinkDto>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i57.LibraryBucketDto>) {
+      return (data as List)
+              .map((e) => deserialize<_i57.LibraryBucketDto>(e))
               .toList()
           as T;
     }
@@ -3121,19 +3167,23 @@ class Protocol extends _i1.SerializationManagerServer {
       _i37.UserTasteProfile => 'UserTasteProfile',
       _i38.AppApiException => 'AppApiException',
       _i39.AppBootstrap => 'AppBootstrap',
-      _i40.CreateUserListRequest => 'CreateUserListRequest',
-      _i41.CurrentUserProfile => 'CurrentUserProfile',
-      _i42.DeleteUserListRequest => 'DeleteUserListRequest',
-      _i43.HomeFeedDto => 'HomeFeedDto',
-      _i44.HomeMediaCardDto => 'HomeMediaCardDto',
-      _i45.HomeSectionDto => 'HomeSectionDto',
-      _i46.MediaDetailDto => 'MediaDetailDto',
-      _i47.MediaExternalLinkDto => 'MediaExternalLinkDto',
-      _i48.RenameUserListRequest => 'RenameUserListRequest',
-      _i49.UserSettingsDto => 'UserSettingsDto',
-      _i50.CompleteProfileRequest => 'CompleteProfileRequest',
-      _i51.UserProfileExtra => 'UserProfileExtra',
-      _i52.UserSettings => 'UserSettings',
+      _i40.CreateMediaCommentRequest => 'CreateMediaCommentRequest',
+      _i41.CreateUserListRequest => 'CreateUserListRequest',
+      _i42.CurrentUserProfile => 'CurrentUserProfile',
+      _i43.DeleteUserListRequest => 'DeleteUserListRequest',
+      _i44.HomeFeedDto => 'HomeFeedDto',
+      _i45.HomeMediaCardDto => 'HomeMediaCardDto',
+      _i46.HomeSectionDto => 'HomeSectionDto',
+      _i47.MediaCommentItemDto => 'MediaCommentItemDto',
+      _i48.MediaCommentsPageDto => 'MediaCommentsPageDto',
+      _i49.MediaDetailDto => 'MediaDetailDto',
+      _i50.MediaExternalLinkDto => 'MediaExternalLinkDto',
+      _i51.RenameUserListRequest => 'RenameUserListRequest',
+      _i52.UpdateMediaCommentRequest => 'UpdateMediaCommentRequest',
+      _i53.UserSettingsDto => 'UserSettingsDto',
+      _i54.CompleteProfileRequest => 'CompleteProfileRequest',
+      _i55.UserProfileExtra => 'UserProfileExtra',
+      _i56.UserSettings => 'UserSettings',
       _ => null,
     };
   }
@@ -3219,31 +3269,39 @@ class Protocol extends _i1.SerializationManagerServer {
         return 'AppApiException';
       case _i39.AppBootstrap():
         return 'AppBootstrap';
-      case _i40.CreateUserListRequest():
+      case _i40.CreateMediaCommentRequest():
+        return 'CreateMediaCommentRequest';
+      case _i41.CreateUserListRequest():
         return 'CreateUserListRequest';
-      case _i41.CurrentUserProfile():
+      case _i42.CurrentUserProfile():
         return 'CurrentUserProfile';
-      case _i42.DeleteUserListRequest():
+      case _i43.DeleteUserListRequest():
         return 'DeleteUserListRequest';
-      case _i43.HomeFeedDto():
+      case _i44.HomeFeedDto():
         return 'HomeFeedDto';
-      case _i44.HomeMediaCardDto():
+      case _i45.HomeMediaCardDto():
         return 'HomeMediaCardDto';
-      case _i45.HomeSectionDto():
+      case _i46.HomeSectionDto():
         return 'HomeSectionDto';
-      case _i46.MediaDetailDto():
+      case _i47.MediaCommentItemDto():
+        return 'MediaCommentItemDto';
+      case _i48.MediaCommentsPageDto():
+        return 'MediaCommentsPageDto';
+      case _i49.MediaDetailDto():
         return 'MediaDetailDto';
-      case _i47.MediaExternalLinkDto():
+      case _i50.MediaExternalLinkDto():
         return 'MediaExternalLinkDto';
-      case _i48.RenameUserListRequest():
+      case _i51.RenameUserListRequest():
         return 'RenameUserListRequest';
-      case _i49.UserSettingsDto():
+      case _i52.UpdateMediaCommentRequest():
+        return 'UpdateMediaCommentRequest';
+      case _i53.UserSettingsDto():
         return 'UserSettingsDto';
-      case _i50.CompleteProfileRequest():
+      case _i54.CompleteProfileRequest():
         return 'CompleteProfileRequest';
-      case _i51.UserProfileExtra():
+      case _i55.UserProfileExtra():
         return 'UserProfileExtra';
-      case _i52.UserSettings():
+      case _i56.UserSettings():
         return 'UserSettings';
     }
     className = _i2.Protocol().getClassNameForObject(data);
@@ -3373,44 +3431,56 @@ class Protocol extends _i1.SerializationManagerServer {
     if (dataClassName == 'AppBootstrap') {
       return deserialize<_i39.AppBootstrap>(data['data']);
     }
+    if (dataClassName == 'CreateMediaCommentRequest') {
+      return deserialize<_i40.CreateMediaCommentRequest>(data['data']);
+    }
     if (dataClassName == 'CreateUserListRequest') {
-      return deserialize<_i40.CreateUserListRequest>(data['data']);
+      return deserialize<_i41.CreateUserListRequest>(data['data']);
     }
     if (dataClassName == 'CurrentUserProfile') {
-      return deserialize<_i41.CurrentUserProfile>(data['data']);
+      return deserialize<_i42.CurrentUserProfile>(data['data']);
     }
     if (dataClassName == 'DeleteUserListRequest') {
-      return deserialize<_i42.DeleteUserListRequest>(data['data']);
+      return deserialize<_i43.DeleteUserListRequest>(data['data']);
     }
     if (dataClassName == 'HomeFeedDto') {
-      return deserialize<_i43.HomeFeedDto>(data['data']);
+      return deserialize<_i44.HomeFeedDto>(data['data']);
     }
     if (dataClassName == 'HomeMediaCardDto') {
-      return deserialize<_i44.HomeMediaCardDto>(data['data']);
+      return deserialize<_i45.HomeMediaCardDto>(data['data']);
     }
     if (dataClassName == 'HomeSectionDto') {
-      return deserialize<_i45.HomeSectionDto>(data['data']);
+      return deserialize<_i46.HomeSectionDto>(data['data']);
+    }
+    if (dataClassName == 'MediaCommentItemDto') {
+      return deserialize<_i47.MediaCommentItemDto>(data['data']);
+    }
+    if (dataClassName == 'MediaCommentsPageDto') {
+      return deserialize<_i48.MediaCommentsPageDto>(data['data']);
     }
     if (dataClassName == 'MediaDetailDto') {
-      return deserialize<_i46.MediaDetailDto>(data['data']);
+      return deserialize<_i49.MediaDetailDto>(data['data']);
     }
     if (dataClassName == 'MediaExternalLinkDto') {
-      return deserialize<_i47.MediaExternalLinkDto>(data['data']);
+      return deserialize<_i50.MediaExternalLinkDto>(data['data']);
     }
     if (dataClassName == 'RenameUserListRequest') {
-      return deserialize<_i48.RenameUserListRequest>(data['data']);
+      return deserialize<_i51.RenameUserListRequest>(data['data']);
+    }
+    if (dataClassName == 'UpdateMediaCommentRequest') {
+      return deserialize<_i52.UpdateMediaCommentRequest>(data['data']);
     }
     if (dataClassName == 'UserSettingsDto') {
-      return deserialize<_i49.UserSettingsDto>(data['data']);
+      return deserialize<_i53.UserSettingsDto>(data['data']);
     }
     if (dataClassName == 'CompleteProfileRequest') {
-      return deserialize<_i50.CompleteProfileRequest>(data['data']);
+      return deserialize<_i54.CompleteProfileRequest>(data['data']);
     }
     if (dataClassName == 'UserProfileExtra') {
-      return deserialize<_i51.UserProfileExtra>(data['data']);
+      return deserialize<_i55.UserProfileExtra>(data['data']);
     }
     if (dataClassName == 'UserSettings') {
-      return deserialize<_i52.UserSettings>(data['data']);
+      return deserialize<_i56.UserSettings>(data['data']);
     }
     if (dataClassName.startsWith('serverpod.')) {
       data['className'] = dataClassName.substring(10);
@@ -3502,10 +3572,10 @@ class Protocol extends _i1.SerializationManagerServer {
         return _i36.UserRecommendation.t;
       case _i37.UserTasteProfile:
         return _i37.UserTasteProfile.t;
-      case _i51.UserProfileExtra:
-        return _i51.UserProfileExtra.t;
-      case _i52.UserSettings:
-        return _i52.UserSettings.t;
+      case _i55.UserProfileExtra:
+        return _i55.UserProfileExtra.t;
+      case _i56.UserSettings:
+        return _i56.UserSettings.t;
     }
     return null;
   }

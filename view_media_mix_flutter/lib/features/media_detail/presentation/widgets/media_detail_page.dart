@@ -5,12 +5,12 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:view_media_mix_flutter/core/i18n/l10n.dart';
 
 import '../../../../core/design_system/tokens/app_colors.dart';
 import '../../../../core/design_system/tokens/app_radius.dart';
 import '../../../../core/design_system/tokens/app_spacing.dart';
 import '../../../../core/errors/app_exception_mapper.dart';
+import '../../../../core/i18n/l10n.dart';
 import '../../../../core/settings/app_settings_cubit.dart';
 import '../../../../core/settings/app_settings_state.dart';
 import '../../../../core/widgets/app_loader.dart';
@@ -25,11 +25,16 @@ import '../../../media_actions/domain/media_action_models.dart';
 import '../../../media_actions/presentation/widgets/add_to_list_sheet.dart';
 import '../../../media_actions/presentation/widgets/media_action_menu_sheet.dart';
 import '../../../media_actions/presentation/widgets/rating_sheet.dart';
+import '../../bloc/media_comments_cubit.dart';
+import '../../bloc/media_comments_state.dart';
 import '../../bloc/media_detail_cubit.dart';
 import '../../bloc/media_detail_state.dart';
+import '../../data/media_comments_repository.dart';
 import '../../data/media_detail_repository.dart';
+import '../../domain/media_comment_models.dart';
 import '../../domain/media_detail_models.dart';
 import 'detail_background_media.dart';
+import 'media_comments_section.dart';
 
 class MediaDetailPage extends StatefulWidget {
   const MediaDetailPage._({
@@ -79,10 +84,18 @@ class MediaDetailPage extends StatefulWidget {
 
 class _MediaDetailPageState extends State<MediaDetailPage> {
   late final MediaDetailCubit _detailCubit;
+  late final MediaCommentsCubit _commentsCubit;
   late final MediaActionsCubit _actionsCubit;
+  late final TextEditingController _commentController;
+  late final FocusNode _commentFocusNode;
 
   bool _descriptionExpanded = false;
   int? _myRatingOverride;
+
+  String? _replyToCommentId;
+  String? _replyToNickname;
+  MediaCommentVm? _editingComment;
+  bool _commentContainsSpoiler = false;
 
   String get _localeCode =>
       context.read<AppSettingsCubit>().state.locale.languageCode;
@@ -98,6 +111,10 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
         markOpened: true,
       );
 
+    _commentsCubit = MediaCommentsCubit(
+      context.read<MediaCommentsRepository>(),
+    )..load(mediaId: widget.preview.id);
+
     _actionsCubit = MediaActionsCubit(
       repository: context.read<MediaActionsRepository>(),
       favoritesCubit: context.read<MediaFavoritesCubit>(),
@@ -105,17 +122,141 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
       mediaId: widget.preview.id,
       initialIsFavorite: widget.preview.isFavorite,
     );
+
+    _commentController = TextEditingController();
+    _commentFocusNode = FocusNode();
   }
 
   @override
   void dispose() {
     _detailCubit.close();
+    _commentsCubit.close();
     _actionsCubit.close();
+    _commentController.dispose();
+    _commentFocusNode.dispose();
     super.dispose();
+  }
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.metrics.pixels >
+        notification.metrics.maxScrollExtent - 420) {
+      unawaited(_commentsCubit.loadMore());
+    }
+    return false;
   }
 
   int? _effectiveMyRating(MediaDetailVm? detail) {
     return _myRatingOverride ?? detail?.myRating;
+  }
+
+  void _resetComposer() {
+    setState(() {
+      _replyToCommentId = null;
+      _replyToNickname = null;
+      _editingComment = null;
+      _commentContainsSpoiler = false;
+    });
+    _commentController.clear();
+  }
+
+  void _startReply(MediaCommentVm comment) {
+    setState(() {
+      _editingComment = null;
+      _replyToCommentId = comment.parentCommentId ?? comment.id;
+      _replyToNickname = comment.authorNickname;
+      _commentContainsSpoiler = false;
+    });
+
+    _commentController.clear();
+    _commentFocusNode.requestFocus();
+  }
+
+  void _startEdit(MediaCommentVm comment) {
+    setState(() {
+      _replyToCommentId = null;
+      _replyToNickname = null;
+      _editingComment = comment;
+      _commentContainsSpoiler = comment.containsSpoiler;
+    });
+
+    _commentController.text = comment.body;
+    _commentFocusNode.requestFocus();
+  }
+
+  Future<void> _submitComment(BuildContext context) async {
+    final text = _commentController.text.trim();
+    if (text.isEmpty) return;
+
+    try {
+      if (_editingComment != null) {
+        await _commentsCubit.updateComment(
+          commentId: _editingComment!.id,
+          body: text,
+          containsSpoiler: _commentContainsSpoiler,
+        );
+      } else {
+        await _commentsCubit.createComment(
+          body: text,
+          containsSpoiler: _commentContainsSpoiler,
+          parentCommentId: _replyToCommentId,
+        );
+      }
+
+      if (!mounted) return;
+      _resetComposer();
+      FocusScope.of(context).unfocus();
+    } catch (e) {
+      if (!mounted || !context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppExceptionMapper.map(context, e))),
+      );
+    }
+  }
+
+  Future<void> _deleteComment(
+      BuildContext context,
+      MediaCommentVm comment,
+      ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(dialogContext.l10n.mediaCommentDeleteConfirmTitle),
+          content: Text(dialogContext.l10n.mediaCommentDeleteConfirmMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(dialogContext.l10n.cancelButton),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(dialogContext.l10n.mediaCommentDeleteButton),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      await _commentsCubit.deleteComment(commentId: comment.id);
+
+      if (!mounted || !context.mounted) return;
+
+      if (_editingComment?.id == comment.id) {
+        _resetComposer();
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.mediaCommentDeletedDone)),
+      );
+    } catch (e) {
+      if (!mounted || !context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppExceptionMapper.map(context, e))),
+      );
+    }
   }
 
   Future<void> _handleFavoriteTap(BuildContext context) async {
@@ -298,6 +439,7 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _detailCubit),
+        BlocProvider.value(value: _commentsCubit),
         BlocProvider.value(value: _actionsCubit),
       ],
       child: MultiBlocListener(
@@ -354,6 +496,7 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                       opacity: bgAnimation,
                       child: DetailBackgroundMedia(
                         posterUrl: posterUrl,
+                        trailerUrl: detail?.trailerUrl ?? widget.preview.trailerUrl,
                       ),
                     ),
                   ),
@@ -406,45 +549,92 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                           ),
                         );
                       },
-                      child: CustomScrollView(
-                        physics: const BouncingScrollPhysics(
-                          parent: AlwaysScrollableScrollPhysics(),
-                        ),
-                        slivers: [
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                AppSpacing.pageHorizontal,
-                                92,
-                                AppSpacing.pageHorizontal,
-                                AppSpacing.xxxl,
-                              ),
-                              child: _DetailContent(
-                                heroTag: widget.heroTag,
-                                heroPreviewAnimation: heroPreviewAnimation,
-                                previewVm: previewVm,
-                                detail: detail,
-                                status: state.status,
-                                errorMessage: state.errorMessage,
-                                descriptionExpanded: _descriptionExpanded,
-                                myRating: _effectiveMyRating(detail),
-                                onToggleDescription: () {
-                                  setState(() {
-                                    _descriptionExpanded =
-                                    !_descriptionExpanded;
-                                  });
-                                },
-                                onFavoriteTap: () =>
-                                    _handleFavoriteTap(context),
-                                onMoreTap: () => _handleMore(context, previewVm),
-                                onExternalLinkTap: (url) =>
-                                    _openExternalLink(context, url),
-                                onRateTap: (score) =>
-                                    _setRating(context, score),
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: _onScroll,
+                        child: CustomScrollView(
+                          physics: const BouncingScrollPhysics(
+                            parent: AlwaysScrollableScrollPhysics(),
+                          ),
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.pageHorizontal,
+                                  92,
+                                  AppSpacing.pageHorizontal,
+                                  AppSpacing.xxxl,
+                                ),
+                                child: Column(
+                                  children: [
+                                    _DetailContent(
+                                      heroTag: widget.heroTag,
+                                      heroPreviewAnimation: heroPreviewAnimation,
+                                      previewVm: previewVm,
+                                      detail: detail,
+                                      status: state.status,
+                                      errorMessage: state.errorMessage,
+                                      descriptionExpanded: _descriptionExpanded,
+                                      myRating: _effectiveMyRating(detail),
+                                      onToggleDescription: () {
+                                        setState(() {
+                                          _descriptionExpanded =
+                                          !_descriptionExpanded;
+                                        });
+                                      },
+                                      onFavoriteTap: () =>
+                                          _handleFavoriteTap(context),
+                                      onMoreTap: () =>
+                                          _handleMore(context, previewVm),
+                                      onExternalLinkTap: (url) =>
+                                          _openExternalLink(context, url),
+                                      onRateTap: (score) =>
+                                          _setRating(context, score),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    BlocBuilder<MediaCommentsCubit,
+                                        MediaCommentsState>(
+                                      builder: (context, commentsState) {
+                                        return MediaCommentsSection(
+                                          state: commentsState,
+                                          controller: _commentController,
+                                          focusNode: _commentFocusNode,
+                                          containsSpoiler:
+                                          _commentContainsSpoiler,
+                                          isEditing: _editingComment != null,
+                                          replyToNickname: _replyToNickname,
+                                          onToggleSpoiler: () {
+                                            setState(() {
+                                              _commentContainsSpoiler =
+                                              !_commentContainsSpoiler;
+                                            });
+                                          },
+                                          onSubmit: () =>
+                                              _submitComment(context),
+                                          onCancelReply: () {
+                                            setState(() {
+                                              _replyToCommentId = null;
+                                              _replyToNickname = null;
+                                            });
+                                          },
+                                          onCancelEdit: () {
+                                            setState(() {
+                                              _editingComment = null;
+                                            });
+                                            _commentController.clear();
+                                          },
+                                          onReplyTap: _startReply,
+                                          onEditTap: _startEdit,
+                                          onDeleteTap: (comment) =>
+                                              _deleteComment(context, comment),
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -836,7 +1026,7 @@ class _RatingSummary extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               rating.toStringAsFixed(1),
-              style: theme.textTheme.titleLarge?.copyWith(
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
               ),

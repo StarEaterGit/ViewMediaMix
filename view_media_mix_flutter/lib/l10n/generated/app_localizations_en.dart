@@ -456,4 +456,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaDetailRateButton => 'Open rating picker';
+
+  @override
+  String get mediaCommentsTitle => 'Comments';
+
+  @override
+  String get mediaCommentsEmpty => 'No comments yet.';
+
+  @override
+  String get mediaCommentFieldHint => 'Write a comment…';
+
+  @override
+  String mediaCommentReplyingTo(Object name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get mediaCommentEditingLabel => 'Editing';
+
+  @override
+  String get mediaCommentSendButton => 'Send';
+
+  @override
+  String get mediaCommentSaveButton => 'Save';
+
+  @override
+  String get mediaCommentReplyButton => 'Reply';
+
+  @override
+  String get mediaCommentEditButton => 'Edit';
+
+  @override
+  String get mediaCommentDeleteButton => 'Delete';
+
+  @override
+  String get mediaCommentDeleteConfirmTitle => 'Delete comment?';
+
+  @override
+  String get mediaCommentDeleteConfirmMessage =>
+      'The comment will be hidden, but the discussion thread will remain.';
+
+  @override
+  String get mediaCommentDeleted => 'Comment deleted';
+
+  @override
+  String get mediaCommentDeletedDone => 'Comment deleted';
+
+  @override
+  String get mediaCommentEditedLabel => 'edited';
+
+  @override
+  String get mediaCommentSpoilerToggle => 'Contains spoiler';
+
+  @override
+  String get mediaCommentRevealSpoiler => 'Reveal spoiler';
+
+  @override
+  String get errorCommentInvalidId => 'Invalid comment id.';
+
+  @override
+  String get errorCommentNotFound => 'Comment not found.';
+
+  @override
+  String get errorCommentForbidden =>
+      'You don\'t have permission for this action.';
+
+  @override
+  String get errorCommentInvalidBody =>
+      'Comment must be between 1 and 2000 characters.';
 }

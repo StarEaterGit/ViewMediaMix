@@ -1,0 +1,5 @@
+class: MediaCommentsPageDto
+immutable: true
+fields:
+  items: List<MediaCommentItemDto>
+  nextOffset: int?

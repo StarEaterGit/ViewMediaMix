@@ -1,0 +1,6 @@
+class: UpdateMediaCommentRequest
+immutable: true
+fields:
+  commentId: String
+  body: String
+  containsSpoiler: bool

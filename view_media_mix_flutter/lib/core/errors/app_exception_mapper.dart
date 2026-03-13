@@ -25,6 +25,14 @@ abstract final class AppExceptionMapper {
           return context.l10n.errorListInvalidId;
         case 'invalid_list_name':
           return context.l10n.errorListInvalidName;
+        case 'invalid_comment_id':
+          return context.l10n.errorCommentInvalidId;
+        case 'comment_not_found':
+          return context.l10n.errorCommentNotFound;
+        case 'comment_forbidden':
+          return context.l10n.errorCommentForbidden;
+        case 'invalid_comment_body':
+          return context.l10n.errorCommentInvalidBody;
 
       }
     }

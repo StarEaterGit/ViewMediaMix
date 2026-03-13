@@ -165,5 +165,31 @@
   "mediaDetailMyRatingTitle": "Ваша оценка",
   "mediaDetailMyRatingHint": "Нажмите на звезду, чтобы быстро поставить оценку",
   "mediaDetailClearMyRating": "Сбросить",
-  "mediaDetailRateButton": "Открыть выбор оценки"
+  "mediaDetailRateButton": "Открыть выбор оценки",
+  "mediaCommentsTitle": "Комментарии",
+  "mediaCommentsEmpty": "Пока никто не оставил комментарий.",
+  "mediaCommentFieldHint": "Напишите комментарий…",
+  "mediaCommentReplyingTo": "Ответ для {name}",
+  "@mediaCommentReplyingTo": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "mediaCommentEditingLabel": "Редактирование",
+  "mediaCommentSendButton": "Отправить",
+  "mediaCommentSaveButton": "Сохранить",
+  "mediaCommentReplyButton": "Ответить",
+  "mediaCommentEditButton": "Редактировать",
+  "mediaCommentDeleteButton": "Удалить",
+  "mediaCommentDeleteConfirmTitle": "Удалить комментарий?",
+  "mediaCommentDeleteConfirmMessage": "Комментарий будет скрыт, но ветка обсуждения сохранится.",
+  "mediaCommentDeleted": "Комментарий удалён",
+  "mediaCommentDeletedDone": "Комментарий удалён",
+  "mediaCommentEditedLabel": "изменено",
+  "mediaCommentSpoilerToggle": "Есть спойлер",
+  "mediaCommentRevealSpoiler": "Показать спойлер",
+  "errorCommentInvalidId": "Некорректный идентификатор комментария.",
+  "errorCommentNotFound": "Комментарий не найден.",
+  "errorCommentForbidden": "У вас нет прав на это действие.",
+  "errorCommentInvalidBody": "Комментарий должен быть от 1 до 2000 символов."
 }
