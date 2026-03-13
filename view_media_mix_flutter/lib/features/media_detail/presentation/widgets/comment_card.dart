@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/design_system/tokens/app_colors.dart';
 import '../../../../core/design_system/tokens/app_radius.dart';
 import '../../../../core/design_system/tokens/app_spacing.dart';
 import '../../../../core/i18n/l10n.dart';
@@ -30,6 +31,7 @@ class CommentCard extends StatefulWidget {
 
 class _CommentCardState extends State<CommentCard> {
   bool _spoilerRevealed = false;
+  bool _repliesExpanded = false;
 
   String _formatDate(BuildContext context, DateTime value) {
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -71,6 +73,8 @@ class _CommentCardState extends State<CommentCard> {
         ? comment.authorNickname.trim().characters.first.toUpperCase()
         : '?';
 
+    final repliesCount = widget.replies.length;
+
     return Padding(
       padding: EdgeInsets.only(
         left: widget.isReply ? 24 : 0,
@@ -110,12 +114,53 @@ class _CommentCardState extends State<CommentCard> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              comment.authorNickname,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                              ),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: [
+                                Text(
+                                  comment.authorNickname,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (comment.authorRating != null)
+                                  DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withOpacity(0.08),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.pill,
+                                      ),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.star_rounded,
+                                            size: 14,
+                                            color: AppColors.brand,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            '${comment.authorRating}/5',
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                             const SizedBox(height: 2),
                             Wrap(
@@ -179,6 +224,20 @@ class _CommentCardState extends State<CommentCard> {
                           onPressed: () => widget.onReplyTap(comment),
                           child: Text(context.l10n.mediaCommentReplyButton),
                         ),
+                        if (!widget.isReply && repliesCount > 0)
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                _repliesExpanded = !_repliesExpanded;
+                              });
+                            },
+                            child: Text(
+                              _repliesExpanded
+                                  ? context.l10n.mediaCommentHideReplies
+                                  : context.l10n
+                                  .mediaCommentShowReplies(repliesCount),
+                            ),
+                          ),
                       ],
                     ),
                   ],
@@ -186,7 +245,7 @@ class _CommentCardState extends State<CommentCard> {
               ),
             ),
           ),
-          if (widget.replies.isNotEmpty) ...[
+          if (!widget.isReply && repliesCount > 0 && _repliesExpanded) ...[
             const SizedBox(height: 10),
             Column(
               children: widget.replies

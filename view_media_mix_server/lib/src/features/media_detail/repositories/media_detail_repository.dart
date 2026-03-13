@@ -14,7 +14,18 @@ class MediaDetailRepository {
       where: (t) => t.id.equals(mediaId),
     );
   }
-
+  Future<int> countRootComments(
+      Session session,
+      UuidValue mediaId,
+      ) {
+    return MediaComment.db.count(
+      session,
+      where: (t) =>
+      t.mediaId.equals(mediaId) &
+      t.parentCommentId.equals(null) &
+      t.deletedAt.equals(null),
+    );
+  }
   Future<MediaType?> loadMediaType(
       Session session,
       UuidValue mediaTypeId,

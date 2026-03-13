@@ -191,5 +191,42 @@
   "errorCommentInvalidId": "Invalid comment id.",
   "errorCommentNotFound": "Comment not found.",
   "errorCommentForbidden": "You don't have permission for this action.",
-  "errorCommentInvalidBody": "Comment must be between 1 and 2000 characters."
+  "errorCommentInvalidBody": "Comment must be between 1 and 2000 characters.",
+  "mediaCommentShowReplies": "Show replies ({count})",
+  "@mediaCommentShowReplies": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "mediaCommentHideReplies": "Hide replies",
+  "errorCommentReviewExists": "You have already posted a review for this media.",
+ "searchFieldHint": "Search by title, alias, franchise",
+  "searchFilterButton": "Filters",
+  "searchSortPopular": "Popular",
+  "searchSortNewest": "New",
+  "searchSortRating": "Rating",
+  "searchEmptyTitle": "Nothing found",
+  "searchEmptySubtitle": "Try changing the query or relaxing filters.",
+  "searchFiltersTitle": "Filters",
+  "searchFiltersTypes": "Media types",
+  "searchFiltersGenres": "Genres",
+  "searchFiltersYears": "Release year",
+  "searchFiltersRating": "Minimum rating",
+  "searchFiltersAge": "Age restriction",
+  "searchApplyFilters": "Apply",
+  "searchResetFilters": "Reset",
+  "searchFilterAny": "Any",
+  "searchGenresFieldHint": "Find genre",
+  "searchFilterMinRatingChip": "From {value}",
+  "@searchFilterMinRatingChip": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "searchFilterAgeChip": "Up to {age}+",
+  "@searchFilterAgeChip": {
+    "placeholders": {
+      "age": {}
+    }
+  }
 }

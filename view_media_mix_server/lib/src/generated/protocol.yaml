@@ -40,6 +40,9 @@ nickname:
 profile:
   - getMyProfile:
   - completeProfile:
+search:
+  - getFilters:
+  - search:
 userList:
   - getMyLists:
   - addMedia:

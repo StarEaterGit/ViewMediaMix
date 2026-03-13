@@ -7,7 +7,7 @@ class MediaCommentsCubit extends Cubit<MediaCommentsState> {
   MediaCommentsCubit(this._repository)
       : super(const MediaCommentsState.initial());
 
-  static const _pageSize = 20;
+  static const _pageSize = 5;
 
   final MediaCommentsRepository _repository;
 

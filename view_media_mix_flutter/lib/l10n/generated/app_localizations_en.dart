@@ -524,4 +524,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorCommentInvalidBody =>
       'Comment must be between 1 and 2000 characters.';
+
+  @override
+  String mediaCommentShowReplies(Object count) {
+    return 'Show replies ($count)';
+  }
+
+  @override
+  String get mediaCommentHideReplies => 'Hide replies';
+
+  @override
+  String get errorCommentReviewExists =>
+      'You have already posted a review for this media.';
+
+  @override
+  String get searchFieldHint => 'Search by title, alias, franchise';
+
+  @override
+  String get searchFilterButton => 'Filters';
+
+  @override
+  String get searchSortPopular => 'Popular';
+
+  @override
+  String get searchSortNewest => 'New';
+
+  @override
+  String get searchSortRating => 'Rating';
+
+  @override
+  String get searchEmptyTitle => 'Nothing found';
+
+  @override
+  String get searchEmptySubtitle =>
+      'Try changing the query or relaxing filters.';
+
+  @override
+  String get searchFiltersTitle => 'Filters';
+
+  @override
+  String get searchFiltersTypes => 'Media types';
+
+  @override
+  String get searchFiltersGenres => 'Genres';
+
+  @override
+  String get searchFiltersYears => 'Release year';
+
+  @override
+  String get searchFiltersRating => 'Minimum rating';
+
+  @override
+  String get searchFiltersAge => 'Age restriction';
+
+  @override
+  String get searchApplyFilters => 'Apply';
+
+  @override
+  String get searchResetFilters => 'Reset';
+
+  @override
+  String get searchFilterAny => 'Any';
+
+  @override
+  String get searchGenresFieldHint => 'Find genre';
+
+  @override
+  String searchFilterMinRatingChip(Object value) {
+    return 'From $value';
+  }
+
+  @override
+  String searchFilterAgeChip(Object age) {
+    return 'Up to $age+';
+  }
 }

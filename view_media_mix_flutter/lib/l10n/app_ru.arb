@@ -191,5 +191,42 @@
   "errorCommentInvalidId": "Некорректный идентификатор комментария.",
   "errorCommentNotFound": "Комментарий не найден.",
   "errorCommentForbidden": "У вас нет прав на это действие.",
-  "errorCommentInvalidBody": "Комментарий должен быть от 1 до 2000 символов."
+  "errorCommentInvalidBody": "Комментарий должен быть от 1 до 2000 символов.",
+  "mediaCommentShowReplies": "Показать ответы ({count})",
+  "@mediaCommentShowReplies": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "mediaCommentHideReplies": "Скрыть ответы",
+  "errorCommentReviewExists": "Вы уже оставили отзыв на это медиа.",
+  "searchFieldHint": "Поиск по названию, псевдониму, франшизе",
+  "searchFilterButton": "Фильтры",
+  "searchSortPopular": "Популярное",
+  "searchSortNewest": "Новинки",
+  "searchSortRating": "Рейтинг",
+  "searchEmptyTitle": "Ничего не найдено",
+  "searchEmptySubtitle": "Попробуйте изменить запрос или ослабить фильтры.",
+  "searchFiltersTitle": "Фильтры",
+  "searchFiltersTypes": "Типы медиа",
+  "searchFiltersGenres": "Жанры",
+  "searchFiltersYears": "Год выпуска",
+  "searchFiltersRating": "Рейтинг не ниже",
+  "searchFiltersAge": "Возрастное ограничение",
+  "searchApplyFilters": "Применить",
+  "searchResetFilters": "Сбросить",
+  "searchFilterAny": "Любой",
+  "searchGenresFieldHint": "Найти жанр",
+  "searchFilterMinRatingChip": "От {value}",
+  "@searchFilterMinRatingChip": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "searchFilterAgeChip": "До {age}+",
+  "@searchFilterAgeChip": {
+    "placeholders": {
+      "age": {}
+    }
+  }
 }

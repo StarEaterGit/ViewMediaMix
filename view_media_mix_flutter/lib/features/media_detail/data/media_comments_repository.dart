@@ -34,6 +34,7 @@ class MediaCommentsRepository {
           deletedAt: e.deletedAt,
           parentCommentId: e.parentCommentId,
           isMine: e.isMine,
+          authorRating: e.authorRating,
         ),
       )
           .toList(),

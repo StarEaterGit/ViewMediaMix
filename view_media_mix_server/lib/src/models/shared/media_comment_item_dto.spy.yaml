@@ -12,3 +12,4 @@ fields:
   deletedAt: DateTime?
   parentCommentId: String?
   isMine: bool
+  authorRating: int?

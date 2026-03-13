@@ -119,7 +119,8 @@ class MediaDetailService {
         .whereType<UuidValue>()
         .toSet();
 
-    final providerById = await _repository.loadProvidersByIds(session, providerIds);
+    final providerById =
+    await _repository.loadProvidersByIds(session, providerIds);
     final providerTranslationsById =
     await _repository.loadProviderTranslationsByIds(session, providerIds);
 
@@ -129,6 +130,11 @@ class MediaDetailService {
       session,
       userProfileId: userContext.userProfileId!,
       mediaId: media.id!,
+    );
+
+    final rootCommentsCount = await _repository.countRootComments(
+      session,
+      media.id!,
     );
 
     final title = _pickMediaTitle(
@@ -189,8 +195,9 @@ class MediaDetailService {
         .whereType<MediaExternalLinkDto>()
         .toList();
 
-    final effectiveAge = bundle.countryPolicyByMediaId[media.id!]?.minAgeOverride ??
-        media.defaultAgeRatingMin;
+    final effectiveAge =
+        bundle.countryPolicyByMediaId[media.id!]?.minAgeOverride ??
+            media.defaultAgeRatingMin;
 
     return MediaDetailDto(
       id: media.id.toString(),
@@ -208,7 +215,7 @@ class MediaDetailService {
       ageRatingMin: effectiveAge,
       averageRating: media.averageRating,
       ratingsCount: media.ratingsCount,
-      commentsCount: media.commentsCount,
+      commentsCount: rootCommentsCount,
       genres: genres,
       shortDescription: _pickShortDescription(
         locale: locale,

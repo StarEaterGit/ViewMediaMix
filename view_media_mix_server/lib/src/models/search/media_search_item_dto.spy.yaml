@@ -1,0 +1,13 @@
+class: MediaSearchItemDto
+immutable: true
+fields:
+  id: String
+  mediaTypeCode: String
+  title: String
+  imageUrl: String
+  trailerUrl: String?
+  rating: double
+  genres: List<String>
+  isFavorite: bool
+  releaseYear: int?
+  ageRatingMin: int

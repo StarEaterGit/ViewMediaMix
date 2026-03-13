@@ -1,0 +1,13 @@
+class: MediaSearchRequest
+immutable: true
+fields:
+  query: String?
+  sortMode: String
+  mediaTypeCodes: List<String>
+  genreCodes: List<String>
+  releaseYearFrom: int?
+  releaseYearTo: int?
+  minRating: double?
+  maxAgeRating: int?
+  offset: int
+  limit: int

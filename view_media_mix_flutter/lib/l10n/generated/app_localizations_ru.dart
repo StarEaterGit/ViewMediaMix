@@ -522,4 +522,77 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errorCommentInvalidBody =>
       'Комментарий должен быть от 1 до 2000 символов.';
+
+  @override
+  String mediaCommentShowReplies(Object count) {
+    return 'Показать ответы ($count)';
+  }
+
+  @override
+  String get mediaCommentHideReplies => 'Скрыть ответы';
+
+  @override
+  String get errorCommentReviewExists => 'Вы уже оставили отзыв на это медиа.';
+
+  @override
+  String get searchFieldHint => 'Поиск по названию, псевдониму, франшизе';
+
+  @override
+  String get searchFilterButton => 'Фильтры';
+
+  @override
+  String get searchSortPopular => 'Популярное';
+
+  @override
+  String get searchSortNewest => 'Новинки';
+
+  @override
+  String get searchSortRating => 'Рейтинг';
+
+  @override
+  String get searchEmptyTitle => 'Ничего не найдено';
+
+  @override
+  String get searchEmptySubtitle =>
+      'Попробуйте изменить запрос или ослабить фильтры.';
+
+  @override
+  String get searchFiltersTitle => 'Фильтры';
+
+  @override
+  String get searchFiltersTypes => 'Типы медиа';
+
+  @override
+  String get searchFiltersGenres => 'Жанры';
+
+  @override
+  String get searchFiltersYears => 'Год выпуска';
+
+  @override
+  String get searchFiltersRating => 'Рейтинг не ниже';
+
+  @override
+  String get searchFiltersAge => 'Возрастное ограничение';
+
+  @override
+  String get searchApplyFilters => 'Применить';
+
+  @override
+  String get searchResetFilters => 'Сбросить';
+
+  @override
+  String get searchFilterAny => 'Любой';
+
+  @override
+  String get searchGenresFieldHint => 'Найти жанр';
+
+  @override
+  String searchFilterMinRatingChip(Object value) {
+    return 'От $value';
+  }
+
+  @override
+  String searchFilterAgeChip(Object age) {
+    return 'До $age+';
+  }
 }

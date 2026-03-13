@@ -1,0 +1,7 @@
+class: MediaSearchFiltersDto
+immutable: true
+fields:
+  mediaTypes: List<MediaSearchFilterOptionDto>
+  genres: List<MediaSearchFilterOptionDto>
+  minReleaseYear: int?
+  maxReleaseYear: int?

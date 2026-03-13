@@ -1,10 +1,9 @@
 import 'package:serverpod/serverpod.dart';
 
-
-import '../../core/errors/app_error_codes.dart';
-import '../../features/home/repositories/home_feed_repository.dart';
-import '../../features/policies/media_visibility_policy.dart';
-import '../../generated/protocol.dart';
+import '../../../core/errors/app_error_codes.dart';
+import '../../../generated/protocol.dart';
+import '../../home/repositories/home_feed_repository.dart';
+import '../../policies/media_visibility_policy.dart';
 import '../repositories/media_comments_repository.dart';
 
 class MediaCommentsService {
@@ -16,8 +15,8 @@ class MediaCommentsService {
         _homeRepository = homeRepository ?? const HomeFeedRepository(),
         _visibilityPolicy = visibilityPolicy ?? const MediaVisibilityPolicy();
 
-  static const _defaultLimit = 20;
-  static const _maxLimit = 50;
+  static const _defaultLimit = 5;
+  static const _maxLimit = 20;
 
   final MediaCommentsRepository _repository;
   final HomeFeedRepository _homeRepository;
@@ -63,6 +62,11 @@ class MediaCommentsService {
     };
 
     final authors = await _repository.loadAuthorsByIds(session, authorIds);
+    final authorRatings = await _repository.loadAuthorRatingsByProfileIds(
+      session,
+      mediaId: mediaId,
+      profileIds: authorIds,
+    );
 
     final items = <MediaCommentItemDto>[
       ...pageRoots.map(
@@ -70,6 +74,7 @@ class MediaCommentsService {
           e,
           authors[e.userProfileId],
           currentProfile.id!,
+          authorRatings[e.userProfileId],
         ),
       ),
       ...replies.map(
@@ -77,6 +82,7 @@ class MediaCommentsService {
           e,
           authors[e.userProfileId],
           currentProfile.id!,
+          authorRatings[e.userProfileId],
         ),
       ),
     ];
@@ -119,6 +125,20 @@ class MediaCommentsService {
       }
 
       normalizedParentId = parent.parentCommentId ?? parent.id;
+    } else {
+      final existingRoot =
+      await _repository.loadExistingActiveRootCommentByAuthor(
+        session,
+        mediaId: media.id!,
+        userProfileId: profile.id!,
+      );
+
+      if (existingRoot != null) {
+        throw AppApiException(
+          code: AppErrorCodes.reviewAlreadyExists,
+          messageKey: 'error.comment.reviewExists',
+        );
+      }
     }
 
     final now = DateTime.now().toUtc();
@@ -265,6 +285,7 @@ class MediaCommentsService {
       MediaComment comment,
       UserProfileExtra? author,
       UuidValue currentUserProfileId,
+      int? authorRating,
       ) {
     final commentId = comment.id!;
     final authorId = comment.userProfileId;
@@ -281,6 +302,7 @@ class MediaCommentsService {
       deletedAt: comment.deletedAt,
       parentCommentId: comment.parentCommentId?.toString(),
       isMine: authorId == currentUserProfileId,
+      authorRating: authorRating,
     );
   }
 

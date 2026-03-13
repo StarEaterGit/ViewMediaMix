@@ -33,6 +33,8 @@ abstract final class AppExceptionMapper {
           return context.l10n.errorCommentForbidden;
         case 'invalid_comment_body':
           return context.l10n.errorCommentInvalidBody;
+        case 'review_already_exists':
+          return context.l10n.errorCommentReviewExists;
 
       }
     }

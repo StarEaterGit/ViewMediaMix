@@ -23,39 +23,42 @@ import '../endpoints/media_rating_endpoint.dart' as _i10;
 import '../endpoints/media_state_endpoint.dart' as _i11;
 import '../endpoints/nickname_endpoint.dart' as _i12;
 import '../endpoints/profile_endpoint.dart' as _i13;
-import '../endpoints/user_list_endpoint.dart' as _i14;
-import '../endpoints/user_profile_edit_endpoint.dart' as _i15;
-import '../greeting_endpoint.dart' as _i16;
+import '../endpoints/search_endpoint.dart' as _i14;
+import '../endpoints/user_list_endpoint.dart' as _i15;
+import '../endpoints/user_profile_edit_endpoint.dart' as _i16;
+import '../greeting_endpoint.dart' as _i17;
 import 'package:view_media_mix_server/src/generated/shared/create_media_comment_request.dart'
-    as _i17;
-import 'package:view_media_mix_server/src/generated/shared/update_media_comment_request.dart'
     as _i18;
-import 'package:view_media_mix_server/src/generated/catalog/dto/set_media_rating_request.dart'
+import 'package:view_media_mix_server/src/generated/shared/update_media_comment_request.dart'
     as _i19;
-import 'package:view_media_mix_server/src/generated/catalog/dto/toggle_favorite_request.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/set_media_rating_request.dart'
     as _i20;
-import 'package:view_media_mix_server/src/generated/catalog/dto/mark_viewed_request.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/toggle_favorite_request.dart'
     as _i21;
-import 'package:view_media_mix_server/src/generated/catalog/dto/set_media_visibility_request.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/mark_viewed_request.dart'
     as _i22;
-import 'package:view_media_mix_server/src/generated/user_profile/complete_profile_request.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/set_media_visibility_request.dart'
     as _i23;
-import 'package:view_media_mix_server/src/generated/catalog/dto/add_media_to_list_request.dart'
+import 'package:view_media_mix_server/src/generated/user_profile/complete_profile_request.dart'
     as _i24;
-import 'package:view_media_mix_server/src/generated/catalog/dto/remove_media_from_list_request.dart'
+import 'package:view_media_mix_server/src/generated/search/media_search_request.dart'
     as _i25;
-import 'package:view_media_mix_server/src/generated/shared/create_user_list_request.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/add_media_to_list_request.dart'
     as _i26;
-import 'package:view_media_mix_server/src/generated/shared/rename_user_list_request.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/remove_media_from_list_request.dart'
     as _i27;
-import 'package:view_media_mix_server/src/generated/shared/delete_user_list_request.dart'
+import 'package:view_media_mix_server/src/generated/shared/create_user_list_request.dart'
     as _i28;
-import 'dart:typed_data' as _i29;
-import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
+import 'package:view_media_mix_server/src/generated/shared/rename_user_list_request.dart'
+    as _i29;
+import 'package:view_media_mix_server/src/generated/shared/delete_user_list_request.dart'
     as _i30;
-import 'package:serverpod_admin_server/serverpod_admin_server.dart' as _i31;
-import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
+import 'dart:typed_data' as _i31;
+import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _i32;
+import 'package:serverpod_admin_server/serverpod_admin_server.dart' as _i33;
+import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
+    as _i34;
 
 class Endpoints extends _i1.EndpointDispatch {
   @override
@@ -133,19 +136,25 @@ class Endpoints extends _i1.EndpointDispatch {
           'profile',
           null,
         ),
-      'userList': _i14.UserListEndpoint()
+      'search': _i14.SearchEndpoint()
+        ..initialize(
+          server,
+          'search',
+          null,
+        ),
+      'userList': _i15.UserListEndpoint()
         ..initialize(
           server,
           'userList',
           null,
         ),
-      'userProfileEdit': _i15.UserProfileEditEndpoint()
+      'userProfileEdit': _i16.UserProfileEditEndpoint()
         ..initialize(
           server,
           'userProfileEdit',
           null,
         ),
-      'greeting': _i16.GreetingEndpoint()
+      'greeting': _i17.GreetingEndpoint()
         ..initialize(
           server,
           'greeting',
@@ -668,7 +677,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i17.CreateMediaCommentRequest>(),
+              type: _i1.getType<_i18.CreateMediaCommentRequest>(),
               nullable: false,
             ),
           },
@@ -687,7 +696,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i18.UpdateMediaCommentRequest>(),
+              type: _i1.getType<_i19.UpdateMediaCommentRequest>(),
               nullable: false,
             ),
           },
@@ -762,7 +771,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i19.SetMediaRatingRequest>(),
+              type: _i1.getType<_i20.SetMediaRatingRequest>(),
               nullable: false,
             ),
           },
@@ -787,7 +796,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i20.ToggleFavoriteRequest>(),
+              type: _i1.getType<_i21.ToggleFavoriteRequest>(),
               nullable: false,
             ),
           },
@@ -806,7 +815,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i21.MarkViewedRequest>(),
+              type: _i1.getType<_i22.MarkViewedRequest>(),
               nullable: false,
             ),
           },
@@ -825,7 +834,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i22.SetMediaVisibilityRequest>(),
+              type: _i1.getType<_i23.SetMediaVisibilityRequest>(),
               nullable: false,
             ),
           },
@@ -885,7 +894,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i23.CompleteProfileRequest>(),
+              type: _i1.getType<_i24.CompleteProfileRequest>(),
               nullable: false,
             ),
           },
@@ -901,6 +910,55 @@ class Endpoints extends _i1.EndpointDispatch {
         ),
       },
     );
+    connectors['search'] = _i1.EndpointConnector(
+      name: 'search',
+      endpoint: endpoints['search']!,
+      methodConnectors: {
+        'getFilters': _i1.MethodConnector(
+          name: 'getFilters',
+          params: {
+            'locale': _i1.ParameterDescription(
+              name: 'locale',
+              type: _i1.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['search'] as _i14.SearchEndpoint).getFilters(
+                    session,
+                    locale: params['locale'],
+                  ),
+        ),
+        'search': _i1.MethodConnector(
+          name: 'search',
+          params: {
+            'input': _i1.ParameterDescription(
+              name: 'input',
+              type: _i1.getType<_i25.MediaSearchRequest>(),
+              nullable: false,
+            ),
+            'locale': _i1.ParameterDescription(
+              name: 'locale',
+              type: _i1.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['search'] as _i14.SearchEndpoint).search(
+                session,
+                params['input'],
+                locale: params['locale'],
+              ),
+        ),
+      },
+    );
     connectors['userList'] = _i1.EndpointConnector(
       name: 'userList',
       endpoint: endpoints['userList']!,
@@ -912,7 +970,7 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['userList'] as _i14.UserListEndpoint)
+              ) async => (endpoints['userList'] as _i15.UserListEndpoint)
                   .getMyLists(session),
         ),
         'addMedia': _i1.MethodConnector(
@@ -920,7 +978,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i24.AddMediaToListRequest>(),
+              type: _i1.getType<_i26.AddMediaToListRequest>(),
               nullable: false,
             ),
           },
@@ -929,7 +987,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userList'] as _i14.UserListEndpoint).addMedia(
+                  (endpoints['userList'] as _i15.UserListEndpoint).addMedia(
                     session,
                     params['input'],
                   ),
@@ -939,7 +997,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i25.RemoveMediaFromListRequest>(),
+              type: _i1.getType<_i27.RemoveMediaFromListRequest>(),
               nullable: false,
             ),
           },
@@ -948,7 +1006,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userList'] as _i14.UserListEndpoint).removeMedia(
+                  (endpoints['userList'] as _i15.UserListEndpoint).removeMedia(
                     session,
                     params['input'],
                   ),
@@ -958,7 +1016,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i26.CreateUserListRequest>(),
+              type: _i1.getType<_i28.CreateUserListRequest>(),
               nullable: false,
             ),
           },
@@ -966,7 +1024,7 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['userList'] as _i14.UserListEndpoint)
+              ) async => (endpoints['userList'] as _i15.UserListEndpoint)
                   .createUserList(
                     session,
                     params['input'],
@@ -977,7 +1035,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i27.RenameUserListRequest>(),
+              type: _i1.getType<_i29.RenameUserListRequest>(),
               nullable: false,
             ),
           },
@@ -985,7 +1043,7 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['userList'] as _i14.UserListEndpoint)
+              ) async => (endpoints['userList'] as _i15.UserListEndpoint)
                   .renameUserList(
                     session,
                     params['input'],
@@ -996,7 +1054,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'input': _i1.ParameterDescription(
               name: 'input',
-              type: _i1.getType<_i28.DeleteUserListRequest>(),
+              type: _i1.getType<_i30.DeleteUserListRequest>(),
               nullable: false,
             ),
           },
@@ -1004,7 +1062,7 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['userList'] as _i14.UserListEndpoint)
+              ) async => (endpoints['userList'] as _i15.UserListEndpoint)
                   .deleteUserList(
                     session,
                     params['input'],
@@ -1024,7 +1082,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i15.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i16.UserProfileEditEndpoint)
                       .removeUserImage(session),
         ),
         'setUserImage': _i1.MethodConnector(
@@ -1032,7 +1090,7 @@ class Endpoints extends _i1.EndpointDispatch {
           params: {
             'image': _i1.ParameterDescription(
               name: 'image',
-              type: _i1.getType<_i29.ByteData>(),
+              type: _i1.getType<_i31.ByteData>(),
               nullable: false,
             ),
           },
@@ -1041,7 +1099,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i15.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i16.UserProfileEditEndpoint)
                       .setUserImage(
                         session,
                         params['image'],
@@ -1061,7 +1119,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i15.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i16.UserProfileEditEndpoint)
                       .changeUserName(
                         session,
                         params['userName'],
@@ -1081,7 +1139,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i15.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i16.UserProfileEditEndpoint)
                       .changeFullName(
                         session,
                         params['fullName'],
@@ -1095,7 +1153,7 @@ class Endpoints extends _i1.EndpointDispatch {
                 _i1.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['userProfileEdit'] as _i15.UserProfileEditEndpoint)
+                  (endpoints['userProfileEdit'] as _i16.UserProfileEditEndpoint)
                       .get(session),
         ),
       },
@@ -1117,17 +1175,17 @@ class Endpoints extends _i1.EndpointDispatch {
               (
                 _i1.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['greeting'] as _i16.GreetingEndpoint).hello(
+              ) async => (endpoints['greeting'] as _i17.GreetingEndpoint).hello(
                 session,
                 params['name'],
               ),
         ),
       },
     );
-    modules['serverpod_auth_idp'] = _i30.Endpoints()
+    modules['serverpod_auth_idp'] = _i32.Endpoints()
       ..initializeEndpoints(server);
-    modules['serverpod_admin'] = _i31.Endpoints()..initializeEndpoints(server);
-    modules['serverpod_auth_core'] = _i32.Endpoints()
+    modules['serverpod_admin'] = _i33.Endpoints()..initializeEndpoints(server);
+    modules['serverpod_auth_core'] = _i34.Endpoints()
       ..initializeEndpoints(server);
   }
 }

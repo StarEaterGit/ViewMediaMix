@@ -1,0 +1,5 @@
+class: MediaSearchPageDto
+immutable: true
+fields:
+  items: List<MediaSearchItemDto>
+  nextOffset: int?

@@ -1,9 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
-import '../../core/errors/app_error_codes.dart';
-import '../../generated/catalog/media_item.dart';
-import '../../generated/protocol.dart';
-
+import '../../../core/errors/app_error_codes.dart';
+import '../../../generated/protocol.dart';
 
 class MediaCommentsRepository {
   const MediaCommentsRepository();
@@ -54,7 +52,9 @@ class MediaCommentsRepository {
     return MediaComment.db.find(
       session,
       where: (t) =>
-      t.mediaId.equals(mediaId) & t.parentCommentId.equals(null),
+      t.mediaId.equals(mediaId) &
+      t.parentCommentId.equals(null) &
+      t.deletedAt.equals(null),
       orderBy: (t) => t.createdAt,
       orderDescending: true,
       offset: offset,
@@ -70,7 +70,9 @@ class MediaCommentsRepository {
 
     return MediaComment.db.find(
       session,
-      where: (t) => t.parentCommentId.inSet(parentIds),
+      where: (t) =>
+      t.parentCommentId.inSet(parentIds) &
+      t.deletedAt.equals(null),
       orderBy: (t) => t.createdAt,
     );
   }
@@ -82,6 +84,21 @@ class MediaCommentsRepository {
     return MediaComment.db.findFirstRow(
       session,
       where: (t) => t.id.equals(commentId),
+    );
+  }
+
+  Future<MediaComment?> loadExistingActiveRootCommentByAuthor(
+      Session session, {
+        required UuidValue mediaId,
+        required UuidValue userProfileId,
+      }) {
+    return MediaComment.db.findFirstRow(
+      session,
+      where: (t) =>
+      t.mediaId.equals(mediaId) &
+      t.userProfileId.equals(userProfileId) &
+      t.parentCommentId.equals(null) &
+      t.deletedAt.equals(null),
     );
   }
 
@@ -99,6 +116,24 @@ class MediaCommentsRepository {
     return {
       for (final row in rows)
         if (row.id != null) row.id!: row,
+    };
+  }
+
+  Future<Map<UuidValue, int>> loadAuthorRatingsByProfileIds(
+      Session session, {
+        required UuidValue mediaId,
+        required Set<UuidValue> profileIds,
+      }) async {
+    if (profileIds.isEmpty) return const {};
+
+    final rows = await MediaRating.db.find(
+      session,
+      where: (t) =>
+      t.mediaId.equals(mediaId) & t.userProfileId.inSet(profileIds),
+    );
+
+    return {
+      for (final row in rows) row.userProfileId: row.score,
     };
   }
 

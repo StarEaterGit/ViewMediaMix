@@ -1075,6 +1075,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Comment must be between 1 and 2000 characters.'**
   String get errorCommentInvalidBody;
+
+  /// No description provided for @mediaCommentShowReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Show replies ({count})'**
+  String mediaCommentShowReplies(Object count);
+
+  /// No description provided for @mediaCommentHideReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide replies'**
+  String get mediaCommentHideReplies;
+
+  /// No description provided for @errorCommentReviewExists.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already posted a review for this media.'**
+  String get errorCommentReviewExists;
+
+  /// No description provided for @searchFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title, alias, franchise'**
+  String get searchFieldHint;
+
+  /// No description provided for @searchFilterButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get searchFilterButton;
+
+  /// No description provided for @searchSortPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get searchSortPopular;
+
+  /// No description provided for @searchSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get searchSortNewest;
+
+  /// No description provided for @searchSortRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get searchSortRating;
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the query or relaxing filters.'**
+  String get searchEmptySubtitle;
+
+  /// No description provided for @searchFiltersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get searchFiltersTitle;
+
+  /// No description provided for @searchFiltersTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Media types'**
+  String get searchFiltersTypes;
+
+  /// No description provided for @searchFiltersGenres.
+  ///
+  /// In en, this message translates to:
+  /// **'Genres'**
+  String get searchFiltersGenres;
+
+  /// No description provided for @searchFiltersYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Release year'**
+  String get searchFiltersYears;
+
+  /// No description provided for @searchFiltersRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum rating'**
+  String get searchFiltersRating;
+
+  /// No description provided for @searchFiltersAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age restriction'**
+  String get searchFiltersAge;
+
+  /// No description provided for @searchApplyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get searchApplyFilters;
+
+  /// No description provided for @searchResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get searchResetFilters;
+
+  /// No description provided for @searchFilterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get searchFilterAny;
+
+  /// No description provided for @searchGenresFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find genre'**
+  String get searchGenresFieldHint;
+
+  /// No description provided for @searchFilterMinRatingChip.
+  ///
+  /// In en, this message translates to:
+  /// **'From {value}'**
+  String searchFilterMinRatingChip(Object value);
+
+  /// No description provided for @searchFilterAgeChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {age}+'**
+  String searchFilterAgeChip(Object age);
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,7 @@ import '../features/media_actions/data/media_actions_repository.dart';
 import '../features/media_detail/data/media_comments_repository.dart';
 import '../features/media_detail/data/media_detail_repository.dart';
 import '../features/profile_setup/data/profile_repository.dart';
+import '../features/search/data/media_search_repository.dart';
 import '../features/session/bloc/session_bloc.dart';
 import '../features/session/bloc/session_event.dart';
 import '../features/session/data/bootstrap_repository.dart';
@@ -46,6 +47,9 @@ class AppProviders extends StatelessWidget {
         RepositoryProvider(create: (_) => MediaDetailRepository(clientFactory)),
         RepositoryProvider(
           create: (_) => MediaCommentsRepository(clientFactory),
+        ),
+        RepositoryProvider(
+          create: (_) => MediaSearchRepository(clientFactory),
         ),
         BlocProvider(create: (_) => MediaFavoritesCubit()),
         BlocProvider(create: (_) => LibrarySyncCubit()),

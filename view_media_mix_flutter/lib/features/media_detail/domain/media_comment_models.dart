@@ -13,6 +13,7 @@ class MediaCommentVm extends Equatable {
     this.updatedAt,
     this.deletedAt,
     this.parentCommentId,
+    this.authorRating,
   });
 
   final String id;
@@ -26,6 +27,7 @@ class MediaCommentVm extends Equatable {
   final DateTime? deletedAt;
   final String? parentCommentId;
   final bool isMine;
+  final int? authorRating;
 
   bool get isDeleted => deletedAt != null;
 
@@ -42,6 +44,7 @@ class MediaCommentVm extends Equatable {
     deletedAt,
     parentCommentId,
     isMine,
+    authorRating,
   ];
 }
 

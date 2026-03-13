@@ -16,4 +16,5 @@ abstract final class AppErrorCodes {
   static const commentNotFound = 'comment_not_found';
   static const commentForbidden = 'comment_forbidden';
   static const invalidCommentBody = 'invalid_comment_body';
+  static const reviewAlreadyExists = 'review_already_exists';
 }

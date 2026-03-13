@@ -1,8 +1,9 @@
 import 'package:serverpod/serverpod.dart';
 
 
+import '../features/media_comments/services/media_comments_service.dart';
 import '../generated/protocol.dart';
-import '../media_comments/services/media_comments_service.dart';
+
 
 class MediaCommentEndpoint extends Endpoint {
   @override
@@ -14,7 +15,7 @@ class MediaCommentEndpoint extends Endpoint {
       Session session,
       String mediaId, {
         int offset = 0,
-        int limit = 20,
+        int limit = 5,
       }) {
     return _service.getComments(
       session,
