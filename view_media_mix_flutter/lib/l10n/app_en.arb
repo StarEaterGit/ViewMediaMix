@@ -228,5 +228,86 @@
     "placeholders": {
       "age": {}
     }
-  }
+  },
+  "profileAnonymousTitle": "User",
+  "profileAvatarUpdated": "Avatar updated",
+  "profileAvatarRemoved": "Avatar removed",
+  "profileChangeAvatar": "Change avatar",
+  "profileRemoveAvatar": "Remove avatar",
+  "profileAgeValue": "{age} years",
+  "@profileAgeValue": {
+    "placeholders": {
+      "age": {}
+    }
+  },
+
+  "profileAccountSectionTitle": "Account",
+  "profileAppSectionTitle": "Application",
+  "profileAppSectionSubtitle": "Theme and interface language for this device and your profile",
+  "profileThemeTitle": "Theme",
+  "profileLanguageTitle": "Interface language",
+
+  "profileContentSectionTitle": "Content & recommendations",
+  "profileContentSectionSubtitle": "Manage sensitive content and personalization",
+  "profileSensitiveContentTitle": "Sensitive content",
+  "profileSensitiveContentSubtitle": "Show sensitive genres in catalog and details",
+  "profileRecommendationAlgorithmTitle": "Recommendation algorithm",
+  "profileRecommendationAlgorithmSubtitle": "Will affect the future recommendations tab",
+  "profileRecommendationAlgorithmAuto": "Auto",
+  "profileRecommendationAlgorithmPopular": "Popular",
+  "profileRecommendationAlgorithmTaste": "Taste profile",
+
+  "profileHiddenTitle": "Hidden",
+  "profileHiddenSubtitle": "Media hidden from catalog and feeds",
+  "profileExcludedTitle": "Excluded from recommendations",
+  "profileExcludedSubtitle": "These items will not appear in recommendations",
+  "profileHistoryTitle": "Viewing history",
+  "profileHistorySubtitle": "Recently opened and viewed media",
+
+  "profileActivitySectionTitle": "Activity",
+  "profileActivitySectionSubtitle": "Your app activity",
+
+  "profileUnhideAction": "Show again",
+  "profileIncludeInRecommendations": "Return to recommendations",
+
+  "profileLogoutTitle": "Sign out?",
+  "profileLogoutMessage": "You can sign back in at any time.",
+  "profileAnonymousTitle": "User",
+  "profileAvatarUpdated": "Avatar updated",
+  "profileAvatarRemoved": "Avatar removed",
+  "profileChangeAvatar": "Change avatar",
+  "profileRemoveAvatar": "Remove avatar",
+  "profileAgeValue": "{age} years",
+  "@profileAgeValue": {
+    "placeholders": {
+      "age": {}
+    }
+  },
+  "profileLogoutTileSubtitle": "Sign out of the current session on this device",
+  "recommendationAlgorithmLabel": "Algorithm",
+  "recommendationAllTypes": "All types",
+  "recommendationRefreshButton": "Refresh feed",
+  "recommendationClearButton": "Clear",
+  "recommendationClearDone": "Recommendations cleared",
+  "recommendationEmptyTitle": "No more recommendations",
+  "recommendationEmptySubtitle": "There are no more recommendations for the selected types right now.",
+  "recommendationReloadButton": "Build again",
+  "recommendationHintSwipeHorizontal": "Swipe horizontally to move to the next recommendation",
+  "recommendationHintSwipeVertical": "Swipe vertically to rate from 1 to 5 and move on immediately",
+  "recommendationCardSkip": "Next",
+  "recommendationCardRate": "Rating",
+  "recommendationReasonPopular": "Popular",
+  "recommendationReasonHighRated": "Highly rated",
+  "recommendationReasonNew": "New",
+  "errorRecommendationInvalidId": "Invalid recommendation id.",
+  "errorRecommendationNotFound": "Recommendation not found.",
+  "recommendationTypesTitle": "Types for recommendations",
+  "recommendationTypesSubtitle": "Choose which media types should appear in recommendations",
+  "recommendationDebugClearTooltip": "Clear recommendations",
+  "recommendationEmptyDebugHint": "For testing, you can clear recommendations with the button in the bottom-right corner.",
+  "recommendationTypesOpenButton": "Изменить типы",
+  "recommendationTypesSheetTitle": "Типы для подборки",
+  "recommendationTypesSheetSubtitle": "Можно выбрать несколько типов. Если ничего не отмечено — показываются все.",
+  "recommendationTypesApplyButton": "Применить",
+  "recommendationTypesResetButton": "Все типы"
 }

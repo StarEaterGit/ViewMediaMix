@@ -47,9 +47,10 @@ class MediaCommentsCubit extends Cubit<MediaCommentsState> {
         state.copyWith(
           status: MediaCommentsStatus.failure,
           errorMessage: e.toString(),
+          isLoadingMore: false,
+          isSubmitting: false,
         ),
       );
-      rethrow;
     }
   }
 
@@ -96,7 +97,6 @@ class MediaCommentsCubit extends Cubit<MediaCommentsState> {
           errorMessage: e.toString(),
         ),
       );
-      rethrow;
     }
   }
 
@@ -145,7 +145,6 @@ class MediaCommentsCubit extends Cubit<MediaCommentsState> {
           errorMessage: e.toString(),
         ),
       );
-      rethrow;
     }
   }
 
@@ -193,7 +192,6 @@ class MediaCommentsCubit extends Cubit<MediaCommentsState> {
           errorMessage: e.toString(),
         ),
       );
-      rethrow;
     }
   }
 
@@ -235,7 +233,6 @@ class MediaCommentsCubit extends Cubit<MediaCommentsState> {
           errorMessage: e.toString(),
         ),
       );
-      rethrow;
     }
   }
 }

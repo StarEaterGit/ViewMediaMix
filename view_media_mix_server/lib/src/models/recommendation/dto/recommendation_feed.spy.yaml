@@ -1,0 +1,6 @@
+class: RecommendationFeedDto
+immutable: true
+fields:
+  batchId: String?
+  items: List<RecommendationCardDto>
+  nextOffset: int?

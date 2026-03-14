@@ -312,7 +312,6 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
     );
 
     if (!mounted || !context.mounted) return;
-    if (score == null) return;
 
     await _setRating(context, score);
   }
@@ -420,7 +419,7 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
   Widget build(BuildContext context) {
     final bgAnimation = CurvedAnimation(
       parent: widget.routeAnimation,
-      curve: const Interval(0.10, 1, curve: Curves.easeOutCubic),
+      curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
 
@@ -430,10 +429,10 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
       reverseCurve: Curves.easeInCubic,
     );
 
-    final heroPreviewAnimation = CurvedAnimation(
+    final posterOverlayAnimation = CurvedAnimation(
       parent: widget.routeAnimation,
-      curve: const Interval(0.80, 1, curve: Curves.easeOut),
-      reverseCurve: Curves.easeIn,
+      curve: const Interval(0.08, 0.55, curve: Curves.easeOutCubic),
+      reverseCurve: Curves.easeInCubic,
     );
 
     return MultiBlocProvider(
@@ -496,7 +495,8 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                       opacity: bgAnimation,
                       child: DetailBackgroundMedia(
                         posterUrl: posterUrl,
-                        trailerUrl: detail?.trailerUrl ?? widget.preview.trailerUrl,
+                        trailerUrl:
+                        detail?.trailerUrl ?? widget.preview.trailerUrl,
                       ),
                     ),
                   ),
@@ -504,7 +504,7 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                     child: AnimatedBuilder(
                       animation: bgAnimation,
                       builder: (context, child) {
-                        final blur = 22 * bgAnimation.value;
+                        final blur = 18 * bgAnimation.value;
 
                         return BackdropFilter(
                           filter: ImageFilter.blur(
@@ -518,13 +518,13 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                 end: Alignment.bottomCenter,
                                 colors: [
                                   Colors.black.withOpacity(
-                                    0.10 + (0.18 * bgAnimation.value),
+                                    0.06 + (0.12 * bgAnimation.value),
                                   ),
                                   Colors.black.withOpacity(
-                                    0.16 + (0.18 * bgAnimation.value),
+                                    0.10 + (0.14 * bgAnimation.value),
                                   ),
                                   Colors.black.withOpacity(
-                                    0.48 + (0.22 * bgAnimation.value),
+                                    0.32 + (0.18 * bgAnimation.value),
                                   ),
                                 ],
                               ),
@@ -568,7 +568,8 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                   children: [
                                     _DetailContent(
                                       heroTag: widget.heroTag,
-                                      heroPreviewAnimation: heroPreviewAnimation,
+                                      posterOverlayAnimation:
+                                      posterOverlayAnimation,
                                       previewVm: previewVm,
                                       detail: detail,
                                       status: state.status,
@@ -671,7 +672,7 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
 class _DetailContent extends StatelessWidget {
   const _DetailContent({
     required this.heroTag,
-    required this.heroPreviewAnimation,
+    required this.posterOverlayAnimation,
     required this.previewVm,
     required this.detail,
     required this.status,
@@ -686,7 +687,7 @@ class _DetailContent extends StatelessWidget {
   });
 
   final Object heroTag;
-  final Animation<double> heroPreviewAnimation;
+  final Animation<double> posterOverlayAnimation;
   final MediaCardVm previewVm;
   final MediaDetailVm? detail;
   final MediaDetailStatus status;
@@ -723,7 +724,7 @@ class _DetailContent extends StatelessWidget {
                 aspectRatio: 2 / 3,
                 child: _PosterHeroCard(
                   heroTag: heroTag,
-                  heroPreviewAnimation: heroPreviewAnimation,
+                  overlayAnimation: posterOverlayAnimation,
                   item: previewVm,
                   isFavorite: isFavorite,
                   onFavoriteTap: onFavoriteTap,
@@ -770,7 +771,7 @@ class _DetailContent extends StatelessWidget {
               aspectRatio: 2 / 3,
               child: _PosterHeroCard(
                 heroTag: heroTag,
-                heroPreviewAnimation: heroPreviewAnimation,
+                overlayAnimation: posterOverlayAnimation,
                 item: previewVm,
                 isFavorite: isFavorite,
                 onFavoriteTap: onFavoriteTap,
@@ -853,7 +854,8 @@ class _DetailContent extends StatelessWidget {
                 Text(
                   description,
                   maxLines: descriptionExpanded ? null : 7,
-                  overflow: descriptionExpanded ? null : TextOverflow.fade,
+                  overflow:
+                  descriptionExpanded ? null : TextOverflow.fade,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: Colors.white.withOpacity(0.92),
                     height: 1.45,
@@ -906,7 +908,7 @@ class _DetailContent extends StatelessWidget {
 class _PosterHeroCard extends StatelessWidget {
   const _PosterHeroCard({
     required this.heroTag,
-    required this.heroPreviewAnimation,
+    required this.overlayAnimation,
     required this.item,
     required this.isFavorite,
     required this.onFavoriteTap,
@@ -914,7 +916,7 @@ class _PosterHeroCard extends StatelessWidget {
   });
 
   final Object heroTag;
-  final Animation<double> heroPreviewAnimation;
+  final Animation<double> overlayAnimation;
   final MediaCardVm item;
   final bool isFavorite;
   final VoidCallback onFavoriteTap;
@@ -925,43 +927,37 @@ class _PosterHeroCard extends StatelessWidget {
     return BlocBuilder<MediaActionsCubit, MediaActionsState>(
       builder: (context, state) {
         return ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Stack(
             fit: StackFit.expand,
             children: [
               Hero(
                 tag: heroTag,
-                child: Image.network(
-                  item.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const ColoredBox(
-                    color: Colors.black,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  child: MediaPreview(
+                    posterUrl: item.imageUrl,
+                    trailerUrl: item.trailerUrl,
+                    highlighted: true,
+                    enableVideo: true,
                   ),
                 ),
               ),
               Positioned.fill(
                 child: FadeTransition(
-                  opacity: heroPreviewAnimation,
-                  child: IgnorePointer(
-                    child: MediaPreview(
-                      posterUrl: item.imageUrl,
-                      trailerUrl: item.trailerUrl,
-                      highlighted: true,
-                      enableVideo: true,
+                  opacity: overlayAnimation,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0x30000000),
+                          Color(0x12000000),
+                          Color(0xA6000000),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-              ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0x59000000),
-                      Color(0x14000000),
-                      Color(0xD9000000),
-                    ],
                   ),
                 ),
               ),
@@ -969,20 +965,23 @@ class _PosterHeroCard extends StatelessWidget {
                 top: 12,
                 left: 12,
                 right: 12,
-                child: Row(
-                  children: [
-                    _GlassCircleButton(
-                      icon: isFavorite
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      onPressed: state.isBusy ? null : onFavoriteTap,
-                    ),
-                    const Spacer(),
-                    _GlassCircleButton(
-                      icon: Icons.more_vert_rounded,
-                      onPressed: state.isBusy ? null : onMoreTap,
-                    ),
-                  ],
+                child: FadeTransition(
+                  opacity: overlayAnimation,
+                  child: Row(
+                    children: [
+                      _GlassCircleButton(
+                        icon: isFavorite
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        onPressed: state.isBusy ? null : onFavoriteTap,
+                      ),
+                      const Spacer(),
+                      _GlassCircleButton(
+                        icon: Icons.more_vert_rounded,
+                        onPressed: state.isBusy ? null : onMoreTap,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

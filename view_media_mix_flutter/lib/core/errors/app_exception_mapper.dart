@@ -35,6 +35,12 @@ abstract final class AppExceptionMapper {
           return context.l10n.errorCommentInvalidBody;
         case 'review_already_exists':
           return context.l10n.errorCommentReviewExists;
+        case 'invalid_recommendation_id':
+          return context.l10n.errorRecommendationInvalidId;
+        case 'recommendation_not_found':
+          return context.l10n.errorRecommendationNotFound;
+        case 'invalid_rating_score':
+          return context.l10n.errorGeneric;
 
       }
     }

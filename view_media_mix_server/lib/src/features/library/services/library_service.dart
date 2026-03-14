@@ -53,7 +53,6 @@ class LibraryService {
     final listIds = userLists.map((e) => e.id).whereType<UuidValue>().toSet();
     final listItems = await _repository.loadListItemsForLists(session, listIds);
     final ratings = await _repository.loadUserRatings(session, userProfileId);
-    final states = await _repository.loadUserLibraryStates(session, userProfileId);
 
     final libraryMediaIds = <UuidValue>{};
 
@@ -71,7 +70,7 @@ class LibraryService {
       }
     }
 
-    for (final state in states) {
+    for (final state in favoriteStates) {
       final mediaId = state.mediaId;
       if (mediaId != null) {
         libraryMediaIds.add(mediaId);
@@ -232,6 +231,7 @@ class LibraryService {
       limit: limit,
     );
   }
+
   Future<String> getFavoritesShareText(
       Session session, {
         String? localeOverride,
@@ -473,6 +473,7 @@ class LibraryService {
         ? '$title\n\nСписок пока пуст.'
         : '$title\n\nThis list is empty.';
   }
+
   Future<LibraryMediaPageDto> getUserListItems(
       Session session,
       String listIdRaw, {
@@ -591,7 +592,10 @@ class LibraryService {
     final listIds = userLists.map((e) => e.id).whereType<UuidValue>().toSet();
     final listItems = await _repository.loadListItemsForLists(session, listIds);
     final ratings = await _repository.loadUserRatings(session, userProfileId);
-    final states = await _repository.loadUserLibraryStates(session, userProfileId);
+    final favoriteStates = await _repository.loadFavoriteStates(
+      session,
+      userProfileId,
+    );
 
     final libraryMediaIds = <UuidValue>{};
 
@@ -609,7 +613,7 @@ class LibraryService {
       }
     }
 
-    for (final state in states) {
+    for (final state in favoriteStates) {
       final mediaId = state.mediaId;
       if (mediaId != null) {
         libraryMediaIds.add(mediaId);

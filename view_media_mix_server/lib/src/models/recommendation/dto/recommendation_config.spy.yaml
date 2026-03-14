@@ -1,0 +1,6 @@
+class: RecommendationConfigDto
+immutable: true
+fields:
+  algorithms: List<RecommendationAlgorithmOptionDto>
+  mediaTypes: List<RecommendationFilterOptionDto>
+  defaultAlgorithm: String

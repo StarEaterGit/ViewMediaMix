@@ -228,5 +228,87 @@
     "placeholders": {
       "age": {}
     }
-  }
+  },
+  "profileAnonymousTitle": "Пользователь",
+  "profileAvatarUpdated": "Аватар обновлён",
+  "profileAvatarRemoved": "Аватар удалён",
+  "profileChangeAvatar": "Сменить аватар",
+  "profileRemoveAvatar": "Удалить аватар",
+  "profileAgeValue": "{age} лет",
+  "@profileAgeValue": {
+    "placeholders": {
+      "age": {}
+    }
+  },
+
+  "profileAccountSectionTitle": "Аккаунт",
+  "profileAppSectionTitle": "Приложение",
+  "profileAppSectionSubtitle": "Тема и язык интерфейса для этого устройства и вашего профиля",
+  "profileThemeTitle": "Тема",
+  "profileLanguageTitle": "Язык интерфейса",
+
+  "profileContentSectionTitle": "Контент и рекомендации",
+  "profileContentSectionSubtitle": "Управление чувствительным контентом и персонализацией",
+  "profileSensitiveContentTitle": "Чувствительный контент",
+  "profileSensitiveContentSubtitle": "Показывать чувствительные жанры в каталоге и деталях",
+  "profileRecommendationAlgorithmTitle": "Алгоритм рекомендаций",
+  "profileRecommendationAlgorithmSubtitle": "Повлияет на будущую вкладку с подборками",
+  "profileRecommendationAlgorithmAuto": "Авто",
+  "profileRecommendationAlgorithmPopular": "По популярности",
+  "profileRecommendationAlgorithmTaste": "По вкусовому профилю",
+
+  "profileHiddenTitle": "Скрытые",
+  "profileHiddenSubtitle": "Медиа, которое вы скрыли из каталога и лент",
+  "profileExcludedTitle": "Исключено из рекомендаций",
+  "profileExcludedSubtitle": "Эти медиа не будут попадать в подборки",
+  "profileHistoryTitle": "История просмотров",
+  "profileHistorySubtitle": "Недавно открытые и отмеченные как просмотренные медиа",
+
+  "profileActivitySectionTitle": "Активность",
+  "profileActivitySectionSubtitle": "Ваши следы в приложении",
+
+  "profileUnhideAction": "Показать снова",
+  "profileIncludeInRecommendations": "Вернуть в подборки",
+
+  "profileLogoutTitle": "Выйти из аккаунта?",
+  "profileLogoutMessage": "Вы сможете войти снова в любой момент.",
+  "profileAnonymousTitle": "Пользователь",
+  "profileAvatarUpdated": "Аватар обновлён",
+  "profileAvatarRemoved": "Аватар удалён",
+  "profileChangeAvatar": "Сменить аватар",
+  "profileRemoveAvatar": "Удалить аватар",
+  "profileAgeValue": "{age} лет",
+  "@profileAgeValue": {
+    "placeholders": {
+      "age": {}
+    }
+  },
+  "profileLogoutTileSubtitle": "Завершить текущую сессию на этом устройстве",
+  "recommendationAlgorithmLabel": "Алгоритм",
+  "recommendationAllTypes": "Все типы",
+  "recommendationRefreshButton": "Обновить подборку",
+  "recommendationClearButton": "Очистить",
+  "recommendationClearDone": "Рекомендации очищены",
+  "recommendationEmptyTitle": "Подборка закончилась",
+  "recommendationEmptySubtitle": "Сейчас для выбранных типов больше нет рекомендаций.",
+  "recommendationReloadButton": "Собрать заново",
+  "recommendationHintSwipeHorizontal": "Горизонтальный свайп — перейти к следующей рекомендации",
+  "recommendationHintSwipeVertical": "Вертикальный свайп — поставить оценку от 1 до 5 и сразу перейти дальше",
+  "recommendationCardSkip": "Следующая",
+  "recommendationCardRate": "Оценка",
+  "recommendationReasonPopular": "Популярное",
+  "recommendationReasonHighRated": "Высокий рейтинг",
+  "recommendationReasonNew": "Новинка",
+  "errorRecommendationInvalidId": "Некорректный идентификатор рекомендации.",
+  "errorRecommendationNotFound": "Рекомендация не найдена.",
+  "recommendationTypesTitle": "Типы для подборки",
+  "recommendationTypesSubtitle": "Выберите, какие типы медиа включать в рекомендации",
+  "recommendationDebugClearTooltip": "Очистить рекомендации",
+  "recommendationEmptyDebugHint": "Для теста можно очистить рекомендации кнопкой справа снизу.",
+  "recommendationTypesOpenButton": "Изменить типы",
+  "recommendationTypesSheetTitle": "Типы для подборки",
+  "recommendationTypesSheetSubtitle": "Можно выбрать несколько типов. Если ничего не отмечено — показываются все.",
+  "recommendationTypesApplyButton": "Применить",
+  "recommendationTypesResetButton": "Все типы"
+
 }

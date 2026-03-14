@@ -2,8 +2,8 @@ import 'package:view_media_mix_client/view_media_mix_client.dart';
 
 import '../../../core/client/serverpod_client_factory.dart';
 
-class ProfileRepository {
-  ProfileRepository(this._clientFactory);
+class ProfileRepositorySetup {
+  ProfileRepositorySetup(this._clientFactory);
 
   final ServerpodClientFactory _clientFactory;
 

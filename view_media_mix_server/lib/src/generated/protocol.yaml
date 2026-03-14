@@ -40,6 +40,18 @@ nickname:
 profile:
   - getMyProfile:
   - completeProfile:
+profileHub:
+  - getOverview:
+  - updateSettings:
+  - getHiddenItems:
+  - getHistoryItems:
+  - getExcludedItems:
+recommendation:
+  - getConfig:
+  - getFeed:
+  - dismiss:
+  - rate:
+  - clearAll:
 search:
   - getFilters:
   - search:

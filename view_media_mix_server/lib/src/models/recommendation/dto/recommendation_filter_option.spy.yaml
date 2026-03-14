@@ -1,0 +1,5 @@
+class: RecommendationFilterOptionDto
+immutable: true
+fields:
+  code: String
+  title: String

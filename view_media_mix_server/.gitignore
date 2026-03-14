@@ -4,7 +4,7 @@
 
 # Conventional directory for build outputs
 build/
-
+scripts/run_server_local.ps1
 # Directory created by dartdoc
 doc/api/
 

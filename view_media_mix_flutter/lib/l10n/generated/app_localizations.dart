@@ -1207,6 +1207,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up to {age}+'**
   String searchFilterAgeChip(Object age);
+
+  /// No description provided for @profileAnonymousTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get profileAnonymousTitle;
+
+  /// No description provided for @profileAvatarUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar updated'**
+  String get profileAvatarUpdated;
+
+  /// No description provided for @profileAvatarRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar removed'**
+  String get profileAvatarRemoved;
+
+  /// No description provided for @profileChangeAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Change avatar'**
+  String get profileChangeAvatar;
+
+  /// No description provided for @profileRemoveAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove avatar'**
+  String get profileRemoveAvatar;
+
+  /// No description provided for @profileAgeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{age} years'**
+  String profileAgeValue(Object age);
+
+  /// No description provided for @profileAccountSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get profileAccountSectionTitle;
+
+  /// No description provided for @profileAppSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get profileAppSectionTitle;
+
+  /// No description provided for @profileAppSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme and interface language for this device and your profile'**
+  String get profileAppSectionSubtitle;
+
+  /// No description provided for @profileThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get profileThemeTitle;
+
+  /// No description provided for @profileLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface language'**
+  String get profileLanguageTitle;
+
+  /// No description provided for @profileContentSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Content & recommendations'**
+  String get profileContentSectionTitle;
+
+  /// No description provided for @profileContentSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sensitive content and personalization'**
+  String get profileContentSectionSubtitle;
+
+  /// No description provided for @profileSensitiveContentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive content'**
+  String get profileSensitiveContentTitle;
+
+  /// No description provided for @profileSensitiveContentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sensitive genres in catalog and details'**
+  String get profileSensitiveContentSubtitle;
+
+  /// No description provided for @profileRecommendationAlgorithmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendation algorithm'**
+  String get profileRecommendationAlgorithmTitle;
+
+  /// No description provided for @profileRecommendationAlgorithmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Will affect the future recommendations tab'**
+  String get profileRecommendationAlgorithmSubtitle;
+
+  /// No description provided for @profileRecommendationAlgorithmAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get profileRecommendationAlgorithmAuto;
+
+  /// No description provided for @profileRecommendationAlgorithmPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get profileRecommendationAlgorithmPopular;
+
+  /// No description provided for @profileRecommendationAlgorithmTaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Taste profile'**
+  String get profileRecommendationAlgorithmTaste;
+
+  /// No description provided for @profileHiddenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get profileHiddenTitle;
+
+  /// No description provided for @profileHiddenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Media hidden from catalog and feeds'**
+  String get profileHiddenSubtitle;
+
+  /// No description provided for @profileExcludedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded from recommendations'**
+  String get profileExcludedTitle;
+
+  /// No description provided for @profileExcludedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These items will not appear in recommendations'**
+  String get profileExcludedSubtitle;
+
+  /// No description provided for @profileHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing history'**
+  String get profileHistoryTitle;
+
+  /// No description provided for @profileHistorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently opened and viewed media'**
+  String get profileHistorySubtitle;
+
+  /// No description provided for @profileActivitySectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get profileActivitySectionTitle;
+
+  /// No description provided for @profileActivitySectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your app activity'**
+  String get profileActivitySectionSubtitle;
+
+  /// No description provided for @profileUnhideAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Show again'**
+  String get profileUnhideAction;
+
+  /// No description provided for @profileIncludeInRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to recommendations'**
+  String get profileIncludeInRecommendations;
+
+  /// No description provided for @profileLogoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get profileLogoutTitle;
+
+  /// No description provided for @profileLogoutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign back in at any time.'**
+  String get profileLogoutMessage;
+
+  /// No description provided for @profileLogoutTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of the current session on this device'**
+  String get profileLogoutTileSubtitle;
+
+  /// No description provided for @recommendationAlgorithmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Algorithm'**
+  String get recommendationAlgorithmLabel;
+
+  /// No description provided for @recommendationAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get recommendationAllTypes;
+
+  /// No description provided for @recommendationRefreshButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh feed'**
+  String get recommendationRefreshButton;
+
+  /// No description provided for @recommendationClearButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get recommendationClearButton;
+
+  /// No description provided for @recommendationClearDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations cleared'**
+  String get recommendationClearDone;
+
+  /// No description provided for @recommendationEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No more recommendations'**
+  String get recommendationEmptyTitle;
+
+  /// No description provided for @recommendationEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no more recommendations for the selected types right now.'**
+  String get recommendationEmptySubtitle;
+
+  /// No description provided for @recommendationReloadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Build again'**
+  String get recommendationReloadButton;
+
+  /// No description provided for @recommendationHintSwipeHorizontal.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe horizontally to move to the next recommendation'**
+  String get recommendationHintSwipeHorizontal;
+
+  /// No description provided for @recommendationHintSwipeVertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe vertically to rate from 1 to 5 and move on immediately'**
+  String get recommendationHintSwipeVertical;
+
+  /// No description provided for @recommendationCardSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get recommendationCardSkip;
+
+  /// No description provided for @recommendationCardRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get recommendationCardRate;
+
+  /// No description provided for @recommendationReasonPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get recommendationReasonPopular;
+
+  /// No description provided for @recommendationReasonHighRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Highly rated'**
+  String get recommendationReasonHighRated;
+
+  /// No description provided for @recommendationReasonNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get recommendationReasonNew;
+
+  /// No description provided for @errorRecommendationInvalidId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid recommendation id.'**
+  String get errorRecommendationInvalidId;
+
+  /// No description provided for @errorRecommendationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendation not found.'**
+  String get errorRecommendationNotFound;
+
+  /// No description provided for @recommendationTypesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Types for recommendations'**
+  String get recommendationTypesTitle;
+
+  /// No description provided for @recommendationTypesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which media types should appear in recommendations'**
+  String get recommendationTypesSubtitle;
+
+  /// No description provided for @recommendationDebugClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear recommendations'**
+  String get recommendationDebugClearTooltip;
+
+  /// No description provided for @recommendationEmptyDebugHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For testing, you can clear recommendations with the button in the bottom-right corner.'**
+  String get recommendationEmptyDebugHint;
+
+  /// No description provided for @recommendationTypesOpenButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Изменить типы'**
+  String get recommendationTypesOpenButton;
+
+  /// No description provided for @recommendationTypesSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Типы для подборки'**
+  String get recommendationTypesSheetTitle;
+
+  /// No description provided for @recommendationTypesSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Можно выбрать несколько типов. Если ничего не отмечено — показываются все.'**
+  String get recommendationTypesSheetSubtitle;
+
+  /// No description provided for @recommendationTypesApplyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Применить'**
+  String get recommendationTypesApplyButton;
+
+  /// No description provided for @recommendationTypesResetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Все типы'**
+  String get recommendationTypesResetButton;
 }
 
 class _AppLocalizationsDelegate

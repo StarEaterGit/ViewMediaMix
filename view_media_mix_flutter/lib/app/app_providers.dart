@@ -12,7 +12,9 @@ import '../features/media_actions/bloc/media_favorites_cubit.dart';
 import '../features/media_actions/data/media_actions_repository.dart';
 import '../features/media_detail/data/media_comments_repository.dart';
 import '../features/media_detail/data/media_detail_repository.dart';
-import '../features/profile_setup/data/profile_repository.dart';
+import '../features/profile/data/profile_repository.dart';
+import '../features/profile_setup/data/profile_repository_setup.dart';
+import '../features/recommendations/data/recommendations_repository.dart';
 import '../features/search/data/media_search_repository.dart';
 import '../features/session/bloc/session_bloc.dart';
 import '../features/session/bloc/session_event.dart';
@@ -40,7 +42,7 @@ class AppProviders extends StatelessWidget {
         RepositoryProvider(create: (_) => SessionRepository(clientFactory)),
         RepositoryProvider(create: (_) => BootstrapRepository(clientFactory)),
         RepositoryProvider(create: (_) => AuthRepository(clientFactory)),
-        RepositoryProvider(create: (_) => ProfileRepository(clientFactory)),
+        RepositoryProvider(create: (_) => ProfileRepositorySetup(clientFactory)),
         RepositoryProvider(create: (_) => HomeRepository(clientFactory)),
         RepositoryProvider(create: (_) => MediaActionsRepository(clientFactory)),
         RepositoryProvider(create: (_) => LibraryRepository(clientFactory)),
@@ -51,6 +53,10 @@ class AppProviders extends StatelessWidget {
         RepositoryProvider(
           create: (_) => MediaSearchRepository(clientFactory),
         ),
+        RepositoryProvider(
+          create: (_) => RecommendationsRepository(clientFactory),
+        ),
+        RepositoryProvider(create: (_) => ProfileRepository(clientFactory)),
         BlocProvider(create: (_) => MediaFavoritesCubit()),
         BlocProvider(create: (_) => LibrarySyncCubit()),
       ],

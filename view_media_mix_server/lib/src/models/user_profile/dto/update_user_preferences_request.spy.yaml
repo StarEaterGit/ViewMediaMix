@@ -1,0 +1,7 @@
+class: UpdateUserPreferencesRequest
+immutable: true
+fields:
+  themeMode: String
+  interfaceLocale: String
+  showSensitiveGenres: bool
+  recommendationAlgorithm: String

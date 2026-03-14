@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/profile_repository.dart';
+import '../data/profile_repository_setup.dart';
 
 enum ProfileSetupStatus {
   initial,
@@ -38,7 +38,7 @@ class ProfileSetupState extends Equatable {
 class ProfileSetupCubit extends Cubit<ProfileSetupState> {
   ProfileSetupCubit(this._repository) : super(const ProfileSetupState.initial());
 
-  final ProfileRepository _repository;
+  final ProfileRepositorySetup _repository;
 
   Future<void> submit({
     required String nickname,

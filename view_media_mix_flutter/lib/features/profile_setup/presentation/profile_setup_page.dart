@@ -10,7 +10,7 @@ import '../../../core/widgets/primary_button.dart';
 import '../../session/bloc/session_bloc.dart';
 import '../../session/bloc/session_event.dart';
 import '../bloc/profile_setup_cubit.dart';
-import '../data/profile_repository.dart';
+import '../data/profile_repository_setup.dart';
 
 class ProfileSetupPage extends StatelessWidget {
   const ProfileSetupPage({super.key});
@@ -18,7 +18,7 @@ class ProfileSetupPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ProfileSetupCubit(context.read<ProfileRepository>()),
+      create: (_) => ProfileSetupCubit(context.read<ProfileRepositorySetup>()),
       child: const _ProfileSetupView(),
     );
   }

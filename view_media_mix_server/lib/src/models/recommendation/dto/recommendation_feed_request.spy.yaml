@@ -1,0 +1,8 @@
+class: RecommendationFeedRequest
+immutable: true
+fields:
+  algorithmCode: String?
+  mediaTypeCodes: List<String>
+  offset: int
+  limit: int
+  refresh: bool

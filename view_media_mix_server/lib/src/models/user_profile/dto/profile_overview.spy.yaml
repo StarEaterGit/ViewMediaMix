@@ -1,0 +1,6 @@
+class: ProfileOverviewDto
+immutable: true
+fields:
+  profile: CurrentUserProfile
+  settings: UserPreferencesDto
+  activity: ProfileActivityStatsDto

@@ -598,4 +598,195 @@ class AppLocalizationsEn extends AppLocalizations {
   String searchFilterAgeChip(Object age) {
     return 'Up to $age+';
   }
+
+  @override
+  String get profileAnonymousTitle => 'User';
+
+  @override
+  String get profileAvatarUpdated => 'Avatar updated';
+
+  @override
+  String get profileAvatarRemoved => 'Avatar removed';
+
+  @override
+  String get profileChangeAvatar => 'Change avatar';
+
+  @override
+  String get profileRemoveAvatar => 'Remove avatar';
+
+  @override
+  String profileAgeValue(Object age) {
+    return '$age years';
+  }
+
+  @override
+  String get profileAccountSectionTitle => 'Account';
+
+  @override
+  String get profileAppSectionTitle => 'Application';
+
+  @override
+  String get profileAppSectionSubtitle =>
+      'Theme and interface language for this device and your profile';
+
+  @override
+  String get profileThemeTitle => 'Theme';
+
+  @override
+  String get profileLanguageTitle => 'Interface language';
+
+  @override
+  String get profileContentSectionTitle => 'Content & recommendations';
+
+  @override
+  String get profileContentSectionSubtitle =>
+      'Manage sensitive content and personalization';
+
+  @override
+  String get profileSensitiveContentTitle => 'Sensitive content';
+
+  @override
+  String get profileSensitiveContentSubtitle =>
+      'Show sensitive genres in catalog and details';
+
+  @override
+  String get profileRecommendationAlgorithmTitle => 'Recommendation algorithm';
+
+  @override
+  String get profileRecommendationAlgorithmSubtitle =>
+      'Will affect the future recommendations tab';
+
+  @override
+  String get profileRecommendationAlgorithmAuto => 'Auto';
+
+  @override
+  String get profileRecommendationAlgorithmPopular => 'Popular';
+
+  @override
+  String get profileRecommendationAlgorithmTaste => 'Taste profile';
+
+  @override
+  String get profileHiddenTitle => 'Hidden';
+
+  @override
+  String get profileHiddenSubtitle => 'Media hidden from catalog and feeds';
+
+  @override
+  String get profileExcludedTitle => 'Excluded from recommendations';
+
+  @override
+  String get profileExcludedSubtitle =>
+      'These items will not appear in recommendations';
+
+  @override
+  String get profileHistoryTitle => 'Viewing history';
+
+  @override
+  String get profileHistorySubtitle => 'Recently opened and viewed media';
+
+  @override
+  String get profileActivitySectionTitle => 'Activity';
+
+  @override
+  String get profileActivitySectionSubtitle => 'Your app activity';
+
+  @override
+  String get profileUnhideAction => 'Show again';
+
+  @override
+  String get profileIncludeInRecommendations => 'Return to recommendations';
+
+  @override
+  String get profileLogoutTitle => 'Sign out?';
+
+  @override
+  String get profileLogoutMessage => 'You can sign back in at any time.';
+
+  @override
+  String get profileLogoutTileSubtitle =>
+      'Sign out of the current session on this device';
+
+  @override
+  String get recommendationAlgorithmLabel => 'Algorithm';
+
+  @override
+  String get recommendationAllTypes => 'All types';
+
+  @override
+  String get recommendationRefreshButton => 'Refresh feed';
+
+  @override
+  String get recommendationClearButton => 'Clear';
+
+  @override
+  String get recommendationClearDone => 'Recommendations cleared';
+
+  @override
+  String get recommendationEmptyTitle => 'No more recommendations';
+
+  @override
+  String get recommendationEmptySubtitle =>
+      'There are no more recommendations for the selected types right now.';
+
+  @override
+  String get recommendationReloadButton => 'Build again';
+
+  @override
+  String get recommendationHintSwipeHorizontal =>
+      'Swipe horizontally to move to the next recommendation';
+
+  @override
+  String get recommendationHintSwipeVertical =>
+      'Swipe vertically to rate from 1 to 5 and move on immediately';
+
+  @override
+  String get recommendationCardSkip => 'Next';
+
+  @override
+  String get recommendationCardRate => 'Rating';
+
+  @override
+  String get recommendationReasonPopular => 'Popular';
+
+  @override
+  String get recommendationReasonHighRated => 'Highly rated';
+
+  @override
+  String get recommendationReasonNew => 'New';
+
+  @override
+  String get errorRecommendationInvalidId => 'Invalid recommendation id.';
+
+  @override
+  String get errorRecommendationNotFound => 'Recommendation not found.';
+
+  @override
+  String get recommendationTypesTitle => 'Types for recommendations';
+
+  @override
+  String get recommendationTypesSubtitle =>
+      'Choose which media types should appear in recommendations';
+
+  @override
+  String get recommendationDebugClearTooltip => 'Clear recommendations';
+
+  @override
+  String get recommendationEmptyDebugHint =>
+      'For testing, you can clear recommendations with the button in the bottom-right corner.';
+
+  @override
+  String get recommendationTypesOpenButton => 'Изменить типы';
+
+  @override
+  String get recommendationTypesSheetTitle => 'Типы для подборки';
+
+  @override
+  String get recommendationTypesSheetSubtitle =>
+      'Можно выбрать несколько типов. Если ничего не отмечено — показываются все.';
+
+  @override
+  String get recommendationTypesApplyButton => 'Применить';
+
+  @override
+  String get recommendationTypesResetButton => 'Все типы';
 }

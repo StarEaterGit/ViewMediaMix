@@ -1,0 +1,6 @@
+class: RecommendationRateRequest
+immutable: true
+fields:
+  recommendationId: String
+  mediaId: String
+  score: int

@@ -8,6 +8,8 @@ import '../../../core/i18n/l10n.dart';
 import '../../home/presentation/home_page.dart';
 import '../../home/presentation/widgets/quick_settings_sheet.dart';
 import '../../library/presentation/library_page.dart';
+import '../../profile/presentation/profile_page.dart';
+import '../../recommendations/presentation/recommendations_page.dart';
 import '../../search/presentation/search_page.dart';
 
 class MainShellPage extends StatefulWidget {
@@ -81,15 +83,9 @@ class _MainShellPageState extends State<MainShellPage> {
         children: [
           const HomePage(),
           const SearchPage(),
-          _ShellPlaceholderPage(
-            title: l10n.recommendationsTab,
-            icon: Icons.card_giftcard,
-          ),
+          const RecommendationsPage(),
           const LibraryPage(),
-          _ShellPlaceholderPage(
-            title: l10n.profileTab,
-            icon: Icons.person_outline_rounded,
-          ),
+          const ProfilePage(),
         ],
       ),
       bottomNavigationBar: _MainBottomBar(

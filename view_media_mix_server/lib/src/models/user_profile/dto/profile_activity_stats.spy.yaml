@@ -1,0 +1,9 @@
+class: ProfileActivityStatsDto
+immutable: true
+fields:
+  hiddenCount: int
+  historyCount: int
+  excludedCount: int
+  favoritesCount: int
+  ratedCount: int
+  listsCount: int

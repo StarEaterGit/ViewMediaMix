@@ -16,7 +16,6 @@ import '../../../media_actions/domain/media_action_models.dart';
 import '../../../media_actions/presentation/widgets/add_to_list_sheet.dart';
 import '../../../media_actions/presentation/widgets/media_action_menu_sheet.dart';
 import '../../../media_actions/presentation/widgets/rating_sheet.dart';
-
 import '../../../media_detail/presentation/widgets/media_detail_page.dart';
 import '../../domain/home_models.dart';
 import 'media_preview.dart';
@@ -247,11 +246,14 @@ class _MediaCardBody extends StatelessWidget {
                         children: [
                           Hero(
                             tag: heroTag,
-                            child: MediaPreview(
-                              posterUrl: item.imageUrl,
-                              trailerUrl: item.trailerUrl,
-                              highlighted: highlighted,
-                              parallax: parallax,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
+                              child: MediaPreview(
+                                posterUrl: item.imageUrl,
+                                trailerUrl: item.trailerUrl,
+                                highlighted: highlighted,
+                                parallax: parallax,
+                              ),
                             ),
                           ),
                           const DecoratedBox(
@@ -288,8 +290,7 @@ class _MediaCardBody extends StatelessWidget {
                                   children: [
                                     for (var i = 0; i < 5; i++)
                                       Padding(
-                                        padding:
-                                        const EdgeInsets.only(right: 2),
+                                        padding: const EdgeInsets.only(right: 2),
                                         child: Icon(
                                           Icons.star_rounded,
                                           size: 14,
@@ -301,8 +302,7 @@ class _MediaCardBody extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     Text(
                                       item.rating.toStringAsFixed(1),
-                                      style:
-                                      theme.textTheme.bodySmall?.copyWith(
+                                      style: theme.textTheme.bodySmall?.copyWith(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -314,8 +314,7 @@ class _MediaCardBody extends StatelessWidget {
                                   item.genres.join(', '),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style:
-                                  theme.textTheme.bodySmall?.copyWith(
+                                  style: theme.textTheme.bodySmall?.copyWith(
                                     color: Colors.white.withOpacity(0.88),
                                   ),
                                 ),
@@ -347,8 +346,7 @@ class _MediaCardBody extends StatelessWidget {
                       ),
                       const Spacer(),
                       _TopActionButton(
-                        onTap:
-                        state.isBusy ? null : () => _handleMore(context),
+                        onTap: state.isBusy ? null : () => _handleMore(context),
                         child: const Icon(
                           Icons.more_vert_rounded,
                           color: Colors.white,

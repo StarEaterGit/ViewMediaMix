@@ -1,0 +1,13 @@
+class: RecommendationCardDto
+immutable: true
+fields:
+  recommendationId: String
+  mediaId: String
+  mediaTypeCode: String
+  title: String
+  imageUrl: String
+  trailerUrl: String?
+  rating: double
+  genres: List<String>
+  isFavorite: bool
+  reasonCode: String?

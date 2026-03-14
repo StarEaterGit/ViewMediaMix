@@ -1,0 +1,5 @@
+class: RecommendationSwipeRequest
+immutable: true
+fields:
+  recommendationId: String
+  mediaId: String

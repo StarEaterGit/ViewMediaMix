@@ -1,0 +1,5 @@
+class: RecommendationAlgorithmOptionDto
+immutable: true
+fields:
+  code: String
+  title: String
