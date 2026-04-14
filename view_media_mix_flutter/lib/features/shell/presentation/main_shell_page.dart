@@ -62,7 +62,7 @@ class _MainShellPageState extends State<MainShellPage> {
     final l10n = context.l10n;
 
     final items = <_ShellItem>[
-      _ShellItem(label: l10n.homeTab, icon: Icons.home_rounded),
+      _ShellItem(label: l10n.homeTab, icon: Icons.home_outlined),
       _ShellItem(label: l10n.searchTab, icon: Icons.search_rounded),
       _ShellItem(label: l10n.recommendationsTab, icon: Icons.card_giftcard_rounded),
       _ShellItem(label: l10n.listsTab, icon: Icons.article_outlined),
@@ -71,12 +71,12 @@ class _MainShellPageState extends State<MainShellPage> {
 
     return Scaffold(
       extendBody: true,
-      floatingActionButton: _index == 0
+/*      floatingActionButton: _index == 0
           ? FloatingActionButton(
         onPressed: _openQuickSettings,
         child: const Icon(Icons.tune_rounded),
       )
-          : null,
+          : null,*/
       body: PageView(
         controller: _controller,
         physics: const NeverScrollableScrollPhysics(),

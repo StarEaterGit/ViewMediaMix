@@ -1535,32 +1535,56 @@ abstract class AppLocalizations {
   /// No description provided for @recommendationTypesOpenButton.
   ///
   /// In en, this message translates to:
-  /// **'Изменить типы'**
+  /// **'Choose types'**
   String get recommendationTypesOpenButton;
 
   /// No description provided for @recommendationTypesSheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Типы для подборки'**
+  /// **'Types for recommendations'**
   String get recommendationTypesSheetTitle;
 
   /// No description provided for @recommendationTypesSheetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Можно выбрать несколько типов. Если ничего не отмечено — показываются все.'**
+  /// **'You can choose multiple types. If none are selected, recommendations from all types will be shown.'**
   String get recommendationTypesSheetSubtitle;
 
   /// No description provided for @recommendationTypesApplyButton.
   ///
   /// In en, this message translates to:
-  /// **'Применить'**
+  /// **'Apply'**
   String get recommendationTypesApplyButton;
 
   /// No description provided for @recommendationTypesResetButton.
   ///
   /// In en, this message translates to:
-  /// **'Все типы'**
+  /// **'All types'**
   String get recommendationTypesResetButton;
+
+  /// No description provided for @searchFilterYearFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get searchFilterYearFrom;
+
+  /// No description provided for @searchFilterYearTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get searchFilterYearTo;
+
+  /// No description provided for @searchFilterYearExactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the values to choose an exact year'**
+  String get searchFilterYearExactHint;
+
+  /// No description provided for @searchFilterPickYearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a year'**
+  String get searchFilterPickYearTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -775,18 +775,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'For testing, you can clear recommendations with the button in the bottom-right corner.';
 
   @override
-  String get recommendationTypesOpenButton => 'Изменить типы';
+  String get recommendationTypesOpenButton => 'Choose types';
 
   @override
-  String get recommendationTypesSheetTitle => 'Типы для подборки';
+  String get recommendationTypesSheetTitle => 'Types for recommendations';
 
   @override
   String get recommendationTypesSheetSubtitle =>
-      'Можно выбрать несколько типов. Если ничего не отмечено — показываются все.';
+      'You can choose multiple types. If none are selected, recommendations from all types will be shown.';
 
   @override
-  String get recommendationTypesApplyButton => 'Применить';
+  String get recommendationTypesApplyButton => 'Apply';
 
   @override
-  String get recommendationTypesResetButton => 'Все типы';
+  String get recommendationTypesResetButton => 'All types';
+
+  @override
+  String get searchFilterYearFrom => 'From';
+
+  @override
+  String get searchFilterYearTo => 'To';
+
+  @override
+  String get searchFilterYearExactHint =>
+      'Tap the values to choose an exact year';
+
+  @override
+  String get searchFilterPickYearTitle => 'Choose a year';
 }

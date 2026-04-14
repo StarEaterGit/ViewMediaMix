@@ -53,6 +53,7 @@ class LibraryService {
     final listIds = userLists.map((e) => e.id).whereType<UuidValue>().toSet();
     final listItems = await _repository.loadListItemsForLists(session, listIds);
     final ratings = await _repository.loadUserRatings(session, userProfileId);
+    final states = await _repository.loadUserLibraryStates(session, userProfileId);
 
     final libraryMediaIds = <UuidValue>{};
 
@@ -70,7 +71,9 @@ class LibraryService {
       }
     }
 
-    for (final state in favoriteStates) {
+    for (final state in states) {
+      if (!state.isFavorite) continue;
+
       final mediaId = state.mediaId;
       if (mediaId != null) {
         libraryMediaIds.add(mediaId);
@@ -117,6 +120,8 @@ class LibraryService {
           title: _favoritesTitle(locale),
           count: favoritesCount,
         ),
+
+      // ВАЖНО: пользовательские списки показываем даже если count == 0
       ...userLists
           .where((list) => list.id != null)
           .map((list) {
@@ -132,8 +137,7 @@ class LibraryService {
           title: list.name,
           count: count,
         );
-      })
-          .where((e) => e.count > 0),
+      }),
     ];
 
     final ratingBuckets = List.generate(5, (index) {
@@ -592,10 +596,7 @@ class LibraryService {
     final listIds = userLists.map((e) => e.id).whereType<UuidValue>().toSet();
     final listItems = await _repository.loadListItemsForLists(session, listIds);
     final ratings = await _repository.loadUserRatings(session, userProfileId);
-    final favoriteStates = await _repository.loadFavoriteStates(
-      session,
-      userProfileId,
-    );
+    final states = await _repository.loadUserLibraryStates(session, userProfileId);
 
     final libraryMediaIds = <UuidValue>{};
 
@@ -613,7 +614,9 @@ class LibraryService {
       }
     }
 
-    for (final state in favoriteStates) {
+    for (final state in states) {
+      if (!state.isFavorite) continue;
+
       final mediaId = state.mediaId;
       if (mediaId != null) {
         libraryMediaIds.add(mediaId);

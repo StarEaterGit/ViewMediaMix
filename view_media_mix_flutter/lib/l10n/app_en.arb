@@ -305,9 +305,13 @@
   "recommendationTypesSubtitle": "Choose which media types should appear in recommendations",
   "recommendationDebugClearTooltip": "Clear recommendations",
   "recommendationEmptyDebugHint": "For testing, you can clear recommendations with the button in the bottom-right corner.",
-  "recommendationTypesOpenButton": "Изменить типы",
-  "recommendationTypesSheetTitle": "Типы для подборки",
-  "recommendationTypesSheetSubtitle": "Можно выбрать несколько типов. Если ничего не отмечено — показываются все.",
-  "recommendationTypesApplyButton": "Применить",
-  "recommendationTypesResetButton": "Все типы"
+  "recommendationTypesOpenButton": "Choose types",
+  "recommendationTypesSheetTitle": "Types for recommendations",
+  "recommendationTypesSheetSubtitle": "You can choose multiple types. If none are selected, recommendations from all types will be shown.",
+  "recommendationTypesApplyButton": "Apply",
+  "recommendationTypesResetButton": "All types",
+  "searchFilterYearFrom": "From",
+  "searchFilterYearTo": "To",
+  "searchFilterYearExactHint": "Tap the values to choose an exact year",
+  "searchFilterPickYearTitle": "Choose a year"
 }

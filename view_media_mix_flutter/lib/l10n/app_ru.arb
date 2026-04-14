@@ -309,6 +309,10 @@
   "recommendationTypesSheetTitle": "Типы для подборки",
   "recommendationTypesSheetSubtitle": "Можно выбрать несколько типов. Если ничего не отмечено — показываются все.",
   "recommendationTypesApplyButton": "Применить",
-  "recommendationTypesResetButton": "Все типы"
+  "recommendationTypesResetButton": "Все типы",
+  "searchFilterYearFrom": "От",
+  "searchFilterYearTo": "До",
+  "searchFilterYearExactHint": "Для точного выбора нажмите на значения",
+  "searchFilterPickYearTitle": "Выберите год"
 
 }

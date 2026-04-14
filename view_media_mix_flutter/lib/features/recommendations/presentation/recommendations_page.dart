@@ -438,6 +438,16 @@ class _RecommendationTypesCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurface,
+                iconColor: theme.colorScheme.onSurface,
+                backgroundColor: theme.colorScheme.surface,
+                side: BorderSide(
+                  color: theme.brightness == Brightness.light
+                      ? theme.colorScheme.outline.withOpacity(0.72)
+                      : theme.colorScheme.outline.withOpacity(0.48),
+                ),
+              ),
               onPressed: onOpen,
               icon: const Icon(Icons.tune_rounded),
               label: Text(
@@ -695,6 +705,15 @@ class _RecommendationTypesSheetState extends State<_RecommendationTypesSheet> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: theme.colorScheme.onSurface,
+                        backgroundColor: theme.colorScheme.surface,
+                        side: BorderSide(
+                          color: theme.brightness == Brightness.light
+                              ? theme.colorScheme.outline.withOpacity(0.72)
+                              : theme.colorScheme.outline.withOpacity(0.48),
+                        ),
+                      ),
                       onPressed: _selectAllTypes,
                       child: Text(
                         context.l10n.recommendationTypesResetButton,

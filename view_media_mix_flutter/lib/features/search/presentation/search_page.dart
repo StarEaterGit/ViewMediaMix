@@ -642,10 +642,69 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
     );
   }
 
+  void _applyYearValues(RangeValues values) {
+    final normalized = RangeValues(
+      values.start.round().toDouble(),
+      values.end.round().toDouble(),
+    );
+
+    setState(() {
+      _yearValues = normalized;
+      _selection = _selection.copyWith(
+        releaseYearFrom: normalized.start.round(),
+        releaseYearTo: normalized.end.round(),
+      );
+    });
+  }
+
+  Future<void> _pickYear({
+    required bool isFrom,
+    required int minYear,
+    required int maxYear,
+  }) async {
+    final currentValue =
+    isFrom ? _yearValues.start.round() : _yearValues.end.round();
+
+    final selectedYear = await showModalBottomSheet<int>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _YearSelectionSheet(
+        title: widget.filters.minReleaseYear != null &&
+            widget.filters.maxReleaseYear != null
+            ? context.l10n.searchFiltersYears
+            : context.l10n.searchFilterPickYearTitle,
+        minYear: minYear,
+        maxYear: maxYear,
+        selectedYear: currentValue,
+      ),
+    );
+
+    if (!mounted || selectedYear == null) return;
+
+    if (isFrom) {
+      final nextStart = selectedYear;
+      final nextEnd = math.max(selectedYear, _yearValues.end.round());
+
+      _applyYearValues(
+        RangeValues(nextStart.toDouble(), nextEnd.toDouble()),
+      );
+    } else {
+      final nextEnd = selectedYear;
+      final nextStart = math.min(_yearValues.start.round(), selectedYear);
+
+      _applyYearValues(
+        RangeValues(nextStart.toDouble(), nextEnd.toDouble()),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final minYear = widget.filters.minReleaseYear;
     final maxYear = widget.filters.maxReleaseYear;
+    final theme = Theme.of(context);
 
     final filteredGenres = widget.filters.genres.where((genre) {
       if (_genreQuery.trim().isEmpty) return true;
@@ -654,7 +713,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppRadius.xl),
         ),
@@ -674,7 +733,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                 width: 42,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outlineVariant,
+                  color: theme.colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -684,7 +743,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                   children: [
                     Text(
                       context.l10n.searchFiltersTitle,
-                      style: Theme.of(context).textTheme.titleLarge,
+                      style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 16),
                     _FilterSection(
@@ -780,8 +839,38 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${_yearValues.start.round()} – ${_yearValues.end.round()}',
+                              context.l10n.searchFilterYearExactHint,
+                              style: theme.textTheme.bodySmall,
                             ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _YearValueButton(
+                                    label: context.l10n.searchFilterYearFrom,
+                                    value: _yearValues.start.round(),
+                                    onTap: () => _pickYear(
+                                      isFrom: true,
+                                      minYear: minYear,
+                                      maxYear: maxYear,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _YearValueButton(
+                                    label: context.l10n.searchFilterYearTo,
+                                    value: _yearValues.end.round(),
+                                    onTap: () => _pickYear(
+                                      isFrom: false,
+                                      minYear: minYear,
+                                      maxYear: maxYear,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
                             RangeSlider(
                               values: _yearValues,
                               min: minYear.toDouble(),
@@ -791,15 +880,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                                 _yearValues.start.round().toString(),
                                 _yearValues.end.round().toString(),
                               ),
-                              onChanged: (value) {
-                                setState(() {
-                                  _yearValues = value;
-                                  _selection = _selection.copyWith(
-                                    releaseYearFrom: value.start.round(),
-                                    releaseYearTo: value.end.round(),
-                                  );
-                                });
-                              },
+                              onChanged: _applyYearValues,
                             ),
                           ],
                         ),
@@ -824,8 +905,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                             min: 0,
                             max: 10,
                             divisions: 20,
-                            label:
-                            (_selection.minRating ?? 0).toStringAsFixed(1),
+                            label: (_selection.minRating ?? 0).toStringAsFixed(1),
                             onChanged: (value) {
                               setState(() {
                                 if (value <= 0.1) {
@@ -875,6 +955,15 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: theme.colorScheme.onSurface,
+                        backgroundColor: theme.colorScheme.surface,
+                        side: BorderSide(
+                          color: theme.brightness == Brightness.light
+                              ? theme.colorScheme.outline.withOpacity(0.72)
+                              : theme.colorScheme.outline.withOpacity(0.48),
+                        ),
+                      ),
                       onPressed: () {
                         Navigator.of(context).pop(
                           const SearchSelectionVm.empty(),
@@ -962,6 +1051,167 @@ class _FilterSection extends StatelessWidget {
         ),
         title: Text(title),
         children: [child],
+      ),
+    );
+  }
+}
+
+class _YearValueButton extends StatelessWidget {
+  const _YearValueButton({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final int value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md,
+        ),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.42),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(
+            color: theme.colorScheme.outline.withOpacity(0.22),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    value.toString(),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const Icon(Icons.expand_more_rounded),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _YearSelectionSheet extends StatelessWidget {
+  const _YearSelectionSheet({
+    required this.title,
+    required this.minYear,
+    required this.maxYear,
+    required this.selectedYear,
+  });
+
+  final String title;
+  final int minYear;
+  final int maxYear;
+  final int selectedYear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final years = List<int>.generate(
+      maxYear - minYear + 1,
+          (index) => maxYear - index,
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xl),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 42,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: theme.textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.55,
+                ),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: years.length,
+                  separatorBuilder: (_, __) => Divider(
+                    height: 1,
+                    color: theme.colorScheme.outline.withOpacity(0.10),
+                  ),
+                  itemBuilder: (context, index) {
+                    final year = years[index];
+                    final selected = year == selectedYear;
+
+                    return ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                      title: Text(
+                        year.toString(),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
+                      trailing: selected
+                          ? Icon(
+                        Icons.check_rounded,
+                        color: theme.colorScheme.primary,
+                      )
+                          : null,
+                      onTap: () => Navigator.of(context).pop(year),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -789,4 +789,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recommendationTypesResetButton => 'Все типы';
+
+  @override
+  String get searchFilterYearFrom => 'От';
+
+  @override
+  String get searchFilterYearTo => 'До';
+
+  @override
+  String get searchFilterYearExactHint =>
+      'Для точного выбора нажмите на значения';
+
+  @override
+  String get searchFilterPickYearTitle => 'Выберите год';
 }
