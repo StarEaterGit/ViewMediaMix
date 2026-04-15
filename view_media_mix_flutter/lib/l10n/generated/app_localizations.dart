@@ -1585,6 +1585,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a year'**
   String get searchFilterPickYearTitle;
+
+  /// No description provided for @profileCountryPickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your country'**
+  String get profileCountryPickerHint;
+
+  /// No description provided for @profileBirthDateManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the date manually in DD.MM.YYYY format'**
+  String get profileBirthDateManualHint;
+
+  /// No description provided for @appUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service temporarily unavailable'**
+  String get appUnavailableTitle;
+
+  /// No description provided for @appUnavailableNetworkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app can\'t reach the server right now. There may be maintenance in progress or the connection is temporarily unstable.'**
+  String get appUnavailableNetworkSubtitle;
+
+  /// No description provided for @appUnavailableGenericSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while starting the app. Please try again a little later.'**
+  String get appUnavailableGenericSubtitle;
+
+  /// No description provided for @appUnavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re already working to restore everything.'**
+  String get appUnavailableHint;
+
+  /// No description provided for @errorServiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Service is temporarily unavailable. Please try again a little later.'**
+  String get errorServiceUnavailable;
 }
 
 class _AppLocalizationsDelegate

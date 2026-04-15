@@ -387,12 +387,11 @@ class _LibraryPageState extends State<LibraryPage>
                                           bucket: LibraryBucketVm(
                                             id: bucket.id,
                                             code: bucket.code,
-                                            title: '★ ${bucket.title}',
+                                            title: '${bucket.title}★',
                                             count: bucket.count,
                                             kind: bucket.kind,
                                           ),
-                                          selected:
-                                          _isSelected(itemsState, bucket),
+                                          selected: _isSelected(itemsState, bucket),
                                           onTap: () => _selectBucket(bucket),
                                         ),
                                       )

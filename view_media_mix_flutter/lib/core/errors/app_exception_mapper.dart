@@ -20,32 +20,32 @@ abstract final class AppExceptionMapper {
         case 'unauthorized':
           return l10n.errorUnauthorized;
         case 'list_not_found':
-          return context.l10n.errorListNotFound;
+          return l10n.errorListNotFound;
         case 'invalid_list_id':
-          return context.l10n.errorListInvalidId;
+          return l10n.errorListInvalidId;
         case 'invalid_list_name':
-          return context.l10n.errorListInvalidName;
+          return l10n.errorListInvalidName;
         case 'invalid_comment_id':
-          return context.l10n.errorCommentInvalidId;
+          return l10n.errorCommentInvalidId;
         case 'comment_not_found':
-          return context.l10n.errorCommentNotFound;
+          return l10n.errorCommentNotFound;
         case 'comment_forbidden':
-          return context.l10n.errorCommentForbidden;
+          return l10n.errorCommentForbidden;
         case 'invalid_comment_body':
-          return context.l10n.errorCommentInvalidBody;
+          return l10n.errorCommentInvalidBody;
         case 'review_already_exists':
-          return context.l10n.errorCommentReviewExists;
+          return l10n.errorCommentReviewExists;
         case 'invalid_recommendation_id':
-          return context.l10n.errorRecommendationInvalidId;
+          return l10n.errorRecommendationInvalidId;
         case 'recommendation_not_found':
-          return context.l10n.errorRecommendationNotFound;
+          return l10n.errorRecommendationNotFound;
         case 'invalid_rating_score':
-          return context.l10n.errorGeneric;
-
+          return l10n.errorGeneric;
       }
     }
 
     final text = error.toString();
+    final normalized = text.toLowerCase();
 
     if (text.contains('invalidCredentials')) {
       return l10n.errorInvalidCredentials;
@@ -58,6 +58,19 @@ abstract final class AppExceptionMapper {
     }
     if (text.contains('VerificationExpired')) {
       return l10n.errorVerificationExpired;
+    }
+
+    final isConnectionIssue = normalized.contains('socketexception') ||
+        normalized.contains('connection failed') ||
+        normalized.contains('network is unreachable') ||
+        normalized.contains('connection refused') ||
+        normalized.contains('failed host lookup') ||
+        normalized.contains('timed out') ||
+        normalized.contains('statuscode = -1') ||
+        normalized.contains('serverpodclientexception');
+
+    if (isConnectionIssue) {
+      return l10n.errorServiceUnavailable;
     }
 
     return l10n.errorGeneric;

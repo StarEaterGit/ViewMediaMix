@@ -313,6 +313,13 @@
   "searchFilterYearFrom": "От",
   "searchFilterYearTo": "До",
   "searchFilterYearExactHint": "Для точного выбора нажмите на значения",
-  "searchFilterPickYearTitle": "Выберите год"
+  "searchFilterPickYearTitle": "Выберите год",
+  "profileCountryPickerHint": "Выберите страну",
+  "profileBirthDateManualHint": "Введите дату вручную в формате ДД.ММ.ГГГГ",
+  "appUnavailableTitle": "Сервис временно недоступен",
+  "appUnavailableNetworkSubtitle": "Не получается подключиться к серверу. Возможно, сейчас идут технические работы или соединение временно нестабильно.",
+  "appUnavailableGenericSubtitle": "Во время запуска приложения что-то пошло не так. Попробуйте ещё раз немного позже.",
+  "appUnavailableHint": "Мы уже стараемся всё восстановить.",
+  "errorServiceUnavailable": "Сервис временно недоступен. Попробуйте ещё раз немного позже."
 
 }

@@ -802,4 +802,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get searchFilterPickYearTitle => 'Выберите год';
+
+  @override
+  String get profileCountryPickerHint => 'Выберите страну';
+
+  @override
+  String get profileBirthDateManualHint =>
+      'Введите дату вручную в формате ДД.ММ.ГГГГ';
+
+  @override
+  String get appUnavailableTitle => 'Сервис временно недоступен';
+
+  @override
+  String get appUnavailableNetworkSubtitle =>
+      'Не получается подключиться к серверу. Возможно, сейчас идут технические работы или соединение временно нестабильно.';
+
+  @override
+  String get appUnavailableGenericSubtitle =>
+      'Во время запуска приложения что-то пошло не так. Попробуйте ещё раз немного позже.';
+
+  @override
+  String get appUnavailableHint => 'Мы уже стараемся всё восстановить.';
+
+  @override
+  String get errorServiceUnavailable =>
+      'Сервис временно недоступен. Попробуйте ещё раз немного позже.';
 }

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_radius.dart';
 import '../../../core/design_system/tokens/app_shadows.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
@@ -871,16 +872,36 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                               ],
                             ),
                             const SizedBox(height: 16),
-                            RangeSlider(
-                              values: _yearValues,
-                              min: minYear.toDouble(),
-                              max: maxYear.toDouble(),
-                              divisions: math.max(1, maxYear - minYear),
-                              labels: RangeLabels(
-                                _yearValues.start.round().toString(),
-                                _yearValues.end.round().toString(),
+                            SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                activeTrackColor: AppColors.accent,
+                                inactiveTrackColor: theme.colorScheme.outline.withOpacity(0.18),
+                                thumbColor: AppColors.accent,
+                                overlayColor: AppColors.accent.withOpacity(0.16),
+
+                                valueIndicatorColor: theme.colorScheme.surface,
+                                valueIndicatorTextStyle: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                valueIndicatorStrokeColor: AppColors.accent,
+                                rangeValueIndicatorShape:
+                                const RoundedRectRangeSliderValueIndicatorShape(),
+
+                                rangeTrackShape: const RoundedRectRangeSliderTrackShape(),
+                                trackHeight: 4,
                               ),
-                              onChanged: _applyYearValues,
+                              child: RangeSlider(
+                                values: _yearValues,
+                                min: minYear.toDouble(),
+                                max: maxYear.toDouble(),
+                                divisions: math.max(1, maxYear - minYear),
+                                labels: RangeLabels(
+                                  _yearValues.start.round().toString(),
+                                  _yearValues.end.round().toString(),
+                                ),
+                                onChanged: _applyYearValues,
+                              ),
                             ),
                           ],
                         ),
@@ -900,25 +921,44 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                               _selection.minRating!.toStringAsFixed(1),
                             ),
                           ),
-                          Slider(
-                            value: _selection.minRating ?? 0,
-                            min: 0,
-                            max: 10,
-                            divisions: 20,
-                            label: (_selection.minRating ?? 0).toStringAsFixed(1),
-                            onChanged: (value) {
-                              setState(() {
-                                if (value <= 0.1) {
-                                  _selection = _selection.copyWith(
-                                    clearMinRating: true,
-                                  );
-                                } else {
-                                  _selection = _selection.copyWith(
-                                    minRating: value,
-                                  );
-                                }
-                              });
-                            },
+                          SliderTheme(
+                            data: SliderTheme.of(context).copyWith(
+                              activeTrackColor: AppColors.accent,
+                              inactiveTrackColor: theme.colorScheme.outline.withOpacity(0.18),
+                              thumbColor: AppColors.accent,
+                              overlayColor: AppColors.accent.withOpacity(0.16),
+
+                              valueIndicatorColor: theme.colorScheme.surface,
+                              valueIndicatorTextStyle: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              valueIndicatorStrokeColor: AppColors.accent,
+                              valueIndicatorShape:
+                              const RoundedRectSliderValueIndicatorShape(),
+
+                              trackHeight: 4,
+                            ),
+                            child: Slider(
+                              value: _selection.minRating ?? 0,
+                              min: 0,
+                              max: 10,
+                              divisions: 20,
+                              label: (_selection.minRating ?? 0).toStringAsFixed(1),
+                              onChanged: (value) {
+                                setState(() {
+                                  if (value <= 0.1) {
+                                    _selection = _selection.copyWith(
+                                      clearMinRating: true,
+                                    );
+                                  } else {
+                                    _selection = _selection.copyWith(
+                                      minRating: value,
+                                    );
+                                  }
+                                });
+                              },
+                            ),
                           ),
                         ],
                       ),

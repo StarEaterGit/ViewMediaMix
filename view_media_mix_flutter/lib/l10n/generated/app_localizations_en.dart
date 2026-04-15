@@ -802,4 +802,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchFilterPickYearTitle => 'Choose a year';
+
+  @override
+  String get profileCountryPickerHint => 'Choose your country';
+
+  @override
+  String get profileBirthDateManualHint =>
+      'Enter the date manually in DD.MM.YYYY format';
+
+  @override
+  String get appUnavailableTitle => 'Service temporarily unavailable';
+
+  @override
+  String get appUnavailableNetworkSubtitle =>
+      'The app can\'t reach the server right now. There may be maintenance in progress or the connection is temporarily unstable.';
+
+  @override
+  String get appUnavailableGenericSubtitle =>
+      'Something went wrong while starting the app. Please try again a little later.';
+
+  @override
+  String get appUnavailableHint =>
+      'We’re already working to restore everything.';
+
+  @override
+  String get errorServiceUnavailable =>
+      'Service is temporarily unavailable. Please try again a little later.';
 }

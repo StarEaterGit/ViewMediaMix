@@ -313,5 +313,12 @@
   "searchFilterYearFrom": "From",
   "searchFilterYearTo": "To",
   "searchFilterYearExactHint": "Tap the values to choose an exact year",
-  "searchFilterPickYearTitle": "Choose a year"
+  "searchFilterPickYearTitle": "Choose a year",
+  "profileCountryPickerHint": "Choose your country",
+  "profileBirthDateManualHint": "Enter the date manually in DD.MM.YYYY format",
+  "appUnavailableTitle": "Service temporarily unavailable",
+  "appUnavailableNetworkSubtitle": "The app can't reach the server right now. There may be maintenance in progress or the connection is temporarily unstable.",
+  "appUnavailableGenericSubtitle": "Something went wrong while starting the app. Please try again a little later.",
+  "appUnavailableHint": "We’re already working to restore everything.",
+  "errorServiceUnavailable": "Service is temporarily unavailable. Please try again a little later."
 }

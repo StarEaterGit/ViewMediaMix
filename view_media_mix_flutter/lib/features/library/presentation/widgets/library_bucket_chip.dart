@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/design_system/tokens/app_colors.dart';
 import '../../../../core/design_system/tokens/app_radius.dart';
 import '../../../../core/design_system/tokens/app_spacing.dart';
 import '../../domain/library_models.dart';
@@ -22,17 +23,24 @@ class LibraryBucketChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final bgColor = selected
-        ? theme.colorScheme.primary.withOpacity(0.14)
-        : theme.colorScheme.surface;
+    final backgroundColor =
+    selected ? AppColors.accent : theme.colorScheme.surface;
 
     final borderColor = selected
-        ? theme.colorScheme.primary
-        : theme.colorScheme.outlineVariant;
+        ? AppColors.accent
+        : theme.colorScheme.outline.withOpacity(0.55);
+
+    final textColor = selected
+        ? Colors.black.withOpacity(0.88)
+        : theme.colorScheme.onSurface.withOpacity(0.82);
+
+    final countColor = selected
+        ? Colors.black.withOpacity(0.68)
+        : theme.colorScheme.onSurface.withOpacity(0.62);
 
     return Container(
       decoration: BoxDecoration(
-        color: bgColor,
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: borderColor),
       ),
@@ -44,17 +52,28 @@ class LibraryBucketChip extends StatelessWidget {
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
+                horizontal: AppSpacing.md,
                 vertical: AppSpacing.md,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(bucket.title),
-                  const SizedBox(width: 8),
                   Text(
-                    bucket.count.toString(),
-                    style: theme.textTheme.bodySmall,
+                    bucket.title,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: textColor,
+                      fontWeight:
+                      selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '(${bucket.count})',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: countColor,
+                      fontWeight:
+                      selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -65,7 +84,10 @@ class LibraryBucketChip extends StatelessWidget {
               padding: const EdgeInsets.only(right: 4),
               child: IconButton(
                 onPressed: onMore,
-                icon: const Icon(Icons.more_horiz_rounded),
+                icon: Icon(
+                  Icons.more_horiz_rounded,
+                  color: textColor,
+                ),
                 visualDensity: VisualDensity.compact,
                 splashRadius: 18,
               ),
