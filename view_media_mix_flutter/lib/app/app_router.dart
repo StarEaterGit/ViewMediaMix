@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../core/i18n/l10n.dart';
+import '../core/widgets/app_unavailable_view.dart';
 import '../core/widgets/brand_splash_screen.dart';
 import '../features/auth/presentation/auth_flow_page.dart';
 import '../features/profile_setup/presentation/profile_setup_page.dart';
 import '../features/session/bloc/session_bloc.dart';
+import '../features/session/bloc/session_event.dart';
 import '../features/session/bloc/session_state.dart';
 import '../features/shell/presentation/main_shell_page.dart';
 
@@ -37,6 +40,31 @@ class _AppRouterState extends State<AppRouter> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  bool _isConnectionIssue(String? raw) {
+    final value = (raw ?? '').toLowerCase();
+
+    return value.contains('socketexception') ||
+        value.contains('connection failed') ||
+        value.contains('network is unreachable') ||
+        value.contains('connection refused') ||
+        value.contains('failed host lookup') ||
+        value.contains('timed out') ||
+        value.contains('statuscode = -1') ||
+        value.contains('serverpodclientexception');
+  }
+
+  String _failureTitle(BuildContext context, String? raw) {
+    return context.l10n.appUnavailableTitle;
+  }
+
+  String _failureSubtitle(BuildContext context, String? raw) {
+    if (_isConnectionIssue(raw)) {
+      return context.l10n.appUnavailableNetworkSubtitle;
+    }
+
+    return context.l10n.appUnavailableGenericSubtitle;
   }
 
   @override
@@ -75,13 +103,16 @@ class _AppRouterState extends State<AppRouter> {
             ),
             SessionStatus.failure => Scaffold(
               key: const ValueKey('error'),
-              body: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    state.errorMessage ?? 'Unexpected error',
-                  ),
-                ),
+              body: AppUnavailableView(
+                title: _failureTitle(context, state.errorMessage),
+                subtitle: _failureSubtitle(context, state.errorMessage),
+                caption: context.l10n.appUnavailableHint,
+                buttonLabel: context.l10n.retryButton,
+                onRetry: () {
+                  context
+                      .read<SessionBloc>()
+                      .add(const SessionRefreshRequested());
+                },
               ),
             ),
             SessionStatus.unknown => const BrandSplashScreen(
