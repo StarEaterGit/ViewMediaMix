@@ -19,10 +19,12 @@ class ProfileRepository {
   Future<ProfileVm> fetchOverview() async {
     final overview = await _client.profileHub.getOverview();
     final authProfile = await _client.userProfileEdit.get();
+    final aiSettings = await _client.aiSettings.getSettings();
 
     return _mapProfile(
       overview: overview,
       authProfile: authProfile,
+      aiSettings: aiSettings,
     );
   }
 
@@ -43,10 +45,12 @@ class ProfileRepository {
 
     final overview = await _client.profileHub.getOverview();
     final authProfile = await _client.userProfileEdit.get();
+    final aiSettings = await _client.aiSettings.getSettings();
 
     return _mapProfile(
       overview: overview.copyWith(settings: settings),
       authProfile: authProfile,
+      aiSettings: aiSettings,
     );
   }
 
@@ -131,9 +135,60 @@ class ProfileRepository {
     );
   }
 
+  Future<AiProviderSettingsBundle> fetchAiSettings() {
+    return _client.aiSettings.getSettings();
+  }
+
+  Future<AiProviderConfigDto> saveAiProviderConfig({
+    String? configId,
+    required String providerCode,
+    required String modelCode,
+    required Map<String, String> secretJson,
+    String? additionalInstructions,
+    required bool isEnabled,
+    required bool isDefault,
+  }) {
+    return _client.aiSettings.saveConfig(
+      SaveAiProviderConfigRequest(
+        configId: configId,
+        providerCode: providerCode,
+        modelCode: modelCode,
+        secretJson: secretJson,
+        additionalInstructions: additionalInstructions,
+        isEnabled: isEnabled,
+        isDefault: isDefault,
+      ),
+    );
+  }
+
+  Future<void> deleteAiProviderConfig({
+    required String configId,
+  }) {
+    return _client.aiSettings.deleteConfig(
+      DeleteAiProviderConfigRequest(
+        configId: configId,
+      ),
+    );
+  }
+
+  Future<TestAiProviderConfigResultDto> testAiProviderConfig({
+    required String providerCode,
+    required String modelCode,
+    required Map<String, String> secretJson,
+  }) {
+    return _client.aiSettings.testConfig(
+      TestAiProviderConfigRequest(
+        providerCode: providerCode,
+        modelCode: modelCode,
+        secretJson: secretJson,
+      ),
+    );
+  }
+
   ProfileVm _mapProfile({
     required ProfileOverviewDto overview,
     required UserProfileModel authProfile,
+    required AiProviderSettingsBundle aiSettings,
   }) {
     final p = overview.profile;
     final s = overview.settings;
@@ -159,6 +214,10 @@ class ProfileRepository {
       favoritesCount: a.favoritesCount,
       ratedCount: a.ratedCount,
       listsCount: a.listsCount,
+      aiProviders: aiSettings.providers,
+      aiConfigs: aiSettings.configs,
+      aiConnectionMode: _resolveConnectionMode(aiSettings),
+      aiServerRegionLabel: _resolveServerRegionLabel(aiSettings),
     );
   }
 
@@ -173,6 +232,30 @@ class ProfileRepository {
       genres: dto.genres,
       isFavorite: dto.isFavorite,
     );
+  }
+
+  String _resolveConnectionMode(AiProviderSettingsBundle bundle) {
+    final providers = bundle.providers;
+    if (providers.isEmpty) return 'server_proxy';
+
+    final preferred = providers.firstWhere(
+          (e) => e.connectionMode.trim().isNotEmpty,
+      orElse: () => providers.first,
+    );
+
+    final value = preferred.connectionMode.trim();
+    if (value.isEmpty) return 'server_proxy';
+    return value;
+  }
+
+  String? _resolveServerRegionLabel(AiProviderSettingsBundle bundle) {
+    for (final provider in bundle.providers) {
+      final value = provider.serverRegionLabel?.trim();
+      if (value != null && value.isNotEmpty) {
+        return value;
+      }
+    }
+    return null;
   }
 
   String? _normalizeAvatarUrl(dynamic rawUrl) {

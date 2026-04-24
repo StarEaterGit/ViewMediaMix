@@ -1,0 +1,7 @@
+class: AiProviderSettingsBundle
+immutable: true
+fields:
+  providers: List<AiProviderDescriptor>
+  configs: List<AiProviderConfigDto>
+  activeConnectionMode: String
+  serverRegionLabel: String?

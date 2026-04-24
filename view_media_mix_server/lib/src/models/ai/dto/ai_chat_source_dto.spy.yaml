@@ -1,0 +1,7 @@
+class: AiChatSourceDto
+immutable: true
+fields:
+  id: String
+  code: String
+  title: String
+  count: int

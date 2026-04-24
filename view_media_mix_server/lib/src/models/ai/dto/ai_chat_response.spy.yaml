@@ -1,0 +1,6 @@
+class: AiChatResponse
+immutable: true
+fields:
+  items: List<AiChatResultItemDto>
+  usedSourceCodes: List<String>
+  answerText: String

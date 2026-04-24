@@ -20,4 +20,18 @@ abstract final class AppErrorCodes {
 
   static const invalidRecommendationId = 'invalid_recommendation_id';
   static const recommendationNotFound = 'recommendation_not_found';
+  //AI
+  static const invalidAiConfigId = 'invalid_ai_config_id';
+  static const aiConfigNotFound = 'ai_config_not_found';
+  static const aiProviderUnsupported = 'ai_provider_unsupported';
+  static const aiProviderInvalidSecret = 'ai_provider_invalid_secret';
+  static const aiProviderTestFailed = 'ai_provider_test_failed';
+
+  static const invalidAiMessage = 'invalid_ai_message';
+  static const invalidAiSources = 'invalid_ai_sources';
+  static const invalidAiResult = 'invalid_ai_result';
+  static const aiProviderMissing = 'ai_provider_missing';
+  static const aiProviderRequestFailed = 'ai_provider_request_failed';
+  static const aiProviderResponseInvalid = 'ai_provider_response_invalid';
+  static const aiProviderNotImplemented = 'ai_provider_not_implemented';
 }

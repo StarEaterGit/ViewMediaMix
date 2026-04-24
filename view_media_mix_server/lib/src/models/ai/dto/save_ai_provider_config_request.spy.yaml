@@ -1,0 +1,10 @@
+class: SaveAiProviderConfigRequest
+immutable: true
+fields:
+  configId: String?
+  providerCode: String
+  modelCode: String
+  secretJson: Map<String, String>
+  additionalInstructions: String?
+  isEnabled: bool
+  isDefault: bool

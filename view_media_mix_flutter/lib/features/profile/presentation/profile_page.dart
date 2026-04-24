@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:view_media_mix_client/view_media_mix_client.dart';
 
 import '../../../core/design_system/tokens/app_radius.dart';
 import '../../../core/design_system/tokens/app_shadows.dart';
@@ -10,13 +11,19 @@ import '../../../core/i18n/l10n.dart';
 import '../../../core/settings/app_settings_cubit.dart';
 import '../../../core/settings/app_settings_state.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../ai_settings/bloc/ai_settings_cubit.dart';
+import '../../ai_settings/data/ai_settings_repository.dart';
 import '../../session/bloc/session_bloc.dart';
 import '../../session/bloc/session_event.dart';
+
 import '../bloc/profile_cubit.dart';
 import '../bloc/profile_state.dart';
+
 import '../data/profile_repository.dart';
 import '../domain/profile_models.dart';
 import 'profile_media_page.dart';
+import 'widgets/ai_provider_editor_sheet.dart';
+import 'widgets/ai_settings_section.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -28,17 +35,20 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage>
     with AutomaticKeepAliveClientMixin<ProfilePage> {
   late final ProfileCubit _cubit;
+  late final AiSettingsCubit _aiCubit;
   final _picker = ImagePicker();
 
   @override
   void initState() {
     super.initState();
     _cubit = ProfileCubit(context.read<ProfileRepository>())..load();
+    _aiCubit = AiSettingsCubit(context.read<AiSettingsRepository>())..load();
   }
 
   @override
   void dispose() {
     _cubit.close();
+    _aiCubit.close();
     super.dispose();
   }
 
@@ -197,12 +207,119 @@ class _ProfilePageState extends State<ProfilePage>
     );
   }
 
+  Future<void> _openAiEditor({
+    AiProviderConfigDto? config,
+  }) async {
+    final data = _aiCubit.state.data;
+    if (data == null) return;
+
+    final result = await showModalBottomSheet<AiProviderEditorResult>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => AiProviderEditorSheet(
+        providers: data.providers,
+        initialConfig: config,
+        isSubmitting: _aiCubit.state.isSubmitting,
+      ),
+    );
+
+    if (!mounted || result == null) return;
+
+    try {
+      await _aiCubit.saveConfig(
+        configId: result.configId,
+        providerCode: result.providerCode,
+        modelCode: result.modelCode,
+        secretJson: result.secretJson,
+        additionalInstructions: result.additionalInstructions,
+        isEnabled: result.isEnabled,
+        isDefault: result.isDefault,
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.saveButton)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppExceptionMapper.map(context, e))),
+      );
+    }
+  }
+
+  Future<void> _deleteAiConfig(AiProviderConfigDto config) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete AI config?'),
+          content: Text(
+            'Configuration for ${config.providerCode} will be removed.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(dialogContext.l10n.cancelButton),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(dialogContext.l10n.deleteButton),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await _aiCubit.deleteConfig(config.id);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.libraryListDeleted)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppExceptionMapper.map(context, e))),
+      );
+    }
+  }
+
+  Future<void> _testAiConfig(AiProviderConfigDto config) async {
+    try {
+      final result = await _aiCubit.testConfig(
+        configId: config.id,
+        providerCode: config.providerCode,
+        modelCode: config.modelCode,
+        secretJson: const {},
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.message)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppExceptionMapper.map(context, e))),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
 
-    return BlocProvider.value(
-      value: _cubit,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _cubit),
+        BlocProvider.value(value: _aiCubit),
+      ],
       child: MultiBlocListener(
         listeners: [
           BlocListener<AppSettingsCubit, AppSettingsState>(
@@ -210,11 +327,14 @@ class _ProfilePageState extends State<ProfilePage>
             previous.locale.languageCode != current.locale.languageCode,
             listener: (context, state) {
               _cubit.load();
+              _aiCubit.load();
             },
           ),
         ],
         child: BlocBuilder<ProfileCubit, ProfileState>(
           builder: (context, state) {
+            final aiState = context.watch<AiSettingsCubit>().state;
+
             return switch (state.status) {
               ProfileStatus.initial || ProfileStatus.loading => const _LoadingView(),
               ProfileStatus.failure => _ErrorView(
@@ -223,6 +343,7 @@ class _ProfilePageState extends State<ProfilePage>
               ),
               ProfileStatus.success => _ContentView(
                 profile: state.profile!,
+                aiState: aiState,
                 isSaving: state.isSaving,
                 isUpdatingAvatar: state.isUpdatingAvatar,
                 onAvatarTap: () => _openAvatarMenu(state.profile!),
@@ -275,6 +396,10 @@ class _ProfilePageState extends State<ProfilePage>
                   context.l10n.profileHistoryTitle,
                 ),
                 onSignOut: _confirmSignOut,
+                onAddAiConfig: () => _openAiEditor(),
+                onEditAiConfig: (config) => _openAiEditor(config: config),
+                onDeleteAiConfig: _deleteAiConfig,
+                onTestAiConfig: _testAiConfig,
               ),
             };
           },
@@ -340,6 +465,7 @@ class _ErrorView extends StatelessWidget {
 class _ContentView extends StatelessWidget {
   const _ContentView({
     required this.profile,
+    required this.aiState,
     required this.isSaving,
     required this.isUpdatingAvatar,
     required this.onAvatarTap,
@@ -351,9 +477,14 @@ class _ContentView extends StatelessWidget {
     required this.onOpenExcluded,
     required this.onOpenHistory,
     required this.onSignOut,
+    required this.onAddAiConfig,
+    required this.onEditAiConfig,
+    required this.onDeleteAiConfig,
+    required this.onTestAiConfig,
   });
 
   final ProfileVm profile;
+  final AiSettingsState aiState;
   final bool isSaving;
   final bool isUpdatingAvatar;
   final VoidCallback onAvatarTap;
@@ -365,6 +496,10 @@ class _ContentView extends StatelessWidget {
   final VoidCallback onOpenExcluded;
   final VoidCallback onOpenHistory;
   final VoidCallback onSignOut;
+  final VoidCallback onAddAiConfig;
+  final ValueChanged<AiProviderConfigDto> onEditAiConfig;
+  final ValueChanged<AiProviderConfigDto> onDeleteAiConfig;
+  final ValueChanged<AiProviderConfigDto> onTestAiConfig;
 
   @override
   Widget build(BuildContext context) {
@@ -500,6 +635,34 @@ class _ContentView extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.lg),
+                if (aiState.status == AiSettingsStatus.loading &&
+                    aiState.data == null)
+                  const _ProfileSectionCard(
+                    title: 'AI assistant',
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Center(
+                        child: SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    ),
+                  )
+                else if (aiState.data != null)
+                  AiSettingsSection(
+                    providers: aiState.data!.providers,
+                    configs: aiState.data!.configs,
+                    activeConnectionMode: profile.aiConnectionMode,
+                    serverRegionLabel: profile.aiServerRegionLabel,
+                    isSubmitting: aiState.isSubmitting,
+                    onAdd: onAddAiConfig,
+                    onEdit: onEditAiConfig,
+                    onDelete: onDeleteAiConfig,
+                    onTest: onTestAiConfig,
+                  ),
                 const SizedBox(height: AppSpacing.lg),
                 _ProfileSectionCard(
                   title: context.l10n.profileContentSectionTitle,

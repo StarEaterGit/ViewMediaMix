@@ -1,0 +1,4 @@
+class: SaveAiChatResultRequest
+fields:
+  title: String
+  mediaIds: List<String>

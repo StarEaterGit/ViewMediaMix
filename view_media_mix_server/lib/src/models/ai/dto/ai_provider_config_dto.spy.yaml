@@ -1,0 +1,12 @@
+class: AiProviderConfigDto
+immutable: true
+fields:
+  id: String
+  providerCode: String
+  modelCode: String
+  additionalInstructions: String?
+  isEnabled: bool
+  isDefault: bool
+  hasSecret: bool
+  maskedSecret: String?
+  updatedAt: DateTime

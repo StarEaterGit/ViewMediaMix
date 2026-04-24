@@ -1,0 +1,27 @@
+class: AiProviderConfig
+serverOnly: true
+table: ai_provider_config
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  userProfile: UserProfileExtra?, relation(onDelete=Cascade)
+
+  providerCode: String
+  modelCode: String
+
+  encryptedSecretJson: String
+  additionalInstructions: String?
+
+  isEnabled: bool, default=true
+  isDefault: bool, default=false
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+  lastUsedAt: DateTime?
+
+indexes:
+  ai_provider_config_user_provider_model_unique_idx:
+    fields: userProfileId, providerCode, modelCode
+    unique: true
+
+  ai_provider_config_user_default_idx:
+    fields: userProfileId, isDefault

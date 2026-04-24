@@ -827,4 +827,134 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errorServiceUnavailable =>
       'Сервис временно недоступен. Попробуйте ещё раз немного позже.';
+
+  @override
+  String get profileAiSectionTitle => 'AI-помощник';
+
+  @override
+  String get profileAiSectionSubtitle =>
+      'Подключите провайдеров и модели для персональных AI-сценариев.';
+
+  @override
+  String get profileAiAddProvider => 'Добавить провайдера';
+
+  @override
+  String get profileAiEmptyTitle => 'Пока ничего не подключено';
+
+  @override
+  String get profileAiEmptySubtitle =>
+      'Добавьте OpenRouter, OpenAI, YandexGPT или другой провайдер, чтобы использовать AI в рекомендациях и списках.';
+
+  @override
+  String get profileAiProviderLabel => 'Провайдер';
+
+  @override
+  String get profileAiModelLabel => 'Модель';
+
+  @override
+  String get profileAiApiKeyLabel => 'API key';
+
+  @override
+  String get profileAiBaseUrlLabel => 'Base URL';
+
+  @override
+  String get profileAiFolderIdLabel => 'Folder ID';
+
+  @override
+  String get profileAiAdditionalInstructionsLabel =>
+      'Дополнительные инструкции';
+
+  @override
+  String get profileAiEnabledLabel => 'Включено';
+
+  @override
+  String get profileAiDefaultLabel => 'Использовать по умолчанию';
+
+  @override
+  String get profileAiSaveButton => 'Сохранить конфиг';
+
+  @override
+  String get profileAiDeleteButton => 'Удалить конфиг';
+
+  @override
+  String get profileAiTestButton => 'Проверить подключение';
+
+  @override
+  String get profileAiConfigured => 'Настроено';
+
+  @override
+  String get profileAiNotConfigured => 'Не настроено';
+
+  @override
+  String get profileAiSecretHint =>
+      'Секреты хранятся безопасно и не отображаются после сохранения.';
+
+  @override
+  String get errorAiInvalidProvider => 'Некорректный AI-провайдер.';
+
+  @override
+  String get errorAiInvalidModel => 'Некорректная AI-модель.';
+
+  @override
+  String get errorAiInvalidSecret => 'Проверьте API-ключ AI-провайдера.';
+
+  @override
+  String get errorAiConfigNotFound => 'AI-конфигурация не найдена.';
+
+  @override
+  String get errorAiProviderNotConfigured => 'AI-провайдер не настроен.';
+
+  @override
+  String get errorAiTestFailed => 'Не удалось проверить AI-подключение.';
+
+  @override
+  String get profileAiConnectionModeServerProxy => 'Через сервер';
+
+  @override
+  String get profileAiConnectionModeDirect => 'Напрямую';
+
+  @override
+  String get profileAiServerRegionLabel => 'Регион сервера';
+
+  @override
+  String get profileAiAdditionalInstructionsHint =>
+      'Например: учитывать только мои списки и не повторять уже предложенное';
+
+  @override
+  String get profileAiDisabledLabel => 'Отключено';
+
+  @override
+  String get errorAiProviderUnsupported =>
+      'Этот AI-провайдер пока не поддерживается.';
+
+  @override
+  String get errorAiInvalidConfigId =>
+      'Некорректный идентификатор AI-конфигурации.';
+
+  @override
+  String get errorAiInvalidMessage =>
+      'Сообщение для AI должно быть от 1 до 150 символов.';
+
+  @override
+  String get errorAiInvalidSources =>
+      'Выберите хотя бы один источник для анализа.';
+
+  @override
+  String get errorAiInvalidResult => 'AI-подборку не удалось сохранить.';
+
+  @override
+  String get errorAiProviderMissing =>
+      'Сначала подключите AI-провайдера в профиле.';
+
+  @override
+  String get errorAiProviderRequestFailed =>
+      'Не удалось получить ответ от AI-провайдера. Проверьте ключ или попробуйте позже.';
+
+  @override
+  String get errorAiProviderResponseInvalid =>
+      'AI вернул некорректный ответ. Попробуйте изменить запрос.';
+
+  @override
+  String get errorAiProviderNotImplemented =>
+      'Этот AI-провайдер пока не поддерживается для чата.';
 }

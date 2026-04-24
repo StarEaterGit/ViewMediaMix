@@ -1,0 +1,8 @@
+class: AiProviderFieldDescriptor
+immutable: true
+fields:
+  key: String
+  label: String
+  hint: String?
+  isSecret: bool
+  isRequired: bool

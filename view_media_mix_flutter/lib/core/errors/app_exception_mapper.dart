@@ -41,6 +41,43 @@ abstract final class AppExceptionMapper {
           return l10n.errorRecommendationNotFound;
         case 'invalid_rating_score':
           return l10n.errorGeneric;
+
+        case 'invalid_ai_provider':
+          return l10n.errorAiInvalidProvider;
+        case 'invalid_ai_model':
+          return l10n.errorAiInvalidModel;
+        case 'invalid_ai_secret':
+          return l10n.errorAiInvalidSecret;
+        case 'ai_config_not_found':
+          return l10n.errorAiConfigNotFound;
+        case 'ai_provider_not_configured':
+          return l10n.errorAiProviderNotConfigured;
+        case 'ai_test_failed':
+          return l10n.errorAiTestFailed;
+
+        case 'ai_provider_invalid_secret':
+          return context.l10n.errorAiInvalidSecret;
+        case 'ai_provider_unsupported':
+          return context.l10n.errorAiProviderUnsupported;
+        case 'invalid_ai_config_id':
+          return context.l10n.errorAiInvalidConfigId;
+
+
+
+        case 'invalid_ai_message':
+          return l10n.errorAiInvalidMessage;
+        case 'invalid_ai_sources':
+          return l10n.errorAiInvalidSources;
+        case 'invalid_ai_result':
+          return l10n.errorAiInvalidResult;
+        case 'ai_provider_missing':
+          return l10n.errorAiProviderMissing;
+        case 'ai_provider_request_failed':
+          return l10n.errorAiProviderRequestFailed;
+        case 'ai_provider_response_invalid':
+          return l10n.errorAiProviderResponseInvalid;
+        case 'ai_provider_not_implemented':
+          return l10n.errorAiProviderNotImplemented;
       }
     }
 

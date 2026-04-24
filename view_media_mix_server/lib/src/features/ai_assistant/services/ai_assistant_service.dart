@@ -1,0 +1,703 @@
+import 'package:serverpod/serverpod.dart';
+
+import '../../../core/media/media_url_resolver.dart';
+import '../../../generated/protocol.dart';
+import '../../ai_settings/services/ai_key_cipher.dart';
+import '../repositories/ai_assistant_repository.dart';
+import 'ai_assistant_llm_client.dart';
+
+class AiAssistantService {
+  AiAssistantService({
+    AiAssistantRepository? repository,
+    AiAssistantLlmClient? llmClient,
+    AiKeyCipher? cipher,
+  })  : _repository = repository ?? const AiAssistantRepository(),
+        _llmClient = llmClient ?? const AiAssistantLlmClient(),
+        _cipher = cipher ?? AiKeyCipher();
+
+  static const _maxCandidatesForAi = 160;
+
+  final AiAssistantRepository _repository;
+  final AiAssistantLlmClient _llmClient;
+  final AiKeyCipher _cipher;
+  final MediaUrlResolver _mediaUrlResolver = const MediaUrlResolver();
+
+  Future<AiChatBootstrapDto> getBootstrap(
+      Session session, {
+        String? localeOverride,
+      }) async {
+    final profile = await _repository.requireCurrentProfile(session);
+    final userProfileId = profile.id!;
+
+    final lists = await _repository.loadUserLists(session, userProfileId);
+    final ratings = await _repository.loadUserRatings(session, userProfileId);
+    final states = await _repository.loadUserStates(session, userProfileId);
+    final aiConfigs = await _repository.loadEnabledAiConfigs(
+      session,
+      userProfileId,
+    );
+
+    final favoritesCount = states
+        .where((e) => e.isFavorite && !e.isHidden && e.mediaId != null)
+        .length;
+
+    final listItems = await _repository.loadUserListItems(
+      session,
+      lists.map((e) => e.id).whereType<UuidValue>().toSet(),
+    );
+
+    final countByListId = <UuidValue, int>{};
+    for (final item in listItems) {
+      final listId = item.listId;
+      if (listId == null) continue;
+      countByListId[listId] = (countByListId[listId] ?? 0) + 1;
+    }
+
+    final sources = <AiChatSourceDto>[
+      AiChatSourceDto(
+        id: 'favorites',
+        code: 'favorites',
+        title: _text(
+          localeOverride,
+          ru: 'Избранное',
+          en: 'Favorites',
+        ),
+        count: favoritesCount,
+      ),
+      AiChatSourceDto(
+        id: 'rated',
+        code: 'rated',
+        title: _text(
+          localeOverride,
+          ru: 'Оценённые',
+          en: 'Rated',
+        ),
+        count: ratings.length,
+      ),
+      ...lists.where((e) => e.id != null).map(
+            (list) => AiChatSourceDto(
+          id: list.id.toString(),
+          code: 'list:${list.id}',
+          title: list.name,
+          count: countByListId[list.id!] ?? 0,
+        ),
+      ),
+    ];
+
+    return AiChatBootstrapDto(
+      sources: sources,
+      hasEnabledProvider: aiConfigs.isNotEmpty,
+    );
+  }
+
+  Future<AiChatResponse> chat(
+      Session session,
+      AiChatRequest input, {
+        String? localeOverride,
+      }) async {
+    final profile = await _repository.requireCurrentProfile(session);
+    final userProfileId = profile.id!;
+
+    final message = input.message.trim();
+    final limit = input.limit.clamp(1, 10).toInt();
+    final localeCode = _normalizeLocale(localeOverride) ??
+        _normalizeLocale(profile.preferredLocale) ??
+        'ru';
+
+    if (message.isEmpty || message.length > 150) {
+      throw AppApiException(
+        code: 'invalid_ai_message',
+        messageKey: 'error.ai.invalidMessage',
+      );
+    }
+
+    final sourceCodes = input.sourceCodes
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList();
+
+    if (sourceCodes.isEmpty) {
+      throw AppApiException(
+        code: 'invalid_ai_sources',
+        messageKey: 'error.ai.invalidSources',
+      );
+    }
+
+    final config = await _resolveAiConfig(
+      session,
+      userProfileId: userProfileId,
+      configId: input.providerConfigId,
+    );
+
+    final secretJson = _cipher.decryptJson(config.encryptedSecretJson);
+
+    final collected = await _collectMediaIds(
+      session,
+      userProfileId: userProfileId,
+      sourceCodes: sourceCodes,
+    );
+
+    final media = await _repository.loadMediaByIds(
+      session,
+      collected.mediaIds,
+    );
+
+    if (media.isEmpty) {
+      return AiChatResponse(
+        items: const [],
+        usedSourceCodes: sourceCodes,
+        answerText: _text(
+          localeCode,
+          ru: 'В выбранных источниках пока нет подходящих медиа.',
+          en: 'There are no suitable media items in the selected sources yet.',
+        ),
+      );
+    }
+
+    final ratings = await _repository.loadUserRatings(session, userProfileId);
+
+    final userRatingByMediaId = <UuidValue, int>{};
+    for (final rating in ratings) {
+      final mediaId = rating.mediaId;
+      if (mediaId == null) continue;
+      userRatingByMediaId[mediaId] = rating.score;
+    }
+
+    final cards = await _mapCards(
+      session,
+      media,
+      localeCode: localeCode,
+      userProfileId: userProfileId,
+    );
+
+    final cardById = {
+      for (final card in cards) card.id: card,
+    };
+
+    final candidates = <_AiCandidate>[];
+
+    for (final item in media) {
+      final mediaId = item.id;
+      if (mediaId == null) continue;
+
+      final card = cardById[mediaId.toString()];
+      if (card == null) continue;
+
+      final userRating = userRatingByMediaId[mediaId];
+
+      candidates.add(
+        _AiCandidate(
+          mediaId: mediaId,
+          card: card,
+          userRating: userRating,
+          popularityScore: item.popularityScore,
+          averageRating: item.averageRating,
+          sourceCodes: collected.sourceCodesByMediaId[mediaId] ?? const {},
+        ),
+      );
+    }
+
+    candidates.sort((a, b) => b.rank.compareTo(a.rank));
+
+    final limitedCandidates = candidates.take(_maxCandidatesForAi).toList();
+
+    final availableMediaPayload = limitedCandidates
+        .map((e) => e.toAiPayload())
+        .toList(growable: false);
+
+    final llmResult = await _llmClient.recommend(
+      config: config,
+      secretJson: secretJson,
+      userMessage: message,
+      localeCode: localeCode,
+      limit: limit,
+      availableMedia: availableMediaPayload,
+    );
+
+    final candidateById = {
+      for (final candidate in limitedCandidates)
+        candidate.mediaId.toString(): candidate,
+    };
+
+    final resultItems = <AiChatResultItemDto>[];
+    final seen = <String>{};
+
+    for (final recommendation in llmResult) {
+      if (!seen.add(recommendation.id)) continue;
+
+      final candidate = candidateById[recommendation.id];
+      if (candidate == null) continue;
+
+      resultItems.add(
+        AiChatResultItemDto(
+          media: candidate.card,
+          reason: recommendation.reason,
+        ),
+      );
+
+      if (resultItems.length >= limit) break;
+    }
+
+    // Если модель ничего валидного не вернула, не ломаем UX:
+    // отдаём безопасный fallback из уже отфильтрованных кандидатов.
+    if (resultItems.isEmpty) {
+      for (final candidate in limitedCandidates.take(limit)) {
+        resultItems.add(
+          AiChatResultItemDto(
+            media: candidate.card,
+            reason: _text(
+              localeCode,
+              ru: 'Подходит по выбранным источникам и твоим оценкам.',
+              en: 'Matches your selected sources and ratings.',
+            ),
+          ),
+        );
+      }
+    }
+
+    return AiChatResponse(
+      items: resultItems,
+      usedSourceCodes: sourceCodes,
+      answerText: resultItems.isEmpty
+          ? _text(
+        localeCode,
+        ru: 'Не удалось подобрать медиа из выбранных источников.',
+        en: 'I could not find recommendations from the selected sources.',
+      )
+          : _text(
+        localeCode,
+        ru: 'Я подобрал медиа из выбранных источников.',
+        en: 'I picked media from the selected sources.',
+      ),
+    );
+  }
+
+  Future<void> saveResultAsList(
+      Session session,
+      SaveAiChatResultRequest input,
+      ) async {
+    final profile = await _repository.requireCurrentProfile(session);
+
+    final title = input.title.trim();
+    if (title.length < 2 || title.length > 40) {
+      throw AppApiException(
+        code: 'invalid_list_name',
+        messageKey: 'error.list.invalidName',
+      );
+    }
+
+    final mediaIds = <UuidValue>[];
+
+    for (final raw in input.mediaIds) {
+      try {
+        mediaIds.add(UuidValue.fromString(raw));
+      } catch (_) {
+        throw AppApiException(
+          code: 'invalid_media_id',
+          messageKey: 'error.media.invalidId',
+        );
+      }
+    }
+
+    if (mediaIds.isEmpty) {
+      throw AppApiException(
+        code: 'invalid_ai_result',
+        messageKey: 'error.ai.invalidResult',
+      );
+    }
+
+    final publishedMedia = await _repository.loadMediaByIds(
+      session,
+      mediaIds.toSet(),
+    );
+
+    final publishedIds = publishedMedia
+        .map((e) => e.id)
+        .whereType<UuidValue>()
+        .toSet();
+
+    final safeIds = mediaIds.where(publishedIds.contains).toList();
+
+    if (safeIds.isEmpty) {
+      throw AppApiException(
+        code: 'invalid_ai_result',
+        messageKey: 'error.ai.invalidResult',
+      );
+    }
+
+    await _repository.createUserListWithItems(
+      session,
+      userProfileId: profile.id!,
+      title: title,
+      mediaIds: safeIds,
+    );
+  }
+
+  Future<AiProviderConfig> _resolveAiConfig(
+      Session session, {
+        required UuidValue userProfileId,
+        required String? configId,
+      }) async {
+    if (configId != null && configId.trim().isNotEmpty) {
+      try {
+        final id = UuidValue.fromString(configId);
+
+        final config = await _repository.loadEnabledAiConfigById(
+          session,
+          userProfileId: userProfileId,
+          configId: id,
+        );
+
+        if (config != null) return config;
+      } catch (_) {
+        throw AppApiException(
+          code: 'invalid_ai_config_id',
+          messageKey: 'error.ai.invalidConfigId',
+        );
+      }
+    }
+
+    final fallback = await _repository.loadDefaultEnabledAiConfig(
+      session,
+      userProfileId,
+    );
+
+    if (fallback == null) {
+      throw AppApiException(
+        code: 'ai_provider_missing',
+        messageKey: 'error.ai.providerMissing',
+      );
+    }
+
+    return fallback;
+  }
+
+  Future<_CollectedSources> _collectMediaIds(
+      Session session, {
+        required UuidValue userProfileId,
+        required List<String> sourceCodes,
+      }) async {
+    final mediaIds = <UuidValue>{};
+    final sourceCodesByMediaId = <UuidValue, Set<String>>{};
+
+    void addMedia({
+      required UuidValue mediaId,
+      required String sourceCode,
+    }) {
+      mediaIds.add(mediaId);
+      sourceCodesByMediaId.putIfAbsent(mediaId, () => <String>{}).add(sourceCode);
+    }
+
+    final states = await _repository.loadUserStates(session, userProfileId);
+    final ratings = await _repository.loadUserRatings(session, userProfileId);
+    final lists = await _repository.loadUserLists(session, userProfileId);
+
+    final listIdsByCode = {
+      for (final list in lists)
+        if (list.id != null) 'list:${list.id}': list.id!,
+    };
+
+    if (sourceCodes.contains('favorites')) {
+      for (final state in states) {
+        final mediaId = state.mediaId;
+        if (mediaId == null) continue;
+
+        if (state.isFavorite && !state.isHidden) {
+          addMedia(
+            mediaId: mediaId,
+            sourceCode: 'favorites',
+          );
+        }
+      }
+    }
+
+    if (sourceCodes.contains('rated')) {
+      for (final rating in ratings) {
+        final mediaId = rating.mediaId;
+        if (mediaId == null) continue;
+
+        addMedia(
+          mediaId: mediaId,
+          sourceCode: 'rated',
+        );
+      }
+    }
+
+    final selectedListIds = sourceCodes
+        .map((e) => listIdsByCode[e])
+        .whereType<UuidValue>()
+        .toSet();
+
+    final listItems = await _repository.loadUserListItems(
+      session,
+      selectedListIds,
+    );
+
+    for (final item in listItems) {
+      final mediaId = item.mediaId;
+      final listId = item.listId;
+      if (mediaId == null || listId == null) continue;
+
+      addMedia(
+        mediaId: mediaId,
+        sourceCode: 'list:$listId',
+      );
+    }
+
+    return _CollectedSources(
+      mediaIds: mediaIds,
+      sourceCodesByMediaId: sourceCodesByMediaId,
+    );
+  }
+
+  Future<List<HomeMediaCardDto>> _mapCards(
+      Session session,
+      List<MediaItem> items, {
+        required String localeCode,
+        required UuidValue userProfileId,
+      }) async {
+    final mediaIds = items.map((e) => e.id).whereType<UuidValue>().toSet();
+
+    if (mediaIds.isEmpty) return const [];
+
+    final translations = await _repository.loadTranslations(session, mediaIds);
+    final frames = await _repository.loadFrames(session, mediaIds);
+    final mediaGenres = await _repository.loadMediaGenres(session, mediaIds);
+
+    final genreIds = mediaGenres
+        .map((e) => e.genreId)
+        .whereType<UuidValue>()
+        .toSet();
+
+    final genres = await _repository.loadGenres(session, genreIds);
+    final genreTranslations = await _repository.loadGenreTranslations(
+      session,
+      genreIds,
+    );
+
+    final typeIds = items
+        .map((e) => e.mediaTypeId)
+        .whereType<UuidValue>()
+        .toSet();
+
+    final types = await _repository.loadMediaTypes(session, typeIds);
+    final states = await _repository.loadUserStates(session, userProfileId);
+
+    final translationsByMediaId = <UuidValue, List<MediaTranslation>>{};
+    for (final row in translations) {
+      final mediaId = row.mediaId;
+      if (mediaId == null) continue;
+      translationsByMediaId.putIfAbsent(mediaId, () => []).add(row);
+    }
+
+    final firstFrameByMediaId = <UuidValue, MediaFrame>{};
+    for (final frame in frames) {
+      final mediaId = frame.mediaId;
+      if (mediaId == null) continue;
+      firstFrameByMediaId.putIfAbsent(mediaId, () => frame);
+    }
+
+    final mediaGenresByMediaId = <UuidValue, List<MediaGenre>>{};
+    for (final link in mediaGenres) {
+      final mediaId = link.mediaId;
+      if (mediaId == null) continue;
+      mediaGenresByMediaId.putIfAbsent(mediaId, () => []).add(link);
+    }
+
+    final genreById = {
+      for (final genre in genres)
+        if (genre.id != null) genre.id!: genre,
+    };
+
+    final genreTranslationsByGenreId = <UuidValue, List<GenreTranslation>>{};
+    for (final row in genreTranslations) {
+      final genreId = row.genreId;
+      if (genreId == null) continue;
+      genreTranslationsByGenreId.putIfAbsent(genreId, () => []).add(row);
+    }
+
+    final typeById = {
+      for (final type in types)
+        if (type.id != null) type.id!: type,
+    };
+
+    final favoriteByMediaId = {
+      for (final state in states)
+        if (state.mediaId != null) state.mediaId!: state.isFavorite,
+    };
+
+    return items.where((e) => e.id != null).map((item) {
+      final mediaId = item.id!;
+      final mediaTypeId = item.mediaTypeId;
+
+      final mediaTranslations = translationsByMediaId[mediaId] ?? const [];
+
+      final title = _pickMediaTitle(
+        locale: localeCode,
+        defaultLocale: item.defaultLocale,
+        rows: mediaTranslations,
+      );
+
+      final imageUrl = _mediaUrlResolver.resolve(
+        item.posterUrl ?? firstFrameByMediaId[mediaId]?.imageUrl,
+      ) ??
+          '';
+
+      final trailerUrl = _mediaUrlResolver.resolve(item.trailerUrl);
+
+      final links = List<MediaGenre>.from(
+        mediaGenresByMediaId[mediaId] ?? const [],
+      )..sort((a, b) {
+        final primaryCompare =
+        (b.isPrimary ? 1 : 0).compareTo(a.isPrimary ? 1 : 0);
+        if (primaryCompare != 0) return primaryCompare;
+        return b.weight.compareTo(a.weight);
+      });
+
+      final genreTitles = <String>[];
+
+      for (final link in links.take(3)) {
+        final genreId = link.genreId;
+        if (genreId == null) continue;
+
+        final genre = genreById[genreId];
+        final rows = genreTranslationsByGenreId[genreId] ?? const [];
+
+        genreTitles.add(
+          _pickGenreTitle(
+            locale: localeCode,
+            fallbackCode: genre?.code ?? '',
+            rows: rows,
+          ),
+        );
+      }
+
+      final mediaTypeCode = mediaTypeId == null
+          ? 'unknown'
+          : typeById[mediaTypeId]?.code ?? 'unknown';
+
+      return HomeMediaCardDto(
+        id: mediaId.toString(),
+        mediaTypeCode: mediaTypeCode,
+        title: title,
+        imageUrl: imageUrl,
+        trailerUrl: trailerUrl,
+        rating: item.averageRating,
+        genres: genreTitles,
+        isFavorite: favoriteByMediaId[mediaId] ?? false,
+      );
+    }).toList();
+  }
+
+  String _pickMediaTitle({
+    required String locale,
+    required String defaultLocale,
+    required List<MediaTranslation> rows,
+  }) {
+    MediaTranslation? preferred;
+    MediaTranslation? fallback;
+    MediaTranslation? first;
+
+    final normalizedDefaultLocale = _normalizeLocale(defaultLocale);
+
+    for (final row in rows) {
+      first ??= row;
+
+      if (_sameLocale(row.locale, locale)) {
+        preferred = row;
+      }
+
+      if (normalizedDefaultLocale != null &&
+          _sameLocale(row.locale, normalizedDefaultLocale)) {
+        fallback = row;
+      }
+    }
+
+    return preferred?.title ?? fallback?.title ?? first?.title ?? 'Untitled';
+  }
+
+  String _pickGenreTitle({
+    required String locale,
+    required String fallbackCode,
+    required List<GenreTranslation> rows,
+  }) {
+    GenreTranslation? preferred;
+    GenreTranslation? first;
+
+    for (final row in rows) {
+      first ??= row;
+      if (_sameLocale(row.locale, locale)) {
+        preferred = row;
+      }
+    }
+
+    return preferred?.name ?? first?.name ?? fallbackCode;
+  }
+
+  String? _normalizeLocale(String? value) {
+    if (value == null) return null;
+    final normalized = value.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+    return normalized.split(RegExp(r'[-_]')).first;
+  }
+
+  bool _sameLocale(String rowLocale, String targetLocale) {
+    return _normalizeLocale(rowLocale) == _normalizeLocale(targetLocale);
+  }
+
+  String _text(
+      String? locale, {
+        required String ru,
+        required String en,
+      }) {
+    return _normalizeLocale(locale) == 'en' ? en : ru;
+  }
+}
+
+class _CollectedSources {
+  const _CollectedSources({
+    required this.mediaIds,
+    required this.sourceCodesByMediaId,
+  });
+
+  final Set<UuidValue> mediaIds;
+  final Map<UuidValue, Set<String>> sourceCodesByMediaId;
+}
+
+class _AiCandidate {
+  const _AiCandidate({
+    required this.mediaId,
+    required this.card,
+    required this.userRating,
+    required this.popularityScore,
+    required this.averageRating,
+    required this.sourceCodes,
+  });
+
+  final UuidValue mediaId;
+  final HomeMediaCardDto card;
+  final int? userRating;
+  final double popularityScore;
+  final double averageRating;
+  final Set<String> sourceCodes;
+
+  double get rank {
+    final ratingSignal = (userRating ?? 0) * 25.0;
+    final averageSignal = averageRating * 8.0;
+    final sourceSignal = sourceCodes.length * 5.0;
+    return ratingSignal + averageSignal + popularityScore + sourceSignal;
+  }
+
+  Map<String, dynamic> toAiPayload() {
+    return {
+      'id': mediaId.toString(),
+      'title': card.title,
+      'media_type': card.mediaTypeCode,
+      'genres': card.genres,
+      'average_rating': card.rating,
+      'user_rating': userRating,
+      'sources': sourceCodes.toList()..sort(),
+    };
+  }
+}

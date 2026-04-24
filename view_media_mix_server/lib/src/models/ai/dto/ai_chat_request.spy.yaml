@@ -1,0 +1,7 @@
+class: AiChatRequest
+immutable: true
+fields:
+  message: String
+  sourceCodes: List<String>
+  providerConfigId: String?
+  limit: int

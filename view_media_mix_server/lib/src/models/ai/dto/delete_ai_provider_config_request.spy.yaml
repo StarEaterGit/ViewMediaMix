@@ -1,0 +1,4 @@
+class: DeleteAiProviderConfigRequest
+immutable: true
+fields:
+  configId: String

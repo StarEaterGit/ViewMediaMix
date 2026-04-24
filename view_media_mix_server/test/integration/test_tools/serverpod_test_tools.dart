@@ -15,74 +15,94 @@
 import 'package:serverpod_test/serverpod_test.dart' as _i1;
 import 'package:serverpod/serverpod.dart' as _i2;
 import 'dart:async' as _i3;
-import 'package:view_media_mix_server/src/generated/shared/app_bootstrap.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/ai_chat_bootstrap_dto.dart'
     as _i4;
-import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/ai_chat_response.dart'
     as _i5;
-import 'package:view_media_mix_server/src/generated/shared/home_feed_dto.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/ai_chat_request.dart'
     as _i6;
-import 'package:view_media_mix_server/src/generated/catalog/dto/library_overview_dto.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/save_ai_chat_result_request.dart'
     as _i7;
-import 'package:view_media_mix_server/src/generated/catalog/dto/library_media_page_dto.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/ai_provider_settings_bundle.dart'
     as _i8;
-import 'package:view_media_mix_server/src/generated/shared/media_comments_page_dto.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/ai_provider_config_dto.dart'
     as _i9;
-import 'package:view_media_mix_server/src/generated/shared/create_media_comment_request.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/save_ai_provider_config_request.dart'
     as _i10;
-import 'package:view_media_mix_server/src/generated/shared/update_media_comment_request.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/delete_ai_provider_config_request.dart'
     as _i11;
-import 'package:view_media_mix_server/src/generated/shared/media_detail_dto.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/test_ai_provider_config_result_dto.dart'
     as _i12;
-import 'package:view_media_mix_server/src/generated/catalog/dto/set_media_rating_request.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/test_ai_provider_config_request.dart'
     as _i13;
-import 'package:view_media_mix_server/src/generated/catalog/dto/toggle_favorite_request.dart'
+import 'package:view_media_mix_server/src/generated/shared/app_bootstrap.dart'
     as _i14;
-import 'package:view_media_mix_server/src/generated/catalog/dto/mark_viewed_request.dart'
+import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _i15;
-import 'package:view_media_mix_server/src/generated/catalog/dto/set_media_visibility_request.dart'
+import 'package:view_media_mix_server/src/generated/shared/home_feed_dto.dart'
     as _i16;
-import 'package:view_media_mix_server/src/generated/shared/current_user_profile.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/library_overview_dto.dart'
     as _i17;
-import 'package:view_media_mix_server/src/generated/user_profile/complete_profile_request.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/library_media_page_dto.dart'
     as _i18;
-import 'package:view_media_mix_server/src/generated/user_profile/dto/profile_overview.dart'
+import 'package:view_media_mix_server/src/generated/shared/media_comments_page_dto.dart'
     as _i19;
-import 'package:view_media_mix_server/src/generated/user_profile/dto/user_preferences.dart'
+import 'package:view_media_mix_server/src/generated/shared/create_media_comment_request.dart'
     as _i20;
-import 'package:view_media_mix_server/src/generated/user_profile/dto/update_user_preferences_request.dart'
+import 'package:view_media_mix_server/src/generated/shared/update_media_comment_request.dart'
     as _i21;
-import 'package:view_media_mix_server/src/generated/user_profile/dto/profile_media_page.dart'
+import 'package:view_media_mix_server/src/generated/shared/media_detail_dto.dart'
     as _i22;
-import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_config.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/set_media_rating_request.dart'
     as _i23;
-import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_feed.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/toggle_favorite_request.dart'
     as _i24;
-import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_feed_request.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/mark_viewed_request.dart'
     as _i25;
-import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_swipe_request.dart'
+import 'package:view_media_mix_server/src/generated/catalog/dto/set_media_visibility_request.dart'
     as _i26;
-import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_rate_request.dart'
+import 'package:view_media_mix_server/src/generated/shared/current_user_profile.dart'
     as _i27;
-import 'package:view_media_mix_server/src/generated/search/media_search_filters_dto.dart'
+import 'package:view_media_mix_server/src/generated/user_profile/complete_profile_request.dart'
     as _i28;
-import 'package:view_media_mix_server/src/generated/search/media_search_page_dto.dart'
+import 'package:view_media_mix_server/src/generated/user_profile/dto/profile_overview.dart'
     as _i29;
-import 'package:view_media_mix_server/src/generated/search/media_search_request.dart'
+import 'package:view_media_mix_server/src/generated/user_profile/dto/user_preferences.dart'
     as _i30;
-import 'package:view_media_mix_server/src/generated/catalog/dto/library_bucket_dto.dart'
+import 'package:view_media_mix_server/src/generated/user_profile/dto/update_user_preferences_request.dart'
     as _i31;
-import 'package:view_media_mix_server/src/generated/catalog/dto/add_media_to_list_request.dart'
+import 'package:view_media_mix_server/src/generated/user_profile/dto/profile_media_page.dart'
     as _i32;
-import 'package:view_media_mix_server/src/generated/catalog/dto/remove_media_from_list_request.dart'
+import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_config.dart'
     as _i33;
-import 'package:view_media_mix_server/src/generated/shared/create_user_list_request.dart'
+import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_feed.dart'
     as _i34;
-import 'package:view_media_mix_server/src/generated/shared/rename_user_list_request.dart'
+import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_feed_request.dart'
     as _i35;
-import 'package:view_media_mix_server/src/generated/shared/delete_user_list_request.dart'
+import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_swipe_request.dart'
     as _i36;
-import 'dart:typed_data' as _i37;
-import 'package:view_media_mix_server/src/generated/greeting.dart' as _i38;
+import 'package:view_media_mix_server/src/generated/recommendation/dto/recommendation_rate_request.dart'
+    as _i37;
+import 'package:view_media_mix_server/src/generated/search/media_search_filters_dto.dart'
+    as _i38;
+import 'package:view_media_mix_server/src/generated/search/media_search_page_dto.dart'
+    as _i39;
+import 'package:view_media_mix_server/src/generated/search/media_search_request.dart'
+    as _i40;
+import 'package:view_media_mix_server/src/generated/catalog/dto/library_bucket_dto.dart'
+    as _i41;
+import 'package:view_media_mix_server/src/generated/catalog/dto/add_media_to_list_request.dart'
+    as _i42;
+import 'package:view_media_mix_server/src/generated/catalog/dto/remove_media_from_list_request.dart'
+    as _i43;
+import 'package:view_media_mix_server/src/generated/shared/create_user_list_request.dart'
+    as _i44;
+import 'package:view_media_mix_server/src/generated/shared/rename_user_list_request.dart'
+    as _i45;
+import 'package:view_media_mix_server/src/generated/shared/delete_user_list_request.dart'
+    as _i46;
+import 'dart:typed_data' as _i47;
+import 'package:view_media_mix_server/src/generated/greeting.dart' as _i48;
 import 'package:view_media_mix_server/src/generated/protocol.dart';
 import 'package:view_media_mix_server/src/generated/endpoints.dart';
 export 'package:serverpod_test/serverpod_test_public_exports.dart';
@@ -190,6 +210,10 @@ void withServerpod(
 }
 
 class TestEndpoints {
+  late final _AiAssistantEndpoint aiAssistant;
+
+  late final _AiSettingsEndpoint aiSettings;
+
   late final _AppBootstrapEndpoint appBootstrap;
 
   late final _EmailIdpEndpoint emailIdp;
@@ -234,6 +258,14 @@ class _InternalTestEndpoints extends TestEndpoints
     _i2.SerializationManager serializationManager,
     _i2.EndpointDispatch endpoints,
   ) {
+    aiAssistant = _AiAssistantEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    aiSettings = _AiSettingsEndpoint(
+      endpoints,
+      serializationManager,
+    );
     appBootstrap = _AppBootstrapEndpoint(
       endpoints,
       serializationManager,
@@ -309,6 +341,248 @@ class _InternalTestEndpoints extends TestEndpoints
   }
 }
 
+class _AiAssistantEndpoint {
+  _AiAssistantEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _i2.EndpointDispatch _endpointDispatch;
+
+  final _i2.SerializationManager _serializationManager;
+
+  _i3.Future<_i4.AiChatBootstrapDto> getBootstrap(
+    _i1.TestSessionBuilder sessionBuilder, {
+    String? locale,
+  }) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'aiAssistant',
+            method: 'getBootstrap',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'aiAssistant',
+          methodName: 'getBootstrap',
+          parameters: _i1.testObjectToJson({'locale': locale}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<_i4.AiChatBootstrapDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<_i5.AiChatResponse> chat(
+    _i1.TestSessionBuilder sessionBuilder,
+    _i6.AiChatRequest input, {
+    String? locale,
+  }) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'aiAssistant',
+            method: 'chat',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'aiAssistant',
+          methodName: 'chat',
+          parameters: _i1.testObjectToJson({
+            'input': input,
+            'locale': locale,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<_i5.AiChatResponse>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<void> saveResultAsList(
+    _i1.TestSessionBuilder sessionBuilder,
+    _i7.SaveAiChatResultRequest input,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'aiAssistant',
+            method: 'saveResultAsList',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'aiAssistant',
+          methodName: 'saveResultAsList',
+          parameters: _i1.testObjectToJson({'input': input}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _AiSettingsEndpoint {
+  _AiSettingsEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _i2.EndpointDispatch _endpointDispatch;
+
+  final _i2.SerializationManager _serializationManager;
+
+  _i3.Future<_i8.AiProviderSettingsBundle> getSettings(
+    _i1.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'aiSettings',
+            method: 'getSettings',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'aiSettings',
+          methodName: 'getSettings',
+          parameters: _i1.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<_i8.AiProviderSettingsBundle>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<_i9.AiProviderConfigDto> saveConfig(
+    _i1.TestSessionBuilder sessionBuilder,
+    _i10.SaveAiProviderConfigRequest input,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'aiSettings',
+            method: 'saveConfig',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'aiSettings',
+          methodName: 'saveConfig',
+          parameters: _i1.testObjectToJson({'input': input}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<_i9.AiProviderConfigDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<void> deleteConfig(
+    _i1.TestSessionBuilder sessionBuilder,
+    _i11.DeleteAiProviderConfigRequest input,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'aiSettings',
+            method: 'deleteConfig',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'aiSettings',
+          methodName: 'deleteConfig',
+          parameters: _i1.testObjectToJson({'input': input}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<_i12.TestAiProviderConfigResultDto> testConfig(
+    _i1.TestSessionBuilder sessionBuilder,
+    _i13.TestAiProviderConfigRequest input,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'aiSettings',
+            method: 'testConfig',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'aiSettings',
+          methodName: 'testConfig',
+          parameters: _i1.testObjectToJson({'input': input}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _i3.Future<_i12.TestAiProviderConfigResultDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
 class _AppBootstrapEndpoint {
   _AppBootstrapEndpoint(
     this._endpointDispatch,
@@ -319,7 +593,7 @@ class _AppBootstrapEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i4.AppBootstrap> get(
+  _i3.Future<_i14.AppBootstrap> get(
     _i1.TestSessionBuilder sessionBuilder,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -341,7 +615,7 @@ class _AppBootstrapEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i4.AppBootstrap>);
+                as _i3.Future<_i14.AppBootstrap>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -360,7 +634,7 @@ class _EmailIdpEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i5.AuthSuccess> login(
+  _i3.Future<_i15.AuthSuccess> login(
     _i1.TestSessionBuilder sessionBuilder, {
     required String email,
     required String password,
@@ -387,7 +661,7 @@ class _EmailIdpEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i5.AuthSuccess>);
+                as _i3.Future<_i15.AuthSuccess>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -461,7 +735,7 @@ class _EmailIdpEndpoint {
     });
   }
 
-  _i3.Future<_i5.AuthSuccess> finishRegistration(
+  _i3.Future<_i15.AuthSuccess> finishRegistration(
     _i1.TestSessionBuilder sessionBuilder, {
     required String registrationToken,
     required String password,
@@ -488,7 +762,7 @@ class _EmailIdpEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i5.AuthSuccess>);
+                as _i3.Future<_i15.AuthSuccess>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -608,7 +882,7 @@ class _GoogleIdpEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i5.AuthSuccess> login(
+  _i3.Future<_i15.AuthSuccess> login(
     _i1.TestSessionBuilder sessionBuilder, {
     required String idToken,
     required String? accessToken,
@@ -635,7 +909,7 @@ class _GoogleIdpEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i5.AuthSuccess>);
+                as _i3.Future<_i15.AuthSuccess>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -654,7 +928,7 @@ class _HomeFeedEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i6.HomeFeedDto> get(
+  _i3.Future<_i16.HomeFeedDto> get(
     _i1.TestSessionBuilder sessionBuilder, {
     String? locale,
   }) async {
@@ -677,7 +951,7 @@ class _HomeFeedEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i6.HomeFeedDto>);
+                as _i3.Future<_i16.HomeFeedDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -696,7 +970,7 @@ class _JwtRefreshEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i5.AuthSuccess> refreshAccessToken(
+  _i3.Future<_i15.AuthSuccess> refreshAccessToken(
     _i1.TestSessionBuilder sessionBuilder, {
     required String refreshToken,
   }) async {
@@ -719,7 +993,7 @@ class _JwtRefreshEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i5.AuthSuccess>);
+                as _i3.Future<_i15.AuthSuccess>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -738,7 +1012,7 @@ class _LibraryEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i7.LibraryOverviewDto> getOverview(
+  _i3.Future<_i17.LibraryOverviewDto> getOverview(
     _i1.TestSessionBuilder sessionBuilder, {
     String? locale,
   }) async {
@@ -761,7 +1035,7 @@ class _LibraryEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i7.LibraryOverviewDto>);
+                as _i3.Future<_i17.LibraryOverviewDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -769,7 +1043,7 @@ class _LibraryEndpoint {
     });
   }
 
-  _i3.Future<_i8.LibraryMediaPageDto> getFavoritesItems(
+  _i3.Future<_i18.LibraryMediaPageDto> getFavoritesItems(
     _i1.TestSessionBuilder sessionBuilder, {
     String? locale,
     required int offset,
@@ -798,7 +1072,7 @@ class _LibraryEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i8.LibraryMediaPageDto>);
+                as _i3.Future<_i18.LibraryMediaPageDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -806,7 +1080,7 @@ class _LibraryEndpoint {
     });
   }
 
-  _i3.Future<_i8.LibraryMediaPageDto> getUserListItems(
+  _i3.Future<_i18.LibraryMediaPageDto> getUserListItems(
     _i1.TestSessionBuilder sessionBuilder,
     String listId, {
     String? locale,
@@ -837,7 +1111,7 @@ class _LibraryEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i8.LibraryMediaPageDto>);
+                as _i3.Future<_i18.LibraryMediaPageDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -845,7 +1119,7 @@ class _LibraryEndpoint {
     });
   }
 
-  _i3.Future<_i8.LibraryMediaPageDto> getRatedItems(
+  _i3.Future<_i18.LibraryMediaPageDto> getRatedItems(
     _i1.TestSessionBuilder sessionBuilder,
     int score, {
     String? locale,
@@ -876,7 +1150,7 @@ class _LibraryEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i8.LibraryMediaPageDto>);
+                as _i3.Future<_i18.LibraryMediaPageDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -884,7 +1158,7 @@ class _LibraryEndpoint {
     });
   }
 
-  _i3.Future<_i8.LibraryMediaPageDto> getItemsByType(
+  _i3.Future<_i18.LibraryMediaPageDto> getItemsByType(
     _i1.TestSessionBuilder sessionBuilder,
     String mediaTypeCode, {
     String? locale,
@@ -915,7 +1189,7 @@ class _LibraryEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i8.LibraryMediaPageDto>);
+                as _i3.Future<_i18.LibraryMediaPageDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1000,7 +1274,7 @@ class _MediaCommentEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i9.MediaCommentsPageDto> getComments(
+  _i3.Future<_i19.MediaCommentsPageDto> getComments(
     _i1.TestSessionBuilder sessionBuilder,
     String mediaId, {
     required int offset,
@@ -1029,7 +1303,7 @@ class _MediaCommentEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i9.MediaCommentsPageDto>);
+                as _i3.Future<_i19.MediaCommentsPageDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1039,7 +1313,7 @@ class _MediaCommentEndpoint {
 
   _i3.Future<void> createComment(
     _i1.TestSessionBuilder sessionBuilder,
-    _i10.CreateMediaCommentRequest input,
+    _i20.CreateMediaCommentRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1070,7 +1344,7 @@ class _MediaCommentEndpoint {
 
   _i3.Future<void> updateComment(
     _i1.TestSessionBuilder sessionBuilder,
-    _i11.UpdateMediaCommentRequest input,
+    _i21.UpdateMediaCommentRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1141,7 +1415,7 @@ class _MediaDetailEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i12.MediaDetailDto> getById(
+  _i3.Future<_i22.MediaDetailDto> getById(
     _i1.TestSessionBuilder sessionBuilder,
     String mediaId, {
     String? locale,
@@ -1168,7 +1442,7 @@ class _MediaDetailEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i12.MediaDetailDto>);
+                as _i3.Future<_i22.MediaDetailDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1189,7 +1463,7 @@ class _MediaRatingEndpoint {
 
   _i3.Future<void> setRating(
     _i1.TestSessionBuilder sessionBuilder,
-    _i13.SetMediaRatingRequest input,
+    _i23.SetMediaRatingRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1231,7 +1505,7 @@ class _MediaStateEndpoint {
 
   _i3.Future<void> toggleFavorite(
     _i1.TestSessionBuilder sessionBuilder,
-    _i14.ToggleFavoriteRequest input,
+    _i24.ToggleFavoriteRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1262,7 +1536,7 @@ class _MediaStateEndpoint {
 
   _i3.Future<void> markViewed(
     _i1.TestSessionBuilder sessionBuilder,
-    _i15.MarkViewedRequest input,
+    _i25.MarkViewedRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1293,7 +1567,7 @@ class _MediaStateEndpoint {
 
   _i3.Future<void> setVisibility(
     _i1.TestSessionBuilder sessionBuilder,
-    _i16.SetMediaVisibilityRequest input,
+    _i26.SetMediaVisibilityRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1375,7 +1649,7 @@ class _ProfileEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i17.CurrentUserProfile> getMyProfile(
+  _i3.Future<_i27.CurrentUserProfile> getMyProfile(
     _i1.TestSessionBuilder sessionBuilder,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -1397,7 +1671,7 @@ class _ProfileEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i17.CurrentUserProfile>);
+                as _i3.Future<_i27.CurrentUserProfile>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1405,9 +1679,9 @@ class _ProfileEndpoint {
     });
   }
 
-  _i3.Future<_i17.CurrentUserProfile> completeProfile(
+  _i3.Future<_i27.CurrentUserProfile> completeProfile(
     _i1.TestSessionBuilder sessionBuilder,
-    _i18.CompleteProfileRequest input,
+    _i28.CompleteProfileRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1428,7 +1702,7 @@ class _ProfileEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i17.CurrentUserProfile>);
+                as _i3.Future<_i27.CurrentUserProfile>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1447,7 +1721,7 @@ class _ProfileHubEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i19.ProfileOverviewDto> getOverview(
+  _i3.Future<_i29.ProfileOverviewDto> getOverview(
     _i1.TestSessionBuilder sessionBuilder,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -1469,7 +1743,7 @@ class _ProfileHubEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i19.ProfileOverviewDto>);
+                as _i3.Future<_i29.ProfileOverviewDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1477,9 +1751,9 @@ class _ProfileHubEndpoint {
     });
   }
 
-  _i3.Future<_i20.UserPreferencesDto> updateSettings(
+  _i3.Future<_i30.UserPreferencesDto> updateSettings(
     _i1.TestSessionBuilder sessionBuilder,
-    _i21.UpdateUserPreferencesRequest input,
+    _i31.UpdateUserPreferencesRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1500,7 +1774,7 @@ class _ProfileHubEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i20.UserPreferencesDto>);
+                as _i3.Future<_i30.UserPreferencesDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1508,7 +1782,7 @@ class _ProfileHubEndpoint {
     });
   }
 
-  _i3.Future<_i22.ProfileMediaPageDto> getHiddenItems(
+  _i3.Future<_i32.ProfileMediaPageDto> getHiddenItems(
     _i1.TestSessionBuilder sessionBuilder, {
     String? locale,
     required int offset,
@@ -1537,7 +1811,7 @@ class _ProfileHubEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i22.ProfileMediaPageDto>);
+                as _i3.Future<_i32.ProfileMediaPageDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1545,7 +1819,7 @@ class _ProfileHubEndpoint {
     });
   }
 
-  _i3.Future<_i22.ProfileMediaPageDto> getHistoryItems(
+  _i3.Future<_i32.ProfileMediaPageDto> getHistoryItems(
     _i1.TestSessionBuilder sessionBuilder, {
     String? locale,
     required int offset,
@@ -1574,7 +1848,7 @@ class _ProfileHubEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i22.ProfileMediaPageDto>);
+                as _i3.Future<_i32.ProfileMediaPageDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1582,7 +1856,7 @@ class _ProfileHubEndpoint {
     });
   }
 
-  _i3.Future<_i22.ProfileMediaPageDto> getExcludedItems(
+  _i3.Future<_i32.ProfileMediaPageDto> getExcludedItems(
     _i1.TestSessionBuilder sessionBuilder, {
     String? locale,
     required int offset,
@@ -1611,7 +1885,7 @@ class _ProfileHubEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i22.ProfileMediaPageDto>);
+                as _i3.Future<_i32.ProfileMediaPageDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1630,7 +1904,7 @@ class _RecommendationEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i23.RecommendationConfigDto> getConfig(
+  _i3.Future<_i33.RecommendationConfigDto> getConfig(
     _i1.TestSessionBuilder sessionBuilder, {
     String? locale,
   }) async {
@@ -1653,7 +1927,7 @@ class _RecommendationEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i23.RecommendationConfigDto>);
+                as _i3.Future<_i33.RecommendationConfigDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1661,9 +1935,9 @@ class _RecommendationEndpoint {
     });
   }
 
-  _i3.Future<_i24.RecommendationFeedDto> getFeed(
+  _i3.Future<_i34.RecommendationFeedDto> getFeed(
     _i1.TestSessionBuilder sessionBuilder,
-    _i25.RecommendationFeedRequest input, {
+    _i35.RecommendationFeedRequest input, {
     String? locale,
   }) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -1688,7 +1962,7 @@ class _RecommendationEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i24.RecommendationFeedDto>);
+                as _i3.Future<_i34.RecommendationFeedDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1698,7 +1972,7 @@ class _RecommendationEndpoint {
 
   _i3.Future<void> dismiss(
     _i1.TestSessionBuilder sessionBuilder,
-    _i26.RecommendationSwipeRequest input,
+    _i36.RecommendationSwipeRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1729,7 +2003,7 @@ class _RecommendationEndpoint {
 
   _i3.Future<void> rate(
     _i1.TestSessionBuilder sessionBuilder,
-    _i27.RecommendationRateRequest input,
+    _i37.RecommendationRateRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1797,7 +2071,7 @@ class _SearchEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i28.MediaSearchFiltersDto> getFilters(
+  _i3.Future<_i38.MediaSearchFiltersDto> getFilters(
     _i1.TestSessionBuilder sessionBuilder, {
     String? locale,
   }) async {
@@ -1820,7 +2094,7 @@ class _SearchEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i28.MediaSearchFiltersDto>);
+                as _i3.Future<_i38.MediaSearchFiltersDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1828,9 +2102,9 @@ class _SearchEndpoint {
     });
   }
 
-  _i3.Future<_i29.MediaSearchPageDto> search(
+  _i3.Future<_i39.MediaSearchPageDto> search(
     _i1.TestSessionBuilder sessionBuilder,
-    _i30.MediaSearchRequest input, {
+    _i40.MediaSearchRequest input, {
     String? locale,
   }) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -1855,7 +2129,7 @@ class _SearchEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i29.MediaSearchPageDto>);
+                as _i3.Future<_i39.MediaSearchPageDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1874,7 +2148,7 @@ class _UserListEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<List<_i31.LibraryBucketDto>> getMyLists(
+  _i3.Future<List<_i41.LibraryBucketDto>> getMyLists(
     _i1.TestSessionBuilder sessionBuilder,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -1896,7 +2170,7 @@ class _UserListEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<List<_i31.LibraryBucketDto>>);
+                as _i3.Future<List<_i41.LibraryBucketDto>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1906,7 +2180,7 @@ class _UserListEndpoint {
 
   _i3.Future<void> addMedia(
     _i1.TestSessionBuilder sessionBuilder,
-    _i32.AddMediaToListRequest input,
+    _i42.AddMediaToListRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1937,7 +2211,7 @@ class _UserListEndpoint {
 
   _i3.Future<void> removeMedia(
     _i1.TestSessionBuilder sessionBuilder,
-    _i33.RemoveMediaFromListRequest input,
+    _i43.RemoveMediaFromListRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1968,7 +2242,7 @@ class _UserListEndpoint {
 
   _i3.Future<void> createUserList(
     _i1.TestSessionBuilder sessionBuilder,
-    _i34.CreateUserListRequest input,
+    _i44.CreateUserListRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1999,7 +2273,7 @@ class _UserListEndpoint {
 
   _i3.Future<void> renameUserList(
     _i1.TestSessionBuilder sessionBuilder,
-    _i35.RenameUserListRequest input,
+    _i45.RenameUserListRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -2030,7 +2304,7 @@ class _UserListEndpoint {
 
   _i3.Future<void> deleteUserList(
     _i1.TestSessionBuilder sessionBuilder,
-    _i36.DeleteUserListRequest input,
+    _i46.DeleteUserListRequest input,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -2070,7 +2344,7 @@ class _UserProfileEditEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i5.UserProfileModel> removeUserImage(
+  _i3.Future<_i15.UserProfileModel> removeUserImage(
     _i1.TestSessionBuilder sessionBuilder,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -2092,7 +2366,7 @@ class _UserProfileEditEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i5.UserProfileModel>);
+                as _i3.Future<_i15.UserProfileModel>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2100,9 +2374,9 @@ class _UserProfileEditEndpoint {
     });
   }
 
-  _i3.Future<_i5.UserProfileModel> setUserImage(
+  _i3.Future<_i15.UserProfileModel> setUserImage(
     _i1.TestSessionBuilder sessionBuilder,
-    _i37.ByteData image,
+    _i47.ByteData image,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -2123,7 +2397,7 @@ class _UserProfileEditEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i5.UserProfileModel>);
+                as _i3.Future<_i15.UserProfileModel>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2131,7 +2405,7 @@ class _UserProfileEditEndpoint {
     });
   }
 
-  _i3.Future<_i5.UserProfileModel> changeUserName(
+  _i3.Future<_i15.UserProfileModel> changeUserName(
     _i1.TestSessionBuilder sessionBuilder,
     String? userName,
   ) async {
@@ -2154,7 +2428,7 @@ class _UserProfileEditEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i5.UserProfileModel>);
+                as _i3.Future<_i15.UserProfileModel>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2162,7 +2436,7 @@ class _UserProfileEditEndpoint {
     });
   }
 
-  _i3.Future<_i5.UserProfileModel> changeFullName(
+  _i3.Future<_i15.UserProfileModel> changeFullName(
     _i1.TestSessionBuilder sessionBuilder,
     String? fullName,
   ) async {
@@ -2185,7 +2459,7 @@ class _UserProfileEditEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i5.UserProfileModel>);
+                as _i3.Future<_i15.UserProfileModel>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2193,7 +2467,7 @@ class _UserProfileEditEndpoint {
     });
   }
 
-  _i3.Future<_i5.UserProfileModel> get(
+  _i3.Future<_i15.UserProfileModel> get(
     _i1.TestSessionBuilder sessionBuilder,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
@@ -2215,7 +2489,7 @@ class _UserProfileEditEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i5.UserProfileModel>);
+                as _i3.Future<_i15.UserProfileModel>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2234,7 +2508,7 @@ class _GreetingEndpoint {
 
   final _i2.SerializationManager _serializationManager;
 
-  _i3.Future<_i38.Greeting> hello(
+  _i3.Future<_i48.Greeting> hello(
     _i1.TestSessionBuilder sessionBuilder,
     String name,
   ) async {
@@ -2257,7 +2531,7 @@ class _GreetingEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<_i38.Greeting>);
+                as _i3.Future<_i48.Greeting>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

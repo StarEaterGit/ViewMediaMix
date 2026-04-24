@@ -1,0 +1,5 @@
+class: AiChatResultItemDto
+immutable: true
+fields:
+  media: HomeMediaCardDto
+  reason: String?

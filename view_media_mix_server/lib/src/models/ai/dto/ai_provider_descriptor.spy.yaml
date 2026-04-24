@@ -1,0 +1,10 @@
+class: AiProviderDescriptor
+immutable: true
+fields:
+  code: String
+  title: String
+  supportedModels: List<String>
+  defaultModel: String
+  fields: List<AiProviderFieldDescriptor>
+  connectionMode: String
+  serverRegionLabel: String?

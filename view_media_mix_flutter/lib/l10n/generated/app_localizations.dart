@@ -1627,6 +1627,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Service is temporarily unavailable. Please try again a little later.'**
   String get errorServiceUnavailable;
+
+  /// No description provided for @profileAiSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assistant'**
+  String get profileAiSectionTitle;
+
+  /// No description provided for @profileAiSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect providers and models for personal AI workflows.'**
+  String get profileAiSectionSubtitle;
+
+  /// No description provided for @profileAiAddProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Add provider'**
+  String get profileAiAddProvider;
+
+  /// No description provided for @profileAiEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing connected yet'**
+  String get profileAiEmptyTitle;
+
+  /// No description provided for @profileAiEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add OpenRouter, OpenAI, YandexGPT, or another provider to use AI in recommendations and lists.'**
+  String get profileAiEmptySubtitle;
+
+  /// No description provided for @profileAiProviderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get profileAiProviderLabel;
+
+  /// No description provided for @profileAiModelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get profileAiModelLabel;
+
+  /// No description provided for @profileAiApiKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get profileAiApiKeyLabel;
+
+  /// No description provided for @profileAiBaseUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL'**
+  String get profileAiBaseUrlLabel;
+
+  /// No description provided for @profileAiFolderIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder ID'**
+  String get profileAiFolderIdLabel;
+
+  /// No description provided for @profileAiAdditionalInstructionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional instructions'**
+  String get profileAiAdditionalInstructionsLabel;
+
+  /// No description provided for @profileAiEnabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get profileAiEnabledLabel;
+
+  /// No description provided for @profileAiDefaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as default'**
+  String get profileAiDefaultLabel;
+
+  /// No description provided for @profileAiSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save config'**
+  String get profileAiSaveButton;
+
+  /// No description provided for @profileAiDeleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete config'**
+  String get profileAiDeleteButton;
+
+  /// No description provided for @profileAiTestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get profileAiTestButton;
+
+  /// No description provided for @profileAiConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get profileAiConfigured;
+
+  /// No description provided for @profileAiNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get profileAiNotConfigured;
+
+  /// No description provided for @profileAiSecretHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Secrets are stored securely and are not shown after saving.'**
+  String get profileAiSecretHint;
+
+  /// No description provided for @errorAiInvalidProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid AI provider.'**
+  String get errorAiInvalidProvider;
+
+  /// No description provided for @errorAiInvalidModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid AI model.'**
+  String get errorAiInvalidModel;
+
+  /// No description provided for @errorAiInvalidSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the AI provider API key.'**
+  String get errorAiInvalidSecret;
+
+  /// No description provided for @errorAiConfigNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'AI configuration was not found.'**
+  String get errorAiConfigNotFound;
+
+  /// No description provided for @errorAiProviderNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'AI provider is not configured.'**
+  String get errorAiProviderNotConfigured;
+
+  /// No description provided for @errorAiTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to test AI connection.'**
+  String get errorAiTestFailed;
+
+  /// No description provided for @profileAiConnectionModeServerProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Via server'**
+  String get profileAiConnectionModeServerProxy;
+
+  /// No description provided for @profileAiConnectionModeDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get profileAiConnectionModeDirect;
+
+  /// No description provided for @profileAiServerRegionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server region'**
+  String get profileAiServerRegionLabel;
+
+  /// No description provided for @profileAiAdditionalInstructionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: use only my selected lists and avoid repeating previous suggestions'**
+  String get profileAiAdditionalInstructionsHint;
+
+  /// No description provided for @profileAiDisabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get profileAiDisabledLabel;
+
+  /// No description provided for @errorAiProviderUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This AI provider is not supported yet.'**
+  String get errorAiProviderUnsupported;
+
+  /// No description provided for @errorAiInvalidConfigId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid AI configuration id.'**
+  String get errorAiInvalidConfigId;
+
+  /// No description provided for @errorAiInvalidMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'AI message must be between 1 and 150 characters.'**
+  String get errorAiInvalidMessage;
+
+  /// No description provided for @errorAiInvalidSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one source for analysis.'**
+  String get errorAiInvalidSources;
+
+  /// No description provided for @errorAiInvalidResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the AI recommendation list.'**
+  String get errorAiInvalidResult;
+
+  /// No description provided for @errorAiProviderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect an AI provider in your profile first.'**
+  String get errorAiProviderMissing;
+
+  /// No description provided for @errorAiProviderRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get a response from the AI provider. Check your key or try again later.'**
+  String get errorAiProviderRequestFailed;
+
+  /// No description provided for @errorAiProviderResponseInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'AI returned an invalid response. Try changing your request.'**
+  String get errorAiProviderResponseInvalid;
+
+  /// No description provided for @errorAiProviderNotImplemented.
+  ///
+  /// In en, this message translates to:
+  /// **'This AI provider is not supported for chat yet.'**
+  String get errorAiProviderNotImplemented;
 }
 
 class _AppLocalizationsDelegate

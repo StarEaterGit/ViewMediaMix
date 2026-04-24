@@ -828,4 +828,133 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorServiceUnavailable =>
       'Service is temporarily unavailable. Please try again a little later.';
+
+  @override
+  String get profileAiSectionTitle => 'AI assistant';
+
+  @override
+  String get profileAiSectionSubtitle =>
+      'Connect providers and models for personal AI workflows.';
+
+  @override
+  String get profileAiAddProvider => 'Add provider';
+
+  @override
+  String get profileAiEmptyTitle => 'Nothing connected yet';
+
+  @override
+  String get profileAiEmptySubtitle =>
+      'Add OpenRouter, OpenAI, YandexGPT, or another provider to use AI in recommendations and lists.';
+
+  @override
+  String get profileAiProviderLabel => 'Provider';
+
+  @override
+  String get profileAiModelLabel => 'Model';
+
+  @override
+  String get profileAiApiKeyLabel => 'API key';
+
+  @override
+  String get profileAiBaseUrlLabel => 'Base URL';
+
+  @override
+  String get profileAiFolderIdLabel => 'Folder ID';
+
+  @override
+  String get profileAiAdditionalInstructionsLabel => 'Additional instructions';
+
+  @override
+  String get profileAiEnabledLabel => 'Enabled';
+
+  @override
+  String get profileAiDefaultLabel => 'Use as default';
+
+  @override
+  String get profileAiSaveButton => 'Save config';
+
+  @override
+  String get profileAiDeleteButton => 'Delete config';
+
+  @override
+  String get profileAiTestButton => 'Test connection';
+
+  @override
+  String get profileAiConfigured => 'Configured';
+
+  @override
+  String get profileAiNotConfigured => 'Not configured';
+
+  @override
+  String get profileAiSecretHint =>
+      'Secrets are stored securely and are not shown after saving.';
+
+  @override
+  String get errorAiInvalidProvider => 'Invalid AI provider.';
+
+  @override
+  String get errorAiInvalidModel => 'Invalid AI model.';
+
+  @override
+  String get errorAiInvalidSecret => 'Check the AI provider API key.';
+
+  @override
+  String get errorAiConfigNotFound => 'AI configuration was not found.';
+
+  @override
+  String get errorAiProviderNotConfigured => 'AI provider is not configured.';
+
+  @override
+  String get errorAiTestFailed => 'Failed to test AI connection.';
+
+  @override
+  String get profileAiConnectionModeServerProxy => 'Via server';
+
+  @override
+  String get profileAiConnectionModeDirect => 'Direct';
+
+  @override
+  String get profileAiServerRegionLabel => 'Server region';
+
+  @override
+  String get profileAiAdditionalInstructionsHint =>
+      'For example: use only my selected lists and avoid repeating previous suggestions';
+
+  @override
+  String get profileAiDisabledLabel => 'Disabled';
+
+  @override
+  String get errorAiProviderUnsupported =>
+      'This AI provider is not supported yet.';
+
+  @override
+  String get errorAiInvalidConfigId => 'Invalid AI configuration id.';
+
+  @override
+  String get errorAiInvalidMessage =>
+      'AI message must be between 1 and 150 characters.';
+
+  @override
+  String get errorAiInvalidSources =>
+      'Choose at least one source for analysis.';
+
+  @override
+  String get errorAiInvalidResult =>
+      'Could not save the AI recommendation list.';
+
+  @override
+  String get errorAiProviderMissing =>
+      'Connect an AI provider in your profile first.';
+
+  @override
+  String get errorAiProviderRequestFailed =>
+      'Could not get a response from the AI provider. Check your key or try again later.';
+
+  @override
+  String get errorAiProviderResponseInvalid =>
+      'AI returned an invalid response. Try changing your request.';
+
+  @override
+  String get errorAiProviderNotImplemented =>
+      'This AI provider is not supported for chat yet.';
 }

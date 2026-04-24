@@ -1,0 +1,7 @@
+class: TestAiProviderConfigRequest
+immutable: true
+fields:
+  configId: String?
+  providerCode: String
+  modelCode: String
+  secretJson: Map<String, String>

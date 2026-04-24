@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/client/serverpod_client_factory.dart';
 import '../core/settings/app_settings_cubit.dart';
 import '../core/settings/settings_repository.dart';
+import '../features/ai_assistant/repositories/ai_assistant_repository.dart';
+import '../features/ai_settings/data/ai_settings_repository.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/home/data/home_repository.dart';
 import '../features/library/data/library_repository.dart';
@@ -47,6 +49,10 @@ class AppProviders extends StatelessWidget {
         RepositoryProvider(create: (_) => MediaActionsRepository(clientFactory)),
         RepositoryProvider(create: (_) => LibraryRepository(clientFactory)),
         RepositoryProvider(create: (_) => MediaDetailRepository(clientFactory)),
+        RepositoryProvider(create: (_) => AiSettingsRepository(clientFactory)),
+        RepositoryProvider<AiAssistantRepository>(
+          create: (_) => const MockAiAssistantRepository(),
+        ),
         RepositoryProvider(
           create: (_) => MediaCommentsRepository(clientFactory),
         ),

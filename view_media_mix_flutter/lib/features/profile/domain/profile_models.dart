@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:view_media_mix_client/view_media_mix_client.dart';
 
 import '../../home/domain/home_models.dart';
 
@@ -29,6 +30,10 @@ class ProfileVm extends Equatable {
     required this.favoritesCount,
     required this.ratedCount,
     required this.listsCount,
+    required this.aiProviders,
+    required this.aiConfigs,
+    required this.aiConnectionMode,
+    required this.aiServerRegionLabel,
   });
 
   final String id;
@@ -52,6 +57,11 @@ class ProfileVm extends Equatable {
   final int favoritesCount;
   final int ratedCount;
   final int listsCount;
+
+  final List<AiProviderDescriptor> aiProviders;
+  final List<AiProviderConfigDto> aiConfigs;
+  final String aiConnectionMode;
+  final String? aiServerRegionLabel;
 
   int? get age {
     final birthDate = this.birthDate;
@@ -88,6 +98,10 @@ class ProfileVm extends Equatable {
     favoritesCount,
     ratedCount,
     listsCount,
+    aiProviders,
+    aiConfigs,
+    aiConnectionMode,
+    aiServerRegionLabel,
   ];
 }
 

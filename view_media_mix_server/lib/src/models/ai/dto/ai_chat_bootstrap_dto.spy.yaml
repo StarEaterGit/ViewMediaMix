@@ -1,0 +1,5 @@
+class: AiChatBootstrapDto
+immutable: true
+fields:
+  sources: List<AiChatSourceDto>
+  hasEnabledProvider: bool

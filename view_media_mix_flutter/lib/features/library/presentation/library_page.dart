@@ -9,6 +9,7 @@ import '../../../core/i18n/l10n.dart';
 import '../../../core/settings/app_settings_cubit.dart';
 import '../../../core/settings/app_settings_state.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../ai_assistant/presentation/widgets/ai_assistant_fab.dart';
 import '../../media_actions/bloc/library_sync_cubit.dart';
 import '../bloc/library_items_cubit.dart';
 import '../bloc/library_items_state.dart';
@@ -300,153 +301,196 @@ class _LibraryPageState extends State<LibraryPage>
             },
           ),
         ],
-        child: NotificationListener<ScrollNotification>(
-          onNotification: _onScroll,
-          child: RefreshIndicator.adaptive(
-            onRefresh: _refreshAll,
-            child: BlocBuilder<LibraryOverviewCubit, LibraryOverviewState>(
-              builder: (context, overviewState) {
-                return BlocBuilder<LibraryItemsCubit, LibraryItemsState>(
-                  builder: (context, itemsState) {
-                    return CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
-                      ),
-                      slivers: [
-                        SliverAppBar(
-                          pinned: true,
-                          toolbarHeight: 78,
-                          centerTitle: true,
-                          elevation: 0,
-                          scrolledUnderElevation: 0,
-                          surfaceTintColor: Colors.transparent,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(
-                              bottom: Radius.circular(AppRadius.lg),
-                            ),
+        child: Stack(
+          children: [
+            NotificationListener<ScrollNotification>(
+              onNotification: _onScroll,
+              child: RefreshIndicator.adaptive(
+                onRefresh: _refreshAll,
+                child: BlocBuilder<LibraryOverviewCubit, LibraryOverviewState>(
+                  builder: (context, overviewState) {
+                    return BlocBuilder<LibraryItemsCubit, LibraryItemsState>(
+                      builder: (context, itemsState) {
+                        return CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
                           ),
-                          title: Text(context.l10n.listsTab),
-                        ),
-                        if (overviewState.status == LibraryOverviewStatus.loading)
-                          const SliverFillRemaining(
-                            child: Center(child: AppLoader()),
-                          )
-                        else ...[
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.all(
-                                AppSpacing.pageHorizontal,
+                          slivers: [
+                            SliverAppBar(
+                              pinned: true,
+                              toolbarHeight: 78,
+                              centerTitle: true,
+                              elevation: 0,
+                              scrolledUnderElevation: 0,
+                              surfaceTintColor: Colors.transparent,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(
+                                  bottom: Radius.circular(AppRadius.lg),
+                                ),
                               ),
-                              child: Column(
-                                children: [
-                                  LibrarySectionCard(
-                                    title: context.l10n.librarySectionUserLists,
-                                    subtitle: context
-                                        .l10n.librarySectionUserListsSubtitle,
-                                    expanded: _listsExpanded,
-                                    onToggle: () =>
-                                        _toggleSection(LibraryBucketKind.userList),
-                                    headerAction: IconButton(
-                                      onPressed: _createUserList,
-                                      icon: const Icon(Icons.add_rounded),
-                                      tooltip:
-                                      context.l10n.libraryCreateListButton,
-                                    ),
-                                    child: Wrap(
-                                      spacing: 10,
-                                      runSpacing: 10,
-                                      children: overviewState.overview?.userLists
-                                          .map(
-                                            (bucket) => LibraryBucketChip(
-                                          bucket: bucket,
-                                          selected:
-                                          _isSelected(itemsState, bucket),
-                                          onTap: () => _selectBucket(bucket),
-                                          onMore: () =>
-                                              _manageUserList(bucket),
-                                        ),
-                                      )
-                                          .toList() ??
-                                          [],
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                  LibrarySectionCard(
-                                    title: context.l10n.librarySectionRatings,
-                                    subtitle: context
-                                        .l10n.librarySectionRatingsSubtitle,
-                                    expanded: _ratingsExpanded,
-                                    onToggle: () =>
-                                        _toggleSection(LibraryBucketKind.rating),
-                                    child: Wrap(
-                                      spacing: 10,
-                                      runSpacing: 10,
-                                      children: overviewState.overview?.ratings
-                                          .map(
-                                            (bucket) => LibraryBucketChip(
-                                          bucket: LibraryBucketVm(
-                                            id: bucket.id,
-                                            code: bucket.code,
-                                            title: '${bucket.title}★',
-                                            count: bucket.count,
-                                            kind: bucket.kind,
-                                          ),
-                                          selected: _isSelected(itemsState, bucket),
-                                          onTap: () => _selectBucket(bucket),
-                                        ),
-                                      )
-                                          .toList() ??
-                                          [],
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                  LibrarySectionCard(
-                                    title: context.l10n.librarySectionTypes,
-                                    subtitle:
-                                    context.l10n.librarySectionTypesSubtitle,
-                                    expanded: _typesExpanded,
-                                    onToggle: () => _toggleSection(
-                                      LibraryBucketKind.mediaType,
-                                    ),
-                                    child: Wrap(
-                                      spacing: 10,
-                                      runSpacing: 10,
-                                      children: overviewState.overview?.mediaTypes
-                                          .map(
-                                            (bucket) => LibraryBucketChip(
-                                          bucket: bucket,
-                                          selected:
-                                          _isSelected(itemsState, bucket),
-                                          onTap: () => _selectBucket(bucket),
-                                        ),
-                                      )
-                                          .toList() ??
-                                          [],
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              title: Text(context.l10n.listsTab),
                             ),
-                          ),
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                AppSpacing.pageHorizontal,
-                                AppSpacing.lg,
-                                AppSpacing.pageHorizontal,
-                                AppSpacing.xxxl,
+                            if (overviewState.status ==
+                                LibraryOverviewStatus.loading)
+                              const SliverFillRemaining(
+                                child: Center(child: AppLoader()),
+                              )
+                            else ...[
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(
+                                    AppSpacing.pageHorizontal,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      LibrarySectionCard(
+                                        title: context
+                                            .l10n.librarySectionUserLists,
+                                        subtitle: context.l10n
+                                            .librarySectionUserListsSubtitle,
+                                        expanded: _listsExpanded,
+                                        onToggle: () => _toggleSection(
+                                          LibraryBucketKind.userList,
+                                        ),
+                                        headerAction: IconButton(
+                                          onPressed: _createUserList,
+                                          icon: const Icon(Icons.add_rounded),
+                                          tooltip: context
+                                              .l10n.libraryCreateListButton,
+                                        ),
+                                        child: Wrap(
+                                          spacing: 10,
+                                          runSpacing: 10,
+                                          children: overviewState
+                                              .overview?.userLists
+                                              .map(
+                                                (bucket) =>
+                                                LibraryBucketChip(
+                                                  bucket: bucket,
+                                                  selected: _isSelected(
+                                                    itemsState,
+                                                    bucket,
+                                                  ),
+                                                  onTap: () =>
+                                                      _selectBucket(bucket),
+                                                  onMore: () =>
+                                                      _manageUserList(
+                                                        bucket,
+                                                      ),
+                                                ),
+                                          )
+                                              .toList() ??
+                                              [],
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        height: AppSpacing.lg,
+                                      ),
+                                      LibrarySectionCard(
+                                        title: context
+                                            .l10n.librarySectionRatings,
+                                        subtitle: context.l10n
+                                            .librarySectionRatingsSubtitle,
+                                        expanded: _ratingsExpanded,
+                                        onToggle: () => _toggleSection(
+                                          LibraryBucketKind.rating,
+                                        ),
+                                        child: Wrap(
+                                          spacing: 10,
+                                          runSpacing: 10,
+                                          children: overviewState
+                                              .overview?.ratings
+                                              .map(
+                                                (bucket) =>
+                                                LibraryBucketChip(
+                                                  bucket: LibraryBucketVm(
+                                                    id: bucket.id,
+                                                    code: bucket.code,
+                                                    title:
+                                                    '${bucket.title}★',
+                                                    count: bucket.count,
+                                                    kind: bucket.kind,
+                                                  ),
+                                                  selected: _isSelected(
+                                                    itemsState,
+                                                    bucket,
+                                                  ),
+                                                  onTap: () =>
+                                                      _selectBucket(bucket),
+                                                ),
+                                          )
+                                              .toList() ??
+                                              [],
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        height: AppSpacing.lg,
+                                      ),
+                                      LibrarySectionCard(
+                                        title:
+                                        context.l10n.librarySectionTypes,
+                                        subtitle: context
+                                            .l10n.librarySectionTypesSubtitle,
+                                        expanded: _typesExpanded,
+                                        onToggle: () => _toggleSection(
+                                          LibraryBucketKind.mediaType,
+                                        ),
+                                        child: Wrap(
+                                          spacing: 10,
+                                          runSpacing: 10,
+                                          children: overviewState
+                                              .overview?.mediaTypes
+                                              .map(
+                                                (bucket) =>
+                                                LibraryBucketChip(
+                                                  bucket: bucket,
+                                                  selected: _isSelected(
+                                                    itemsState,
+                                                    bucket,
+                                                  ),
+                                                  onTap: () =>
+                                                      _selectBucket(bucket),
+                                                ),
+                                          )
+                                              .toList() ??
+                                              [],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              child: _buildItemsContent(context, itemsState),
-                            ),
-                          ),
-                        ],
-                      ],
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    AppSpacing.pageHorizontal,
+                                    AppSpacing.lg,
+                                    AppSpacing.pageHorizontal,
+                                    AppSpacing.xxxl +
+                                        AppSpacing.navBarHeight +
+                                        72,
+                                  ),
+                                  child: _buildItemsContent(
+                                    context,
+                                    itemsState,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        );
+                      },
                     );
                   },
-                );
-              },
+                ),
+              ),
             ),
-          ),
+            Positioned(
+              right: 20,
+              bottom: AppSpacing.navBarHeight + 14,
+              child: const AiAssistantFab(),
+            ),
+          ],
         ),
       ),
     );
