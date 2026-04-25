@@ -362,5 +362,116 @@
     "errorAiProviderRequestFailed": "Could not get a response from the AI provider. Check your key or try again later.",
     "errorAiProviderResponseInvalid": "AI returned an invalid response. Try changing your request.",
     "errorAiProviderNotImplemented": "This AI provider is not supported for chat yet.",
-    "errorAiInvalidSecret": "Check the AI provider API key."
+    "errorAiInvalidSecret": "Check the AI provider API key.",
+    "aiAssistantTitle": "AI assistant",
+    "aiAssistantSubtitle": "Works with your lists",
+    "aiAssistantWelcomeMessage": "Choose sources, an AI provider, and write a request. For example: “recommend anime to rewatch”.",
+
+    "aiAssistantLoadingProviders": "Loading providers...",
+    "aiAssistantLoadingSources": "Loading sources...",
+
+    "aiAssistantDefaultProvider": "Default",
+    "aiAssistantDisabled": "Disabled",
+    "aiAssistantServerRegion": "Server",
+
+    "aiAssistantNoProviderTitle": "AI provider is not connected",
+    "aiAssistantNoProviderSubtitle": "Add an API key in profile settings",
+    "aiAssistantNoProviderSnackbar": "Connect an AI provider in profile settings first.",
+
+    "aiAssistantProviderSheetTitle": "Choose AI provider",
+    "aiAssistantProviderSheetSubtitle": "Choose the connected provider that will handle the request.",
+
+    "aiAssistantSourcesTitle": "Analysis sources",
+    "aiAssistantNoSourcesSelected": "No sources selected",
+    "aiAssistantSourcesSheetTitle": "Choose sources",
+    "aiAssistantSourcesSheetSubtitle": "AI will use selected lists and ratings. The server will deduplicate items.",
+    "aiAssistantSourcesSearchHint": "Search list or source",
+
+    "aiAssistantRecommendedSources": "Recommended",
+    "aiAssistantClear": "Clear",
+    "aiAssistantCancel": "Cancel",
+    "aiAssistantApply": "Done",
+    "aiAssistantSourcesNotFound": "Nothing found",
+
+    "aiAssistantEmptySourceSubtitle": "Empty for now",
+    "aiAssistantEmptyListSubtitle": "Empty list",
+    "aiAssistantNoRatingsSubtitle": "No ratings yet",
+    "aiAssistantRatedSourceTitle": "Rated",
+
+    "aiAssistantMediaCountSubtitle": "{count} media in list",
+    "@aiAssistantMediaCountSubtitle": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+
+    "aiAssistantRatedSourceSubtitle": "{count} rated media, deduplicated with lists",
+    "@aiAssistantRatedSourceSubtitle": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+
+    "aiAssistantSelectedCount": "Selected: {count}",
+    "@aiAssistantSelectedCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+
+    "aiAssistantConnectionModeServerProxy": "Server proxy",
+    "aiAssistantConnectionModeDirect": "Direct",
+
+    "aiAssistantSuggestionAnime": "Recommend anime to rewatch",
+    "aiAssistantSuggestionMovie": "Pick a movie for tonight",
+    "aiAssistantSuggestionEvening": "What should I watch from my lists?",
+
+    "aiAssistantInputHint": "Example: recommend anime to rewatch",
+    "aiAssistantChooseSourcesFirst": "Choose analysis sources first.",
+    "aiAssistantProviderDisabled": "This AI provider is disabled.",
+
+    "aiAssistantThinking": "{providerTitle} is analyzing selected sources...",
+    "@aiAssistantThinking": {
+      "placeholders": {
+        "providerTitle": {
+          "type": "String"
+        }
+      }
+    },
+
+    "aiAssistantDefaultRecommendationReason": "Matches your selected sources and ratings.",
+
+    "aiAssistantSaveAsAiList": "Save as AI list",
+    "aiAssistantSaveSheetTitle": "Save recommendation list",
+
+    "aiAssistantSaveSheetSubtitle": "{count} media items will be added to a new user list.",
+    "@aiAssistantSaveSheetSubtitle": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+
+    "aiAssistantListNameLabel": "List name",
+    "aiAssistantSaveList": "Save list",
+
+    "aiAssistantAnimeListName": "AI • Anime to rewatch",
+    "aiAssistantMovieListName": "AI • Movies for tonight",
+    "aiAssistantDefaultListName": "AI • Recommendations",
+
+    "aiAssistantSavedRealList": "List \"{name}\" was created.",
+    "@aiAssistantSavedRealList": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    }
 }

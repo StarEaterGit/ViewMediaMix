@@ -957,4 +957,170 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errorAiProviderNotImplemented =>
       'Этот AI-провайдер пока не поддерживается для чата.';
+
+  @override
+  String get aiAssistantTitle => 'AI помощник';
+
+  @override
+  String get aiAssistantSubtitle => 'Работает с твоими списками';
+
+  @override
+  String get aiAssistantWelcomeMessage =>
+      'Выбери источники, провайдера AI и напиши запрос. Например: «посоветуй мне какое аниме пересмотреть».';
+
+  @override
+  String get aiAssistantLoadingProviders => 'Загружаем провайдеры...';
+
+  @override
+  String get aiAssistantLoadingSources => 'Загружаем источники...';
+
+  @override
+  String get aiAssistantDefaultProvider => 'По умолчанию';
+
+  @override
+  String get aiAssistantDisabled => 'Отключён';
+
+  @override
+  String get aiAssistantServerRegion => 'Сервер';
+
+  @override
+  String get aiAssistantNoProviderTitle => 'AI провайдер не подключён';
+
+  @override
+  String get aiAssistantNoProviderSubtitle => 'Добавь API ключ в профиле';
+
+  @override
+  String get aiAssistantNoProviderSnackbar =>
+      'Сначала подключи AI провайдера в профиле.';
+
+  @override
+  String get aiAssistantProviderSheetTitle => 'Выбор AI провайдера';
+
+  @override
+  String get aiAssistantProviderSheetSubtitle =>
+      'Выбери подключенный провайдер, через который будет выполнен запрос.';
+
+  @override
+  String get aiAssistantSourcesTitle => 'Источники анализа';
+
+  @override
+  String get aiAssistantNoSourcesSelected => 'Источники не выбраны';
+
+  @override
+  String get aiAssistantSourcesSheetTitle => 'Выбор источников';
+
+  @override
+  String get aiAssistantSourcesSheetSubtitle =>
+      'AI будет учитывать выбранные списки и оценки. Дубли отфильтрует сервер.';
+
+  @override
+  String get aiAssistantSourcesSearchHint => 'Найти список или источник';
+
+  @override
+  String get aiAssistantRecommendedSources => 'Рекомендуемые';
+
+  @override
+  String get aiAssistantClear => 'Очистить';
+
+  @override
+  String get aiAssistantCancel => 'Отмена';
+
+  @override
+  String get aiAssistantApply => 'Готово';
+
+  @override
+  String get aiAssistantSourcesNotFound => 'Ничего не найдено';
+
+  @override
+  String get aiAssistantEmptySourceSubtitle => 'Пока пусто';
+
+  @override
+  String get aiAssistantEmptyListSubtitle => 'Пустой список';
+
+  @override
+  String get aiAssistantNoRatingsSubtitle => 'Пока нет оценок';
+
+  @override
+  String get aiAssistantRatedSourceTitle => 'Оценённые';
+
+  @override
+  String aiAssistantMediaCountSubtitle(int count) {
+    return '$count медиа в списке';
+  }
+
+  @override
+  String aiAssistantRatedSourceSubtitle(int count) {
+    return '$count оценённых медиа, без дублей со списками';
+  }
+
+  @override
+  String aiAssistantSelectedCount(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get aiAssistantConnectionModeServerProxy => 'Прокси сервер';
+
+  @override
+  String get aiAssistantConnectionModeDirect => 'Напрямую';
+
+  @override
+  String get aiAssistantSuggestionAnime => 'Посоветуй аниме пересмотреть';
+
+  @override
+  String get aiAssistantSuggestionMovie => 'Подбери фильм на вечер';
+
+  @override
+  String get aiAssistantSuggestionEvening => 'Что посмотреть из моих списков?';
+
+  @override
+  String get aiAssistantInputHint =>
+      'Например: посоветуй мне какое аниме пересмотреть';
+
+  @override
+  String get aiAssistantChooseSourcesFirst =>
+      'Сначала выбери источники анализа.';
+
+  @override
+  String get aiAssistantProviderDisabled => 'Этот AI провайдер отключён.';
+
+  @override
+  String aiAssistantThinking(String providerTitle) {
+    return '$providerTitle анализирует выбранные источники...';
+  }
+
+  @override
+  String get aiAssistantDefaultRecommendationReason =>
+      'Подходит по выбранным источникам и твоим оценкам.';
+
+  @override
+  String get aiAssistantSaveAsAiList => 'Сохранить как AI список';
+
+  @override
+  String get aiAssistantSaveSheetTitle => 'Сохранить подборку';
+
+  @override
+  String aiAssistantSaveSheetSubtitle(int count) {
+    return '$count медиа будут добавлены в новый пользовательский список.';
+  }
+
+  @override
+  String get aiAssistantListNameLabel => 'Название списка';
+
+  @override
+  String get aiAssistantSaveList => 'Сохранить список';
+
+  @override
+  String get aiAssistantAnimeListName => 'AI • Аниме к пересмотру';
+
+  @override
+  String get aiAssistantMovieListName => 'AI • Фильмы на вечер';
+
+  @override
+  String get aiAssistantDefaultListName => 'AI • Подборка';
+
+  @override
+  String aiAssistantSavedRealList(String name) {
+    return 'Список «$name» создан.';
+  }
 }

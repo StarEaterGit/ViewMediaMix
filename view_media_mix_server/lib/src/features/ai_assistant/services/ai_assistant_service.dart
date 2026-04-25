@@ -50,6 +50,7 @@ class AiAssistantService {
     for (final item in listItems) {
       final listId = item.listId;
       if (listId == null) continue;
+
       countByListId[listId] = (countByListId[listId] ?? 0) + 1;
     }
 
@@ -99,7 +100,9 @@ class AiAssistantService {
     final userProfileId = profile.id!;
 
     final message = input.message.trim();
-    final limit = input.limit.clamp(1, 10).toInt();
+    final requestedLimit = _resolveRequestedLimit(message, input.limit);
+    final limit = requestedLimit.clamp(1, 15).toInt();
+
     final localeCode = _normalizeLocale(localeOverride) ??
         _normalizeLocale(profile.preferredLocale) ??
         'ru';
@@ -161,6 +164,7 @@ class AiAssistantService {
     for (final rating in ratings) {
       final mediaId = rating.mediaId;
       if (mediaId == null) continue;
+
       userRatingByMediaId[mediaId] = rating.score;
     }
 
@@ -184,13 +188,11 @@ class AiAssistantService {
       final card = cardById[mediaId.toString()];
       if (card == null) continue;
 
-      final userRating = userRatingByMediaId[mediaId];
-
       candidates.add(
         _AiCandidate(
           mediaId: mediaId,
           card: card,
-          userRating: userRating,
+          userRating: userRatingByMediaId[mediaId],
           popularityScore: item.popularityScore,
           averageRating: item.averageRating,
           sourceCodes: collected.sourceCodesByMediaId[mediaId] ?? const {},
@@ -198,22 +200,83 @@ class AiAssistantService {
       );
     }
 
-    candidates.sort((a, b) => b.rank.compareTo(a.rank));
+    if (candidates.isEmpty) {
+      return AiChatResponse(
+        items: const [],
+        usedSourceCodes: sourceCodes,
+        answerText: _aiCouldNotPickText(localeCode),
+      );
+    }
 
-    final limitedCandidates = candidates.take(_maxCandidatesForAi).toList();
+    final requestedMediaTypes = _inferRequestedMediaTypes(message);
+    final wantsUnrated = _wantsUnrated(message);
+
+    var filteredCandidates = candidates;
+
+    if (requestedMediaTypes.isNotEmpty) {
+      filteredCandidates = filteredCandidates
+          .where(
+            (candidate) => requestedMediaTypes.contains(
+          candidate.card.mediaTypeCode,
+        ),
+      )
+          .toList();
+    }
+
+    if (wantsUnrated) {
+      filteredCandidates = filteredCandidates
+          .where((candidate) => candidate.userRating == null)
+          .toList();
+    }
+
+    if (filteredCandidates.isEmpty) {
+      return AiChatResponse(
+        items: const [],
+        usedSourceCodes: sourceCodes,
+        answerText: _aiCouldNotPickText(localeCode),
+      );
+    }
+
+    filteredCandidates.sort((a, b) => b.rank.compareTo(a.rank));
+
+    final limitedCandidates = filteredCandidates
+        .take(_maxCandidatesForAi)
+        .toList();
 
     final availableMediaPayload = limitedCandidates
         .map((e) => e.toAiPayload())
         .toList(growable: false);
 
-    final llmResult = await _llmClient.recommend(
-      config: config,
-      secretJson: secretJson,
-      userMessage: message,
-      localeCode: localeCode,
-      limit: limit,
-      availableMedia: availableMediaPayload,
-    );
+    late final List<AiLlmRecommendation> llmResult;
+
+    try {
+      llmResult = await _llmClient.recommend(
+        config: config,
+        secretJson: secretJson,
+        userMessage: message,
+        localeCode: localeCode,
+        limit: limit,
+        availableMedia: availableMediaPayload,
+      );
+    } on AppApiException catch (e) {
+      if (_isAiProcessingFailure(e)) {
+        return AiChatResponse(
+          items: const [],
+          usedSourceCodes: sourceCodes,
+          answerText: _aiCouldNotProcessText(localeCode),
+        );
+      }
+
+      rethrow;
+    }
+
+    if (llmResult.isEmpty) {
+      return AiChatResponse(
+        items: const [],
+        usedSourceCodes: sourceCodes,
+        answerText: _aiCouldNotPickText(localeCode),
+      );
+    }
 
     final candidateById = {
       for (final candidate in limitedCandidates)
@@ -239,33 +302,18 @@ class AiAssistantService {
       if (resultItems.length >= limit) break;
     }
 
-    // Если модель ничего валидного не вернула, не ломаем UX:
-    // отдаём безопасный fallback из уже отфильтрованных кандидатов.
     if (resultItems.isEmpty) {
-      for (final candidate in limitedCandidates.take(limit)) {
-        resultItems.add(
-          AiChatResultItemDto(
-            media: candidate.card,
-            reason: _text(
-              localeCode,
-              ru: 'Подходит по выбранным источникам и твоим оценкам.',
-              en: 'Matches your selected sources and ratings.',
-            ),
-          ),
-        );
-      }
+      return AiChatResponse(
+        items: const [],
+        usedSourceCodes: sourceCodes,
+        answerText: _aiCouldNotPickText(localeCode),
+      );
     }
 
     return AiChatResponse(
       items: resultItems,
       usedSourceCodes: sourceCodes,
-      answerText: resultItems.isEmpty
-          ? _text(
-        localeCode,
-        ru: 'Не удалось подобрать медиа из выбранных источников.',
-        en: 'I could not find recommendations from the selected sources.',
-      )
-          : _text(
+      answerText: _text(
         localeCode,
         ru: 'Я подобрал медиа из выбранных источников.',
         en: 'I picked media from the selected sources.',
@@ -386,7 +434,9 @@ class AiAssistantService {
       required String sourceCode,
     }) {
       mediaIds.add(mediaId);
-      sourceCodesByMediaId.putIfAbsent(mediaId, () => <String>{}).add(sourceCode);
+      sourceCodesByMediaId
+          .putIfAbsent(mediaId, () => <String>{})
+          .add(sourceCode);
     }
 
     final states = await _repository.loadUserStates(session, userProfileId);
@@ -488,6 +538,7 @@ class AiAssistantService {
     for (final row in translations) {
       final mediaId = row.mediaId;
       if (mediaId == null) continue;
+
       translationsByMediaId.putIfAbsent(mediaId, () => []).add(row);
     }
 
@@ -495,6 +546,7 @@ class AiAssistantService {
     for (final frame in frames) {
       final mediaId = frame.mediaId;
       if (mediaId == null) continue;
+
       firstFrameByMediaId.putIfAbsent(mediaId, () => frame);
     }
 
@@ -502,6 +554,7 @@ class AiAssistantService {
     for (final link in mediaGenres) {
       final mediaId = link.mediaId;
       if (mediaId == null) continue;
+
       mediaGenresByMediaId.putIfAbsent(mediaId, () => []).add(link);
     }
 
@@ -514,6 +567,7 @@ class AiAssistantService {
     for (final row in genreTranslations) {
       final genreId = row.genreId;
       if (genreId == null) continue;
+
       genreTranslationsByGenreId.putIfAbsent(genreId, () => []).add(row);
     }
 
@@ -552,6 +606,7 @@ class AiAssistantService {
         final primaryCompare =
         (b.isPrimary ? 1 : 0).compareTo(a.isPrimary ? 1 : 0);
         if (primaryCompare != 0) return primaryCompare;
+
         return b.weight.compareTo(a.weight);
       });
 
@@ -588,6 +643,192 @@ class AiAssistantService {
         isFavorite: favoriteByMediaId[mediaId] ?? false,
       );
     }).toList();
+  }
+
+  int _resolveRequestedLimit(String message, int inputLimit) {
+    final explicit = _extractRequestedCount(message);
+    if (explicit != null) return explicit;
+
+    return inputLimit;
+  }
+
+  int? _extractRequestedCount(String message) {
+    final normalized = message.toLowerCase();
+
+    final digitMatch = RegExp(r'(^|\D)(1[0-5]|[1-9])(\D|$)').firstMatch(
+      normalized,
+    );
+
+    if (digitMatch != null) {
+      final value = int.tryParse(digitMatch.group(2) ?? '');
+      if (value != null) return value;
+    }
+
+    final words = <String, int>{
+      'one': 1,
+      'single': 1,
+      'two': 2,
+      'three': 3,
+      'four': 4,
+      'five': 5,
+      'six': 6,
+      'seven': 7,
+      'eight': 8,
+      'nine': 9,
+      'ten': 10,
+      'один': 1,
+      'одну': 1,
+      'одно': 1,
+      'одного': 1,
+      'одна': 1,
+      'два': 2,
+      'две': 2,
+      'двух': 2,
+      'три': 3,
+      'трех': 3,
+      'трёх': 3,
+      'четыре': 4,
+      'пять': 5,
+      'шесть': 6,
+      'семь': 7,
+      'восемь': 8,
+      'девять': 9,
+      'десять': 10,
+    };
+
+    for (final entry in words.entries) {
+      final pattern = RegExp(
+        '(^|[^a-zа-яё0-9])${RegExp.escape(entry.key)}([^a-zа-яё0-9]|\$)',
+        caseSensitive: false,
+      );
+
+      if (pattern.hasMatch(normalized)) {
+        return entry.value;
+      }
+    }
+
+    return null;
+  }
+
+  Set<String> _inferRequestedMediaTypes(String message) {
+    final normalized = message.toLowerCase();
+    final result = <String>{};
+
+    if (_containsAnyToken(normalized, const [
+      'anime',
+      'аниме',
+    ])) {
+      result.add('anime');
+    }
+
+    if (_containsAnyToken(normalized, const [
+      'movie',
+      'movies',
+      'film',
+      'films',
+      'фильм',
+      'фильмы',
+      'фильмов',
+      'кино',
+    ])) {
+      result.add('movie');
+    }
+
+    if (_containsAnyToken(normalized, const [
+      'series',
+      'show',
+      'shows',
+      'tv',
+      'сериал',
+      'сериалы',
+      'сериалов',
+    ])) {
+      result.add('series');
+    }
+
+    if (_containsAnyToken(normalized, const [
+      'game',
+      'games',
+      'игра',
+      'игры',
+      'игру',
+      'игр',
+      'поиграть',
+      'поиграл',
+      'поиграла',
+    ])) {
+      result.add('game');
+    }
+
+    if (_containsAnyToken(normalized, const [
+      'book',
+      'books',
+      'книга',
+      'книги',
+      'книгу',
+      'книг',
+      'почитать',
+    ])) {
+      result.add('book');
+    }
+
+    return result;
+  }
+
+  bool _wantsUnrated(String message) {
+    final normalized = message.toLowerCase();
+
+    return normalized.contains('not rated') ||
+        normalized.contains('unrated') ||
+        normalized.contains('without rating') ||
+        normalized.contains('не оценивал') ||
+        normalized.contains('не оценивала') ||
+        normalized.contains('не оценил') ||
+        normalized.contains('не оценила') ||
+        normalized.contains('не оцененные') ||
+        normalized.contains('неоцененные') ||
+        normalized.contains('неоценённые') ||
+        normalized.contains('без оценки') ||
+        normalized.contains('еще не оценил') ||
+        normalized.contains('ещё не оценил') ||
+        normalized.contains('еще не оценивал') ||
+        normalized.contains('ещё не оценивал');
+  }
+
+  bool _containsAnyToken(String text, List<String> tokens) {
+    for (final token in tokens) {
+      final pattern = RegExp(
+        '(^|[^a-zа-яё0-9])${RegExp.escape(token)}([^a-zа-яё0-9]|\$)',
+        caseSensitive: false,
+      );
+
+      if (pattern.hasMatch(text)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  bool _isAiProcessingFailure(AppApiException error) {
+    return error.code == 'ai_provider_response_invalid' ||
+        error.code == 'ai_provider_request_failed';
+  }
+
+  String _aiCouldNotProcessText(String? locale) {
+    return _text(
+      locale,
+      ru: 'AI не смог обработать ответ. Попробуй переформулировать запрос или выбрать другие источники.',
+      en: 'AI could not process the response. Try rephrasing your request or choosing other sources.',
+    );
+  }
+
+  String _aiCouldNotPickText(String? locale) {
+    return _text(
+      locale,
+      ru: 'AI не смог подобрать подходящие медиа по этому запросу. Попробуй уточнить условие или выбрать больше источников.',
+      en: 'AI could not find suitable media for this request. Try clarifying the request or selecting more sources.',
+    );
   }
 
   String _pickMediaTitle({
@@ -627,6 +868,7 @@ class AiAssistantService {
 
     for (final row in rows) {
       first ??= row;
+
       if (_sameLocale(row.locale, locale)) {
         preferred = row;
       }
@@ -637,8 +879,10 @@ class AiAssistantService {
 
   String? _normalizeLocale(String? value) {
     if (value == null) return null;
+
     final normalized = value.trim().toLowerCase();
     if (normalized.isEmpty) return null;
+
     return normalized.split(RegExp(r'[-_]')).first;
   }
 
@@ -686,6 +930,7 @@ class _AiCandidate {
     final ratingSignal = (userRating ?? 0) * 25.0;
     final averageSignal = averageRating * 8.0;
     final sourceSignal = sourceCodes.length * 5.0;
+
     return ratingSignal + averageSignal + popularityScore + sourceSignal;
   }
 

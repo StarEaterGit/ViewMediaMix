@@ -12,9 +12,12 @@ import '../../../../core/design_system/tokens/app_radius.dart';
 import '../../../../core/design_system/tokens/app_shadows.dart';
 import '../../../../core/design_system/tokens/app_spacing.dart';
 import '../../../../core/errors/app_exception_mapper.dart';
+import '../../../../core/i18n/l10n.dart';
 import '../../../../core/settings/app_settings_cubit.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../home/domain/home_models.dart';
 import '../../../library/bloc/library_overview_cubit.dart';
+import '../../../media_detail/presentation/widgets/media_detail_page.dart';
 
 class AiAssistantFab extends StatelessWidget {
   const AiAssistantFab({super.key});
@@ -34,9 +37,7 @@ class AiAssistantFab extends StatelessWidget {
       final overview = context.read<LibraryOverviewCubit>().state.overview;
       if (overview == null) return const [];
 
-      final isRu =
-          Localizations.localeOf(context).languageCode.toLowerCase() == 'ru';
-
+      final l10n = context.l10n;
       final sources = <_AiSourceOption>[];
 
       for (final bucket in overview.userLists) {
@@ -48,10 +49,8 @@ class AiAssistantFab extends StatelessWidget {
             id: backendCode,
             title: bucket.title,
             subtitle: bucket.count == 0
-                ? (isRu ? 'Пустой список' : 'Empty list')
-                : isRu
-                ? '${bucket.count} медиа в списке'
-                : '${bucket.count} media in list',
+                ? l10n.aiAssistantEmptyListSubtitle
+                : l10n.aiAssistantMediaCountSubtitle(bucket.count),
             count: bucket.count,
             kind: _AiSourceKind.userList,
             backendId: bucket.id,
@@ -68,12 +67,10 @@ class AiAssistantFab extends StatelessWidget {
       sources.add(
         _AiSourceOption(
           id: 'rated',
-          title: isRu ? 'Оценённые' : 'Rated',
+          title: l10n.aiAssistantRatedSourceTitle,
           subtitle: ratedCount == 0
-              ? (isRu ? 'Пока нет оценок' : 'No ratings yet')
-              : isRu
-              ? '$ratedCount оценённых медиа, без дублей со списками'
-              : '$ratedCount rated media, deduplicated with lists',
+              ? l10n.aiAssistantNoRatingsSubtitle
+              : l10n.aiAssistantRatedSourceSubtitle(ratedCount),
           count: ratedCount,
           kind: _AiSourceKind.rated,
           backendId: 'rated',
@@ -327,9 +324,8 @@ class _AiAssistantChatPageState extends State<_AiAssistantChatPage> {
           .toList();
 
       final nextSourceIds = mapped.map((e) => e.id).toSet();
-      final retainedSelectedIds = _selectedSourceIds
-          .where((id) => nextSourceIds.contains(id))
-          .toSet();
+      final retainedSelectedIds =
+      _selectedSourceIds.where((id) => nextSourceIds.contains(id)).toSet();
 
       setState(() {
         _sources = mapped;
@@ -378,7 +374,6 @@ class _AiAssistantChatPageState extends State<_AiAssistantChatPage> {
 
     try {
       final factory = context.read<ServerpodClientFactory>();
-
       final settings = await factory.client.aiSettings.getSettings();
 
       if (!mounted) return;
@@ -523,7 +518,7 @@ class _AiAssistantChatPageState extends State<_AiAssistantChatPage> {
         message: message,
         sourceCodes: sourceCodes,
         providerConfigId: _selectedProvider.id,
-        limit: 5,
+        limit: 15,
       ),
       locale: localeCode,
     );
@@ -1205,7 +1200,7 @@ class _ChatBubble extends StatelessWidget {
   }
 }
 
-class _RecommendationCard extends StatelessWidget {
+class _RecommendationCard extends StatefulWidget {
   const _RecommendationCard({
     required this.item,
   });
@@ -1213,88 +1208,185 @@ class _RecommendationCard extends StatelessWidget {
   final _AiRecommendedMedia item;
 
   @override
+  State<_RecommendationCard> createState() => _RecommendationCardState();
+}
+
+class _RecommendationCardState extends State<_RecommendationCard> {
+  late final Object _heroTag;
+
+  @override
+  void initState() {
+    super.initState();
+    _heroTag = Object();
+  }
+
+  void _openDetail(BuildContext context) {
+    Navigator.of(context).push(
+      MediaDetailPage.route(
+        preview: widget.item.card,
+        heroTag: _heroTag,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final card = item.card;
+    final card = widget.item.card;
     final stars = card.rating.round().clamp(0, 5);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.38),
+    final surfaceColor = theme.brightness == Brightness.dark
+        ? AppColors.darkCard
+        : AppColors.lightCard;
+
+    final borderColor = theme.brightness == Brightness.dark
+        ? AppColors.brand.withOpacity(0.16)
+        : Colors.black.withOpacity(0.07);
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: theme.colorScheme.outline.withOpacity(0.12),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _PosterPreview(
-              title: card.title,
-              mediaTypeCode: card.mediaTypeCode,
-              imageUrl: card.imageUrl,
+        splashColor: AppColors.brand.withOpacity(0.08),
+        highlightColor: AppColors.brand.withOpacity(0.04),
+        onTap: () => _openDetail(context),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            color: surfaceColor,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: borderColor),
+            boxShadow: AppShadows.card(
+              theme.brightness,
+              highlighted: false,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      card.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 4,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          AppColors.brand,
+                          AppColors.accent,
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    Row(
-                      children: [
-                        for (var i = 0; i < 5; i++)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 1),
-                            child: Icon(
-                              Icons.star_rounded,
-                              size: 14,
-                              color: i < stars
-                                  ? AppColors.accent
-                                  : AppColors.starInactive,
-                            ),
-                          ),
-                        const SizedBox(width: 6),
-                        Text(
-                          card.rating.toStringAsFixed(1),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Hero(
+                        tag: _heroTag,
+                        child: _PosterPreview(
+                          title: card.title,
+                          mediaTypeCode: card.mediaTypeCode,
+                          imageUrl: card.imageUrl,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      card.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                      theme.textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        color: theme.colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Icon(
+                                    Icons.open_in_new_rounded,
+                                    size: 16,
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.42),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  for (var i = 0; i < 5; i++)
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 1),
+                                      child: Icon(
+                                        Icons.star_rounded,
+                                        size: 14,
+                                        color: i < stars
+                                            ? AppColors.accent
+                                            : AppColors.starInactive,
+                                      ),
+                                    ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    card.rating.toStringAsFixed(1),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: theme.colorScheme.onSurface
+                                          .withOpacity(0.78),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (card.genres.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  card.genres.join(' · '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.58),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 9),
+                              Text(
+                                widget.item.reason,
+                                maxLines: 4,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  height: 1.32,
+                                  color: theme.colorScheme.onSurface
+                                      .withOpacity(0.74),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      card.genres.join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withOpacity(0.62),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      item.reason,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        height: 1.28,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -1541,7 +1633,8 @@ class _ProviderPickerSheet extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final provider = providers[index];
                     final selected = provider.id == selectedProviderId;
-                    final enabled = provider.isEnabled && !provider.isPlaceholder;
+                    final enabled =
+                        provider.isEnabled && !provider.isPlaceholder;
 
                     return _ProviderPickerTile(
                       provider: provider,
@@ -2446,160 +2539,121 @@ class _AiBackendChatResult {
 }
 
 class _AiAssistantCopy {
-  const _AiAssistantCopy(this.isRu);
+  const _AiAssistantCopy(this.l10n);
 
-  final bool isRu;
+  final AppLocalizations l10n;
 
   static _AiAssistantCopy of(BuildContext context) {
-    final code = Localizations.localeOf(context).languageCode.toLowerCase();
-    return _AiAssistantCopy(code == 'ru');
+    return _AiAssistantCopy(context.l10n);
   }
 
-  String get title => isRu ? 'AI помощник' : 'AI assistant';
+  String get title => l10n.aiAssistantTitle;
 
-  String get subtitle =>
-      isRu ? 'Работает с твоими списками' : 'Works with your lists';
+  String get subtitle => l10n.aiAssistantSubtitle;
 
-  String get welcomeMessage => isRu
-      ? 'Выбери источники, провайдера AI и напиши запрос. Например: «посоветуй мне какое аниме пересмотреть».'
-      : 'Choose sources, an AI provider, and write a request. For example: “recommend anime to rewatch”.';
+  String get welcomeMessage => l10n.aiAssistantWelcomeMessage;
 
-  String get loadingProviders =>
-      isRu ? 'Загружаем провайдеры...' : 'Loading providers...';
+  String get loadingProviders => l10n.aiAssistantLoadingProviders;
 
-  String get loadingSources =>
-      isRu ? 'Загружаем источники...' : 'Loading sources...';
+  String get loadingSources => l10n.aiAssistantLoadingSources;
 
-  String get defaultProvider => isRu ? 'По умолчанию' : 'Default';
+  String get defaultProvider => l10n.aiAssistantDefaultProvider;
 
-  String get disabled => isRu ? 'Отключён' : 'Disabled';
+  String get disabled => l10n.aiAssistantDisabled;
 
-  String get serverRegion => isRu ? 'Сервер' : 'Server';
+  String get serverRegion => l10n.aiAssistantServerRegion;
 
-  String get noProviderTitle =>
-      isRu ? 'AI провайдер не подключён' : 'AI provider is not connected';
+  String get noProviderTitle => l10n.aiAssistantNoProviderTitle;
 
-  String get noProviderSubtitle => isRu
-      ? 'Добавь API ключ в профиле'
-      : 'Add an API key in profile settings';
+  String get noProviderSubtitle => l10n.aiAssistantNoProviderSubtitle;
 
-  String get noProviderSnackbar => isRu
-      ? 'Сначала подключи AI провайдера в профиле.'
-      : 'Connect an AI provider in profile settings first.';
+  String get noProviderSnackbar => l10n.aiAssistantNoProviderSnackbar;
 
-  String get providerSheetTitle =>
-      isRu ? 'Выбор AI провайдера' : 'Choose AI provider';
+  String get providerSheetTitle => l10n.aiAssistantProviderSheetTitle;
 
-  String get providerSheetSubtitle => isRu
-      ? 'Выбери подключенный провайдер, через который будет выполнен запрос.'
-      : 'Choose the connected provider that will handle the request.';
+  String get providerSheetSubtitle => l10n.aiAssistantProviderSheetSubtitle;
 
-  String get sourcesTitle => isRu ? 'Источники анализа' : 'Analysis sources';
+  String get sourcesTitle => l10n.aiAssistantSourcesTitle;
 
-  String get noSourcesSelected =>
-      isRu ? 'Источники не выбраны' : 'No sources selected';
+  String get noSourcesSelected => l10n.aiAssistantNoSourcesSelected;
 
-  String get sourcesSheetTitle =>
-      isRu ? 'Выбор источников' : 'Choose sources';
+  String get sourcesSheetTitle => l10n.aiAssistantSourcesSheetTitle;
 
-  String get sourcesSheetSubtitle => isRu
-      ? 'AI будет учитывать выбранные списки и оценки. Дубли отфильтрует сервер.'
-      : 'AI will use selected lists and ratings. The server will deduplicate items.';
+  String get sourcesSheetSubtitle => l10n.aiAssistantSourcesSheetSubtitle;
 
-  String get sourcesSearchHint =>
-      isRu ? 'Найти список или источник' : 'Search list or source';
+  String get sourcesSearchHint => l10n.aiAssistantSourcesSearchHint;
 
-  String get recommendedSources => isRu ? 'Рекомендуемые' : 'Recommended';
+  String get recommendedSources => l10n.aiAssistantRecommendedSources;
 
-  String get clear => isRu ? 'Очистить' : 'Clear';
+  String get clear => l10n.aiAssistantClear;
 
-  String get cancel => isRu ? 'Отмена' : 'Cancel';
+  String get cancel => l10n.aiAssistantCancel;
 
-  String get apply => isRu ? 'Готово' : 'Done';
+  String get apply => l10n.aiAssistantApply;
 
-  String get sourcesNotFound => isRu ? 'Ничего не найдено' : 'Nothing found';
+  String get sourcesNotFound => l10n.aiAssistantSourcesNotFound;
 
-  String get emptySourceSubtitle => isRu ? 'Пока пусто' : 'Empty for now';
+  String get emptySourceSubtitle => l10n.aiAssistantEmptySourceSubtitle;
 
   String mediaCountSubtitle(int count) {
-    return isRu ? '$count медиа в списке' : '$count media in list';
+    return l10n.aiAssistantMediaCountSubtitle(count);
   }
 
   String ratedSourceSubtitle(int count) {
-    return isRu
-        ? '$count оценённых медиа, без дублей со списками'
-        : '$count rated media, deduplicated with lists';
+    return l10n.aiAssistantRatedSourceSubtitle(count);
   }
 
   String selectedCount(int count) {
-    return isRu ? 'Выбрано: $count' : 'Selected: $count';
+    return l10n.aiAssistantSelectedCount(count);
   }
 
   String connectionMode(String mode) {
     return switch (mode) {
-      'server_proxy' => isRu ? 'Прокси сервер' : 'Server proxy',
-      'direct' => isRu ? 'Напрямую' : 'Direct',
+      'server_proxy' => l10n.aiAssistantConnectionModeServerProxy,
+      'direct' => l10n.aiAssistantConnectionModeDirect,
       _ => mode,
     };
   }
 
-  String get suggestionAnime =>
-      isRu ? 'Посоветуй аниме пересмотреть' : 'Recommend anime to rewatch';
+  String get suggestionAnime => l10n.aiAssistantSuggestionAnime;
 
-  String get suggestionMovie =>
-      isRu ? 'Подбери фильм на вечер' : 'Pick a movie for tonight';
+  String get suggestionMovie => l10n.aiAssistantSuggestionMovie;
 
-  String get suggestionEvening =>
-      isRu ? 'Что посмотреть из моих списков?' : 'What should I watch from my lists?';
+  String get suggestionEvening => l10n.aiAssistantSuggestionEvening;
 
-  String get inputHint => isRu
-      ? 'Например: посоветуй мне какое аниме пересмотреть'
-      : 'Example: recommend anime to rewatch';
+  String get inputHint => l10n.aiAssistantInputHint;
 
-  String get chooseSourcesFirst => isRu
-      ? 'Сначала выбери источники анализа.'
-      : 'Choose analysis sources first.';
+  String get chooseSourcesFirst => l10n.aiAssistantChooseSourcesFirst;
 
-  String get providerDisabled =>
-      isRu ? 'Этот AI провайдер отключён.' : 'This AI provider is disabled.';
+  String get providerDisabled => l10n.aiAssistantProviderDisabled;
 
   String aiThinking(String providerTitle) {
-    return isRu
-        ? '$providerTitle анализирует выбранные источники...'
-        : '$providerTitle is analyzing selected sources...';
+    return l10n.aiAssistantThinking(providerTitle);
   }
 
   String get defaultRecommendationReason {
-    return isRu
-        ? 'Подходит по выбранным источникам и твоим оценкам.'
-        : 'Matches your selected sources and ratings.';
+    return l10n.aiAssistantDefaultRecommendationReason;
   }
 
-  String get saveAsAiList =>
-      isRu ? 'Сохранить как AI список' : 'Save as AI list';
+  String get saveAsAiList => l10n.aiAssistantSaveAsAiList;
 
-  String get saveSheetTitle =>
-      isRu ? 'Сохранить подборку' : 'Save recommendation list';
+  String get saveSheetTitle => l10n.aiAssistantSaveSheetTitle;
 
   String saveSheetSubtitle(int count) {
-    return isRu
-        ? '$count медиа будут добавлены в новый пользовательский список.'
-        : '$count media items will be added to a new user list.';
+    return l10n.aiAssistantSaveSheetSubtitle(count);
   }
 
-  String get listNameLabel => isRu ? 'Название списка' : 'List name';
+  String get listNameLabel => l10n.aiAssistantListNameLabel;
 
-  String get saveList => isRu ? 'Сохранить список' : 'Save list';
+  String get saveList => l10n.aiAssistantSaveList;
 
-  String get aiAnimeListName =>
-      isRu ? 'AI • Аниме к пересмотру' : 'AI • Anime to rewatch';
+  String get aiAnimeListName => l10n.aiAssistantAnimeListName;
 
-  String get aiMovieListName =>
-      isRu ? 'AI • Фильмы на вечер' : 'AI • Movies for tonight';
+  String get aiMovieListName => l10n.aiAssistantMovieListName;
 
-  String get aiDefaultListName => isRu ? 'AI • Подборка' : 'AI • Recommendations';
+  String get aiDefaultListName => l10n.aiAssistantDefaultListName;
 
   String savedRealList(String name) {
-    return isRu ? 'Список «$name» создан.' : 'List "$name" was created.';
+    return l10n.aiAssistantSavedRealList(name);
   }
 }

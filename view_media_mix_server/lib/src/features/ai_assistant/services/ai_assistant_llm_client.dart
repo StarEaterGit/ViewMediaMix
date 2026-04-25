@@ -48,13 +48,29 @@ class AiAssistantLlmClient {
 
     final payload = {
       'request_type': 'media_recommendation_from_user_library',
-      'language': _normalizeLocale(localeCode) == 'en' ? 'en' : 'ru',
+      'app_locale': _normalizeLocale(localeCode) ?? 'ru',
+      'answer_language': 'same_as_user_message',
       'user_message': userMessage,
       'recommendation_count': limit,
+      'hard_max_recommendations': limit,
+      'user_rating_scale': '1..5, null means not rated',
+      'available_media_types': _extractAvailableMediaTypes(availableMedia),
+      'reason_style': {
+        'tone': 'friendly, personal, confident but not too dry',
+        'length': '1-2 short natural sentences',
+        'goal':
+        'explain why this exact item fits the user request and taste signals',
+        'avoid': [
+          'generic reasons',
+          'copying only raw facts',
+          'too formal explanations',
+          'claiming unavailable facts',
+        ],
+      },
       'available_media': availableMedia,
     };
 
-    final systemPrompt = _systemPrompt(localeCode);
+    final systemPrompt = _systemPrompt();
 
     try {
       return await _request(
@@ -68,22 +84,30 @@ class AiAssistantLlmClient {
         useJsonSchema: true,
       );
     } on _AiHttpException catch (e) {
-      // Некоторые free модели/провайдеры могут не принять response_format.
-      // Тогда один раз повторяем без json_schema, но всё равно валидируем ответ сервером.
       if (e.statusCode == 400 || e.statusCode == 422) {
-        return _request(
-          endpoint: endpoint,
-          apiKey: apiKey,
-          modelCode: config.modelCode,
-          systemPrompt: systemPrompt,
-          payload: payload,
-          limit: limit,
-          availableMedia: availableMedia,
-          useJsonSchema: false,
-        );
+        try {
+          return await _request(
+            endpoint: endpoint,
+            apiKey: apiKey,
+            modelCode: config.modelCode,
+            systemPrompt: systemPrompt,
+            payload: payload,
+            limit: limit,
+            availableMedia: availableMedia,
+            useJsonSchema: false,
+          );
+        } on _AiHttpException {
+          throw AppApiException(
+            code: 'ai_provider_request_failed',
+            messageKey: 'error.ai.providerRequestFailed',
+          );
+        }
       }
 
-      rethrow;
+      throw AppApiException(
+        code: 'ai_provider_request_failed',
+        messageKey: 'error.ai.providerRequestFailed',
+      );
     }
   }
 
@@ -99,7 +123,8 @@ class AiAssistantLlmClient {
   }) async {
     final body = <String, dynamic>{
       'model': modelCode,
-      'temperature': 0.15,
+      'temperature': 0.18,
+      'top_p': 0.92,
       'messages': [
         {
           'role': 'system',
@@ -127,10 +152,16 @@ class AiAssistantLlmClient {
                 'items': {
                   'type': 'object',
                   'properties': {
-                    'id': {'type': 'string'},
-                    'reason': {'type': 'string'},
+                    'id': {
+                      'type': 'string',
+                    },
+                    'reason': {
+                      'type': 'string',
+                      'minLength': 20,
+                      'maxLength': 260,
+                    },
                   },
-                  'required': ['id'],
+                  'required': ['id', 'reason'],
                   'additionalProperties': false,
                 },
               },
@@ -181,6 +212,8 @@ class AiAssistantLlmClient {
       );
     } on _AiHttpException {
       rethrow;
+    } on AppApiException {
+      rethrow;
     } catch (_) {
       throw AppApiException(
         code: 'ai_provider_request_failed',
@@ -196,7 +229,16 @@ class AiAssistantLlmClient {
     required List<Map<String, dynamic>> availableMedia,
     required int limit,
   }) {
-    final decoded = jsonDecode(responseText);
+    dynamic decoded;
+
+    try {
+      decoded = jsonDecode(responseText);
+    } catch (_) {
+      throw AppApiException(
+        code: 'ai_provider_response_invalid',
+        messageKey: 'error.ai.providerResponseInvalid',
+      );
+    }
 
     final content = _extractContent(decoded);
     final jsonObject = _extractJsonObject(content);
@@ -254,6 +296,7 @@ class AiAssistantLlmClient {
 
   String _extractContent(dynamic decoded) {
     final choices = decoded is Map ? decoded['choices'] : null;
+
     if (choices is! List || choices.isEmpty) {
       throw AppApiException(
         code: 'ai_provider_response_invalid',
@@ -308,6 +351,9 @@ class AiAssistantLlmClient {
       if (decoded is Map<String, dynamic>) {
         return decoded;
       }
+      if (decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
     } catch (_) {
       // fallback ниже
     }
@@ -322,63 +368,149 @@ class AiAssistantLlmClient {
       );
     }
 
-    final extracted = trimmed.substring(start, end + 1);
-    final decoded = jsonDecode(extracted);
+    try {
+      final extracted = trimmed.substring(start, end + 1);
+      final decoded = jsonDecode(extracted);
 
-    if (decoded is! Map<String, dynamic>) {
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+
+      if (decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {
       throw AppApiException(
         code: 'ai_provider_response_invalid',
         messageKey: 'error.ai.providerResponseInvalid',
       );
     }
 
-    return decoded;
+    throw AppApiException(
+      code: 'ai_provider_response_invalid',
+      messageKey: 'error.ai.providerResponseInvalid',
+    );
   }
 
-  String _systemPrompt(String localeCode) {
-    final isEn = _normalizeLocale(localeCode) == 'en';
+  List<String> _extractAvailableMediaTypes(
+      List<Map<String, dynamic>> availableMedia,
+      ) {
+    final result = availableMedia
+        .map((e) => e['media_type'])
+        .whereType<String>()
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList();
 
-    if (isEn) {
-      return '''
-You are an AI recommendation assistant inside ViewMediaMix.
+    result.sort();
+    return result;
+  }
 
-Rules:
-- Use ONLY media from available_media.
-- Return ONLY valid JSON.
-- Do not invent media ids, titles, types, genres, or reasons.
-- The response format must be:
-  {"recommendations":[{"id":"media_id","reason":"short reason"}]}
-- recommendations must contain existing ids from available_media.
-- Do not return ids outside available_media.
-- Respect the user's request: media type, mood, "rewatch", "anime", "movie", etc.
-- Prefer items that best match user taste signals: user_rating, genres, average rating, and source lists.
-- Sort recommendations from best to weakest.
-- reason must be short and useful.
-''';
-    }
-
+  String _systemPrompt() {
     return '''
-Ты — AI-помощник рекомендаций внутри ViewMediaMix.
+You are an AI media recommendation assistant inside ViewMediaMix.
 
-Правила:
-- Используй ТОЛЬКО медиа из available_media.
-- Отвечай ТОЛЬКО валидным JSON.
-- Не придумывай id, названия, типы, жанры или причины.
-- Формат ответа строго:
-  {"recommendations":[{"id":"media_id","reason":"короткая причина"}]}
-- recommendations должен содержать только id, которые реально есть в available_media.
-- Нельзя возвращать id вне available_media.
-- Учитывай запрос пользователя: тип медиа, настроение, "пересмотреть", "аниме", "фильм" и т.д.
-- Сильнее учитывай сигналы вкуса: user_rating, жанры, средний рейтинг и источники.
-- Сортируй рекомендации от наиболее подходящей к менее подходящей.
-- reason должен быть коротким и полезным.
+You receive:
+- user_message: the user's natural language request.
+- recommendation_count: the exact maximum number of items the backend allows.
+- hard_max_recommendations: the absolute hard maximum number of returned items.
+- available_media_types: media types present in available_media.
+- reason_style: desired style for explanation.
+- available_media: media items from the user's selected lists and ratings.
+- Each media item contains:
+  id, title, media_type, genres, average_rating, user_rating, sources.
+
+Output format:
+Return ONLY valid JSON in this exact format:
+{"recommendations":[{"id":"media_id","reason":"short personal reason"}]}
+
+Critical hard rules:
+- Use ONLY media from available_media.
+- Never return ids outside available_media.
+- Never invent media ids, titles, media types, genres, ratings, or sources.
+- You may infer taste carefully from user_rating, genres, sources, and average_rating.
+- Never return more than recommendation_count items.
+- Never return more than hard_max_recommendations items.
+- If the user asks for 1 item, return at most 1 item.
+- If the user asks for 2 items, return at most 2 items.
+- If fewer items match the request, return fewer items.
+- If nothing matches the request, return {"recommendations":[]}.
+- Do not fill the response with unrelated items just to reach recommendation_count.
+
+User request priority:
+- user_message is the highest priority.
+- Explicit quantity in user_message is a hard constraint.
+- Explicit media type in user_message is a hard constraint.
+- Explicit filters like title prefix, genre, mood, unrated, rated, favorites, or rewatch are important constraints.
+- Do not violate explicit constraints to make the list longer.
+
+Media type rules:
+- If the user asks for anime, return only media_type = "anime".
+- If the user asks for movies or films, return only media_type = "movie".
+- If the user asks for series or shows, return only media_type = "series".
+- If the user asks for games, return only media_type = "game".
+- If the user asks for books, return only media_type = "book".
+- Do not recommend anime for a movie request.
+- Do not recommend books for a game request.
+- Do not recommend any other media type when the user explicitly requested one type.
+
+Taste rules:
+- user_rating is very important.
+- Higher user_rating means the user liked it more.
+- null user_rating means the user has not rated the item.
+- genres are important.
+- sources are important.
+- favorites and rated are strong signals.
+- average_rating is only a secondary quality signal.
+- Prefer items that match both the user request and the user's apparent taste.
+
+Reason style:
+- reason must be in the same language as user_message.
+- reason must feel personal, friendly, and useful.
+- reason should sound like a helpful assistant explaining its choice, not like a database filter.
+- reason should be 1-2 short natural sentences.
+- reason should connect the item to the user's request and taste signals.
+- Good reasons can mention:
+  - matching genres,
+  - high user rating,
+  - favorite/source signal,
+  - why it fits rewatch mood,
+  - why it fits the requested type/mood/filter.
+- Do not write the same template for every item.
+- Do not write dry reasons like only: "Already in favorites; high rating".
+- Do not claim a title starts with a letter if it does not.
+- Do not claim a media type or genre that is not present in the item.
+- Do not mention unavailable data.
+- Do not over-explain.
+
+Good Russian reason examples:
+- "Похоже, тебе заходят мрачные экшен-истории: тайтл уже в избранном и хорошо совпадает по жанрам."
+- "Хороший вариант для пересмотра, если хочется снова вернуться к напряжённой истории с сильной драмой."
+- "Он подходит под запрос по типу и настроению, а высокий рейтинг показывает, что такой стиль тебе уже зашёл."
+
+Good English reason examples:
+- "This fits your rewatch mood: it matches your action-drama taste and already has a strong signal from your library."
+- "A good pick if you want something intense again, with genres close to items you rated highly."
+- "It matches the requested type and lines up with the kind of stories you seem to enjoy."
+
+Bad reason examples:
+- "Already in favorites; high rating."
+- "Anime with high rating."
+- "Title starts with A." 
+- "Because it is good."
+
+Sorting:
+Sort recommendations from best match to weakest match.
 ''';
   }
 
   String? _normalizeLocale(String? value) {
     if (value == null) return null;
+
     final normalized = value.trim().toLowerCase();
     if (normalized.isEmpty) return null;
+
     return normalized.split(RegExp(r'[-_]')).first;
   }
 }

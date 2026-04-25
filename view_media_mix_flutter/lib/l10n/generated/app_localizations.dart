@@ -1861,6 +1861,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This AI provider is not supported for chat yet.'**
   String get errorAiProviderNotImplemented;
+
+  /// No description provided for @aiAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assistant'**
+  String get aiAssistantTitle;
+
+  /// No description provided for @aiAssistantSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Works with your lists'**
+  String get aiAssistantSubtitle;
+
+  /// No description provided for @aiAssistantWelcomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sources, an AI provider, and write a request. For example: “recommend anime to rewatch”.'**
+  String get aiAssistantWelcomeMessage;
+
+  /// No description provided for @aiAssistantLoadingProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading providers...'**
+  String get aiAssistantLoadingProviders;
+
+  /// No description provided for @aiAssistantLoadingSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading sources...'**
+  String get aiAssistantLoadingSources;
+
+  /// No description provided for @aiAssistantDefaultProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get aiAssistantDefaultProvider;
+
+  /// No description provided for @aiAssistantDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get aiAssistantDisabled;
+
+  /// No description provided for @aiAssistantServerRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get aiAssistantServerRegion;
+
+  /// No description provided for @aiAssistantNoProviderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI provider is not connected'**
+  String get aiAssistantNoProviderTitle;
+
+  /// No description provided for @aiAssistantNoProviderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an API key in profile settings'**
+  String get aiAssistantNoProviderSubtitle;
+
+  /// No description provided for @aiAssistantNoProviderSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect an AI provider in profile settings first.'**
+  String get aiAssistantNoProviderSnackbar;
+
+  /// No description provided for @aiAssistantProviderSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose AI provider'**
+  String get aiAssistantProviderSheetTitle;
+
+  /// No description provided for @aiAssistantProviderSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the connected provider that will handle the request.'**
+  String get aiAssistantProviderSheetSubtitle;
+
+  /// No description provided for @aiAssistantSourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis sources'**
+  String get aiAssistantSourcesTitle;
+
+  /// No description provided for @aiAssistantNoSourcesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No sources selected'**
+  String get aiAssistantNoSourcesSelected;
+
+  /// No description provided for @aiAssistantSourcesSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sources'**
+  String get aiAssistantSourcesSheetTitle;
+
+  /// No description provided for @aiAssistantSourcesSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI will use selected lists and ratings. The server will deduplicate items.'**
+  String get aiAssistantSourcesSheetSubtitle;
+
+  /// No description provided for @aiAssistantSourcesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search list or source'**
+  String get aiAssistantSourcesSearchHint;
+
+  /// No description provided for @aiAssistantRecommendedSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get aiAssistantRecommendedSources;
+
+  /// No description provided for @aiAssistantClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get aiAssistantClear;
+
+  /// No description provided for @aiAssistantCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get aiAssistantCancel;
+
+  /// No description provided for @aiAssistantApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get aiAssistantApply;
+
+  /// No description provided for @aiAssistantSourcesNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get aiAssistantSourcesNotFound;
+
+  /// No description provided for @aiAssistantEmptySourceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty for now'**
+  String get aiAssistantEmptySourceSubtitle;
+
+  /// No description provided for @aiAssistantEmptyListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty list'**
+  String get aiAssistantEmptyListSubtitle;
+
+  /// No description provided for @aiAssistantNoRatingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get aiAssistantNoRatingsSubtitle;
+
+  /// No description provided for @aiAssistantRatedSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated'**
+  String get aiAssistantRatedSourceTitle;
+
+  /// No description provided for @aiAssistantMediaCountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} media in list'**
+  String aiAssistantMediaCountSubtitle(int count);
+
+  /// No description provided for @aiAssistantRatedSourceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rated media, deduplicated with lists'**
+  String aiAssistantRatedSourceSubtitle(int count);
+
+  /// No description provided for @aiAssistantSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {count}'**
+  String aiAssistantSelectedCount(int count);
+
+  /// No description provided for @aiAssistantConnectionModeServerProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Server proxy'**
+  String get aiAssistantConnectionModeServerProxy;
+
+  /// No description provided for @aiAssistantConnectionModeDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get aiAssistantConnectionModeDirect;
+
+  /// No description provided for @aiAssistantSuggestionAnime.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommend anime to rewatch'**
+  String get aiAssistantSuggestionAnime;
+
+  /// No description provided for @aiAssistantSuggestionMovie.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a movie for tonight'**
+  String get aiAssistantSuggestionMovie;
+
+  /// No description provided for @aiAssistantSuggestionEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I watch from my lists?'**
+  String get aiAssistantSuggestionEvening;
+
+  /// No description provided for @aiAssistantInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: recommend anime to rewatch'**
+  String get aiAssistantInputHint;
+
+  /// No description provided for @aiAssistantChooseSourcesFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose analysis sources first.'**
+  String get aiAssistantChooseSourcesFirst;
+
+  /// No description provided for @aiAssistantProviderDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This AI provider is disabled.'**
+  String get aiAssistantProviderDisabled;
+
+  /// No description provided for @aiAssistantThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'{providerTitle} is analyzing selected sources...'**
+  String aiAssistantThinking(String providerTitle);
+
+  /// No description provided for @aiAssistantDefaultRecommendationReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches your selected sources and ratings.'**
+  String get aiAssistantDefaultRecommendationReason;
+
+  /// No description provided for @aiAssistantSaveAsAiList.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as AI list'**
+  String get aiAssistantSaveAsAiList;
+
+  /// No description provided for @aiAssistantSaveSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save recommendation list'**
+  String get aiAssistantSaveSheetTitle;
+
+  /// No description provided for @aiAssistantSaveSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} media items will be added to a new user list.'**
+  String aiAssistantSaveSheetSubtitle(int count);
+
+  /// No description provided for @aiAssistantListNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'List name'**
+  String get aiAssistantListNameLabel;
+
+  /// No description provided for @aiAssistantSaveList.
+  ///
+  /// In en, this message translates to:
+  /// **'Save list'**
+  String get aiAssistantSaveList;
+
+  /// No description provided for @aiAssistantAnimeListName.
+  ///
+  /// In en, this message translates to:
+  /// **'AI • Anime to rewatch'**
+  String get aiAssistantAnimeListName;
+
+  /// No description provided for @aiAssistantMovieListName.
+  ///
+  /// In en, this message translates to:
+  /// **'AI • Movies for tonight'**
+  String get aiAssistantMovieListName;
+
+  /// No description provided for @aiAssistantDefaultListName.
+  ///
+  /// In en, this message translates to:
+  /// **'AI • Recommendations'**
+  String get aiAssistantDefaultListName;
+
+  /// No description provided for @aiAssistantSavedRealList.
+  ///
+  /// In en, this message translates to:
+  /// **'List \"{name}\" was created.'**
+  String aiAssistantSavedRealList(String name);
 }
 
 class _AppLocalizationsDelegate

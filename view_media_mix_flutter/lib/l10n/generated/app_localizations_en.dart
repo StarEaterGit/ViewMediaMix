@@ -957,4 +957,170 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorAiProviderNotImplemented =>
       'This AI provider is not supported for chat yet.';
+
+  @override
+  String get aiAssistantTitle => 'AI assistant';
+
+  @override
+  String get aiAssistantSubtitle => 'Works with your lists';
+
+  @override
+  String get aiAssistantWelcomeMessage =>
+      'Choose sources, an AI provider, and write a request. For example: “recommend anime to rewatch”.';
+
+  @override
+  String get aiAssistantLoadingProviders => 'Loading providers...';
+
+  @override
+  String get aiAssistantLoadingSources => 'Loading sources...';
+
+  @override
+  String get aiAssistantDefaultProvider => 'Default';
+
+  @override
+  String get aiAssistantDisabled => 'Disabled';
+
+  @override
+  String get aiAssistantServerRegion => 'Server';
+
+  @override
+  String get aiAssistantNoProviderTitle => 'AI provider is not connected';
+
+  @override
+  String get aiAssistantNoProviderSubtitle =>
+      'Add an API key in profile settings';
+
+  @override
+  String get aiAssistantNoProviderSnackbar =>
+      'Connect an AI provider in profile settings first.';
+
+  @override
+  String get aiAssistantProviderSheetTitle => 'Choose AI provider';
+
+  @override
+  String get aiAssistantProviderSheetSubtitle =>
+      'Choose the connected provider that will handle the request.';
+
+  @override
+  String get aiAssistantSourcesTitle => 'Analysis sources';
+
+  @override
+  String get aiAssistantNoSourcesSelected => 'No sources selected';
+
+  @override
+  String get aiAssistantSourcesSheetTitle => 'Choose sources';
+
+  @override
+  String get aiAssistantSourcesSheetSubtitle =>
+      'AI will use selected lists and ratings. The server will deduplicate items.';
+
+  @override
+  String get aiAssistantSourcesSearchHint => 'Search list or source';
+
+  @override
+  String get aiAssistantRecommendedSources => 'Recommended';
+
+  @override
+  String get aiAssistantClear => 'Clear';
+
+  @override
+  String get aiAssistantCancel => 'Cancel';
+
+  @override
+  String get aiAssistantApply => 'Done';
+
+  @override
+  String get aiAssistantSourcesNotFound => 'Nothing found';
+
+  @override
+  String get aiAssistantEmptySourceSubtitle => 'Empty for now';
+
+  @override
+  String get aiAssistantEmptyListSubtitle => 'Empty list';
+
+  @override
+  String get aiAssistantNoRatingsSubtitle => 'No ratings yet';
+
+  @override
+  String get aiAssistantRatedSourceTitle => 'Rated';
+
+  @override
+  String aiAssistantMediaCountSubtitle(int count) {
+    return '$count media in list';
+  }
+
+  @override
+  String aiAssistantRatedSourceSubtitle(int count) {
+    return '$count rated media, deduplicated with lists';
+  }
+
+  @override
+  String aiAssistantSelectedCount(int count) {
+    return 'Selected: $count';
+  }
+
+  @override
+  String get aiAssistantConnectionModeServerProxy => 'Server proxy';
+
+  @override
+  String get aiAssistantConnectionModeDirect => 'Direct';
+
+  @override
+  String get aiAssistantSuggestionAnime => 'Recommend anime to rewatch';
+
+  @override
+  String get aiAssistantSuggestionMovie => 'Pick a movie for tonight';
+
+  @override
+  String get aiAssistantSuggestionEvening =>
+      'What should I watch from my lists?';
+
+  @override
+  String get aiAssistantInputHint => 'Example: recommend anime to rewatch';
+
+  @override
+  String get aiAssistantChooseSourcesFirst => 'Choose analysis sources first.';
+
+  @override
+  String get aiAssistantProviderDisabled => 'This AI provider is disabled.';
+
+  @override
+  String aiAssistantThinking(String providerTitle) {
+    return '$providerTitle is analyzing selected sources...';
+  }
+
+  @override
+  String get aiAssistantDefaultRecommendationReason =>
+      'Matches your selected sources and ratings.';
+
+  @override
+  String get aiAssistantSaveAsAiList => 'Save as AI list';
+
+  @override
+  String get aiAssistantSaveSheetTitle => 'Save recommendation list';
+
+  @override
+  String aiAssistantSaveSheetSubtitle(int count) {
+    return '$count media items will be added to a new user list.';
+  }
+
+  @override
+  String get aiAssistantListNameLabel => 'List name';
+
+  @override
+  String get aiAssistantSaveList => 'Save list';
+
+  @override
+  String get aiAssistantAnimeListName => 'AI • Anime to rewatch';
+
+  @override
+  String get aiAssistantMovieListName => 'AI • Movies for tonight';
+
+  @override
+  String get aiAssistantDefaultListName => 'AI • Recommendations';
+
+  @override
+  String aiAssistantSavedRealList(String name) {
+    return 'List \"$name\" was created.';
+  }
 }

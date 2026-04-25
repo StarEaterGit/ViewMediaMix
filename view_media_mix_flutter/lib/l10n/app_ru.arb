@@ -362,6 +362,117 @@
   "errorAiProviderRequestFailed": "Не удалось получить ответ от AI-провайдера. Проверьте ключ или попробуйте позже.",
   "errorAiProviderResponseInvalid": "AI вернул некорректный ответ. Попробуйте изменить запрос.",
   "errorAiProviderNotImplemented": "Этот AI-провайдер пока не поддерживается для чата.",
-  "errorAiInvalidSecret": "Проверьте API-ключ AI-провайдера."
+  "errorAiInvalidSecret": "Проверьте API-ключ AI-провайдера.",
+  "aiAssistantTitle": "AI помощник",
+  "aiAssistantSubtitle": "Работает с твоими списками",
+  "aiAssistantWelcomeMessage": "Выбери источники, провайдера AI и напиши запрос. Например: «посоветуй мне какое аниме пересмотреть».",
+
+  "aiAssistantLoadingProviders": "Загружаем провайдеры...",
+  "aiAssistantLoadingSources": "Загружаем источники...",
+
+  "aiAssistantDefaultProvider": "По умолчанию",
+  "aiAssistantDisabled": "Отключён",
+  "aiAssistantServerRegion": "Сервер",
+
+  "aiAssistantNoProviderTitle": "AI провайдер не подключён",
+  "aiAssistantNoProviderSubtitle": "Добавь API ключ в профиле",
+  "aiAssistantNoProviderSnackbar": "Сначала подключи AI провайдера в профиле.",
+
+  "aiAssistantProviderSheetTitle": "Выбор AI провайдера",
+  "aiAssistantProviderSheetSubtitle": "Выбери подключенный провайдер, через который будет выполнен запрос.",
+
+  "aiAssistantSourcesTitle": "Источники анализа",
+  "aiAssistantNoSourcesSelected": "Источники не выбраны",
+  "aiAssistantSourcesSheetTitle": "Выбор источников",
+  "aiAssistantSourcesSheetSubtitle": "AI будет учитывать выбранные списки и оценки. Дубли отфильтрует сервер.",
+  "aiAssistantSourcesSearchHint": "Найти список или источник",
+
+  "aiAssistantRecommendedSources": "Рекомендуемые",
+  "aiAssistantClear": "Очистить",
+  "aiAssistantCancel": "Отмена",
+  "aiAssistantApply": "Готово",
+  "aiAssistantSourcesNotFound": "Ничего не найдено",
+
+  "aiAssistantEmptySourceSubtitle": "Пока пусто",
+  "aiAssistantEmptyListSubtitle": "Пустой список",
+  "aiAssistantNoRatingsSubtitle": "Пока нет оценок",
+  "aiAssistantRatedSourceTitle": "Оценённые",
+
+  "aiAssistantMediaCountSubtitle": "{count} медиа в списке",
+  "@aiAssistantMediaCountSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "aiAssistantRatedSourceSubtitle": "{count} оценённых медиа, без дублей со списками",
+  "@aiAssistantRatedSourceSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "aiAssistantSelectedCount": "Выбрано: {count}",
+  "@aiAssistantSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "aiAssistantConnectionModeServerProxy": "Прокси сервер",
+  "aiAssistantConnectionModeDirect": "Напрямую",
+
+  "aiAssistantSuggestionAnime": "Посоветуй аниме пересмотреть",
+  "aiAssistantSuggestionMovie": "Подбери фильм на вечер",
+  "aiAssistantSuggestionEvening": "Что посмотреть из моих списков?",
+
+  "aiAssistantInputHint": "Например: посоветуй мне какое аниме пересмотреть",
+  "aiAssistantChooseSourcesFirst": "Сначала выбери источники анализа.",
+  "aiAssistantProviderDisabled": "Этот AI провайдер отключён.",
+
+  "aiAssistantThinking": "{providerTitle} анализирует выбранные источники...",
+  "@aiAssistantThinking": {
+    "placeholders": {
+      "providerTitle": {
+        "type": "String"
+      }
+    }
+  },
+
+  "aiAssistantDefaultRecommendationReason": "Подходит по выбранным источникам и твоим оценкам.",
+
+  "aiAssistantSaveAsAiList": "Сохранить как AI список",
+  "aiAssistantSaveSheetTitle": "Сохранить подборку",
+
+  "aiAssistantSaveSheetSubtitle": "{count} медиа будут добавлены в новый пользовательский список.",
+  "@aiAssistantSaveSheetSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "aiAssistantListNameLabel": "Название списка",
+  "aiAssistantSaveList": "Сохранить список",
+
+  "aiAssistantAnimeListName": "AI • Аниме к пересмотру",
+  "aiAssistantMovieListName": "AI • Фильмы на вечер",
+  "aiAssistantDefaultListName": "AI • Подборка",
+
+  "aiAssistantSavedRealList": "Список «{name}» создан.",
+  "@aiAssistantSavedRealList": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 
 }
