@@ -428,7 +428,7 @@
     "aiAssistantConnectionModeServerProxy": "Server proxy",
     "aiAssistantConnectionModeDirect": "Direct",
 
-    "aiAssistantSuggestionAnime": "Recommend anime to rewatch",
+    "aiAssistantSuggestionRewatch": "Recommend something to rewatch",
     "aiAssistantSuggestionMovie": "Pick a movie for tonight",
     "aiAssistantSuggestionEvening": "What should I watch from my lists?",
 

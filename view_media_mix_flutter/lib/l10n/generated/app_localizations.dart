@@ -2054,11 +2054,11 @@ abstract class AppLocalizations {
   /// **'Direct'**
   String get aiAssistantConnectionModeDirect;
 
-  /// No description provided for @aiAssistantSuggestionAnime.
+  /// No description provided for @aiAssistantSuggestionRewatch.
   ///
   /// In en, this message translates to:
-  /// **'Recommend anime to rewatch'**
-  String get aiAssistantSuggestionAnime;
+  /// **'Recommend something to rewatch'**
+  String get aiAssistantSuggestionRewatch;
 
   /// No description provided for @aiAssistantSuggestionMovie.
   ///

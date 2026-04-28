@@ -1066,7 +1066,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiAssistantConnectionModeDirect => 'Direct';
 
   @override
-  String get aiAssistantSuggestionAnime => 'Recommend anime to rewatch';
+  String get aiAssistantSuggestionRewatch => 'Recommend something to rewatch';
 
   @override
   String get aiAssistantSuggestionMovie => 'Pick a movie for tonight';

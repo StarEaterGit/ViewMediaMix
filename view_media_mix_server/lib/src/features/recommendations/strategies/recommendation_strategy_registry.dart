@@ -1,3 +1,4 @@
+import 'ai_recommendation_strategy.dart';
 import 'popular_recommendation_strategy.dart';
 import 'recommendation_strategy.dart';
 
@@ -6,6 +7,7 @@ class RecommendationStrategyRegistry {
 
   List<RecommendationStrategy> get all => const [
     PopularRecommendationStrategy(),
+    AiRecommendationStrategy(),
   ];
 
   RecommendationStrategy resolve(String? code) {

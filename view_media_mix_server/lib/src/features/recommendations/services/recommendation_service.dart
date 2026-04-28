@@ -4,14 +4,15 @@ import '../../../core/errors/app_error_codes.dart';
 import '../../../core/i18n/locale_resolver.dart';
 import '../../../core/media/media_url_resolver.dart';
 import '../../../generated/protocol.dart';
+import '../../ai_settings/services/ai_key_cipher.dart';
 import '../../home/models/home_feed_bundle.dart';
 import '../../home/models/home_user_context.dart';
 import '../../home/repositories/home_feed_repository.dart';
 import '../../policies/media_visibility_policy.dart';
 import '../repositories/recommendation_repository.dart';
-import '../strategies/popular_recommendation_strategy.dart';
 import '../strategies/recommendation_strategy.dart';
 import '../strategies/recommendation_strategy_registry.dart';
+import 'ai_recommendation_title_client.dart';
 
 class RecommendationService {
   RecommendationService({
@@ -19,19 +20,28 @@ class RecommendationService {
     HomeFeedRepository? homeRepository,
     MediaVisibilityPolicy? visibilityPolicy,
     RecommendationStrategyRegistry? strategyRegistry,
+    AiRecommendationTitleClient? aiClient,
+    AiKeyCipher? cipher,
   })  : _repository = repository ?? const RecommendationRepository(),
         _homeRepository = homeRepository ?? const HomeFeedRepository(),
         _visibilityPolicy = visibilityPolicy ?? const MediaVisibilityPolicy(),
         _strategyRegistry =
-            strategyRegistry ?? const RecommendationStrategyRegistry();
+            strategyRegistry ?? const RecommendationStrategyRegistry(),
+        _aiClient = aiClient ?? const AiRecommendationTitleClient(),
+        _cipher = cipher ?? AiKeyCipher();
 
   static const _maxFeedWindow = 120;
   static const _scanChunk = 20;
+  static const _aiTitleLimit = 20;
+  static const _aiMatchedLimit = 5;
 
   final RecommendationRepository _repository;
   final HomeFeedRepository _homeRepository;
   final MediaVisibilityPolicy _visibilityPolicy;
   final RecommendationStrategyRegistry _strategyRegistry;
+  final AiRecommendationTitleClient _aiClient;
+  final AiKeyCipher _cipher;
+
   final LocaleResolver _localeResolver = LocaleResolver();
   final MediaUrlResolver _mediaUrlResolver = const MediaUrlResolver();
 
@@ -67,15 +77,16 @@ class RecommendationService {
 
     final algorithms = _strategyRegistry.all
         .map(
-          (e) => RecommendationAlgorithmOptionDto(
-        code: e.code,
-        title: _algorithmTitle(locale, e.code),
+          (strategy) => RecommendationAlgorithmOptionDto(
+        code: strategy.code,
+        title: _algorithmTitle(locale, strategy.code),
       ),
     )
         .toList();
 
-    final defaultStrategy =
-    _strategyRegistry.resolve(settings?.recommendationAlgorithm);
+    final defaultStrategy = _strategyRegistry.resolve(
+      settings?.recommendationAlgorithm,
+    );
 
     return RecommendationConfigDto(
       algorithms: algorithms,
@@ -123,6 +134,7 @@ class RecommendationService {
         .toSet();
 
     RecommendationBatch? batch;
+
     if (!input.refresh) {
       batch = await _repository.loadLatestBatch(
         session,
@@ -133,7 +145,17 @@ class RecommendationService {
     }
 
     if (batch == null || batch.id == null) {
-      batch = await _generateBatch(
+      batch = strategy.code == 'ai_picks_v1'
+          ? await _generateAiBatch(
+        session,
+        profile: profile,
+        userContext: userContext,
+        strategy: strategy,
+        activeTypes: activeTypes,
+        activeTypeIds: activeTypeIds,
+        locale: locale,
+      )
+          : await _generatePopularBatch(
         session,
         profile: profile,
         userContext: userContext,
@@ -206,10 +228,7 @@ class RecommendationService {
           continue;
         }
 
-        if (!selectedTypeIds.contains(media.mediaTypeId!)) {
-          continue;
-        }
-
+        if (!selectedTypeIds.contains(media.mediaTypeId!)) continue;
         if (ratedMediaIds.contains(media.id!)) continue;
         if (listedMediaIds.contains(media.id!)) continue;
 
@@ -253,20 +272,15 @@ class RecommendationService {
     final items = <RecommendationCardDto>[];
 
     for (var i = 0; i < collectedRows.length; i++) {
-      final row = collectedRows[i];
-      final media = collectedMedia[i];
-
       final dto = _toCardOrNull(
-        row: row,
-        item: media,
+        row: collectedRows[i],
+        item: collectedMedia[i],
         locale: locale,
         bundle: responseBundle,
         typeById: typeById,
       );
 
-      if (dto != null) {
-        items.add(dto);
-      }
+      if (dto != null) items.add(dto);
     }
 
     return RecommendationFeedDto(
@@ -391,11 +405,212 @@ class RecommendationService {
     await _repository.clearRecommendationData(session, profile.id!);
   }
 
-  Future<RecommendationBatch> _generateBatch(
+  Future<RecommendationBatch> _generatePopularBatch(
       Session session, {
         required UserProfileExtra profile,
         required HomeUserContext userContext,
         required RecommendationStrategy strategy,
+        required Set<UuidValue> activeTypeIds,
+      }) async {
+    final visible = await _loadVisibleRecommendationCandidates(
+      session,
+      profile: profile,
+      userContext: userContext,
+      activeTypeIds: activeTypeIds,
+    );
+
+    final scored = await strategy.score(
+      session,
+      candidates: visible,
+    );
+
+    return _saveBatch(
+      session,
+      profile: profile,
+      strategy: strategy,
+      entries: scored
+          .take(_maxFeedWindow)
+          .map(
+            (entry) => _RecommendationRowSeed(
+          mediaId: entry.item.id,
+          score: entry.score,
+          reasonCode: entry.reasonCode,
+        ),
+      )
+          .toList(),
+    );
+  }
+
+  Future<RecommendationBatch> _generateAiBatch(
+      Session session, {
+        required UserProfileExtra profile,
+        required HomeUserContext userContext,
+        required RecommendationStrategy strategy,
+        required List<MediaType> activeTypes,
+        required Set<UuidValue> activeTypeIds,
+        required String locale,
+      }) async {
+    final config = await _repository.loadDefaultEnabledAiConfig(
+      session,
+      profile.id!,
+    );
+
+    if (config == null) {
+      final fallback = _strategyRegistry.resolve('popular_v1');
+      return _generatePopularBatch(
+        session,
+        profile: profile,
+        userContext: userContext,
+        strategy: fallback,
+        activeTypeIds: activeTypeIds,
+      );
+    }
+
+    final visible = await _loadVisibleRecommendationCandidates(
+      session,
+      profile: profile,
+      userContext: userContext,
+      activeTypeIds: activeTypeIds,
+    );
+
+    if (visible.isEmpty) {
+      return _saveBatch(
+        session,
+        profile: profile,
+        strategy: strategy,
+        entries: const [],
+      );
+    }
+
+    final typeById = {
+      for (final type in activeTypes)
+        if (type.id != null) type.id!: type,
+    };
+
+    final allowedTypeCodes = activeTypes.map((e) => e.code).toSet();
+
+    final userLists = await _repository.loadUserLists(session, profile.id!);
+    final listItems = await _repository.loadUserListItems(
+      session,
+      userLists.map((e) => e.id).whereType<UuidValue>().toSet(),
+    );
+
+    final userRatings = await _repository.loadUserRatings(session, profile.id!);
+
+    final existingRecommendations =
+    await _repository.loadExistingRecommendationsForUser(
+      session,
+      profile.id!,
+    );
+
+    final userMediaIds = <UuidValue>{
+      ...listItems.map((e) => e.mediaId).whereType<UuidValue>(),
+      ...userRatings.map((e) => e.mediaId).whereType<UuidValue>(),
+    };
+
+    final existingRecommendedIds = existingRecommendations
+        .map((e) => e.mediaId)
+        .whereType<UuidValue>()
+        .toSet();
+
+    final userMedia = await _repository.loadMediaItemsByIds(
+      session,
+      userMediaIds,
+    );
+
+    final existingMedia = await _repository.loadMediaItemsByIds(
+      session,
+      existingRecommendedIds,
+    );
+
+    final userMediaTitles = await _titlesForMedia(
+      session,
+      mediaItems: userMedia,
+      locale: locale,
+    );
+
+    final existingTitles = await _titlesForMedia(
+      session,
+      mediaItems: existingMedia,
+      locale: locale,
+    );
+
+    final ratingByMediaId = {
+      for (final rating in userRatings)
+        if (rating.mediaId != null) rating.mediaId!: rating.score,
+    };
+
+    final userTastePayload = <Map<String, dynamic>>[];
+
+    for (final item in userMedia) {
+      final id = item.id;
+      final typeId = item.mediaTypeId;
+      if (id == null || typeId == null) continue;
+
+      userTastePayload.add({
+        'title': userMediaTitles[id] ?? 'Untitled',
+        'media_type': typeById[typeId]?.code ?? 'unknown',
+        'user_rating': ratingByMediaId[id],
+      });
+    }
+
+    final secretJson = _cipher.decryptJson(config.encryptedSecretJson);
+
+    final aiTitles = await _aiClient.generateTitles(
+      config: config,
+      secretJson: secretJson,
+      localeCode: locale,
+      mediaTypeCodes: allowedTypeCodes.toList()..sort(),
+      userTasteMedia: userTastePayload.take(120).toList(),
+      alreadyRecommendedTitles: existingTitles.values.toList(),
+      limit: _aiTitleLimit,
+    );
+
+    if (aiTitles.isEmpty) {
+      return _saveBatch(
+        session,
+        profile: profile,
+        strategy: strategy,
+        entries: const [],
+      );
+    }
+
+    final titlesByMediaId = await _titlesForMedia(
+      session,
+      mediaItems: visible,
+      locale: locale,
+    );
+
+    final matched = _matchAiTitlesToMedia(
+      titles: aiTitles,
+      candidates: visible,
+      titlesByMediaId: titlesByMediaId,
+    ).take(_aiMatchedLimit).toList();
+
+    final entries = <_RecommendationRowSeed>[];
+
+    for (var i = 0; i < matched.length; i++) {
+      entries.add(
+        _RecommendationRowSeed(
+          mediaId: matched[i].id,
+          score: 1000.0 - i,
+          reasonCode: 'ai_pick',
+        ),
+      );
+    }
+
+    return _saveBatch(
+      session,
+      profile: profile,
+      strategy: strategy,
+      entries: entries,
+    );
+  }
+
+  Future<List<MediaItem>> _loadVisibleRecommendationCandidates(
+      Session session, {
+        required UserProfileExtra profile,
+        required HomeUserContext userContext,
         required Set<UuidValue> activeTypeIds,
       }) async {
     final candidates = await _repository.loadPublishedCandidates(
@@ -440,19 +655,21 @@ class RecommendationService {
       userCountryCode: userContext.countryCode,
     );
 
-    final visible = prefiltered.where((item) {
+    return prefiltered.where((item) {
       return _visibilityPolicy.canView(
         item: item,
         userContext: userContext,
         bundle: bundle,
       );
     }).toList();
+  }
 
-    final scored = await strategy.score(
-      session,
-      candidates: visible,
-    );
-
+  Future<RecommendationBatch> _saveBatch(
+      Session session, {
+        required UserProfileExtra profile,
+        required RecommendationStrategy strategy,
+        required List<_RecommendationRowSeed> entries,
+      }) async {
     await _repository.deleteAllBatchesForUser(session, profile.id!);
 
     final now = DateTime.now().toUtc();
@@ -467,14 +684,12 @@ class RecommendationService {
       ),
     );
 
-    if (batch.id == null || scored.isEmpty) {
-      return batch;
-    }
+    if (batch.id == null || entries.isEmpty) return batch;
 
     final rows = <UserRecommendation>[];
 
-    for (final entry in scored.take(_maxFeedWindow)) {
-      final mediaId = entry.item.id;
+    for (final entry in entries.take(_maxFeedWindow)) {
+      final mediaId = entry.mediaId;
       if (mediaId == null) continue;
 
       rows.add(
@@ -497,6 +712,73 @@ class RecommendationService {
     return batch;
   }
 
+  Future<Map<UuidValue, String>> _titlesForMedia(
+      Session session, {
+        required List<MediaItem> mediaItems,
+        required String locale,
+      }) async {
+    final mediaIds = mediaItems.map((e) => e.id).whereType<UuidValue>().toSet();
+    if (mediaIds.isEmpty) return const {};
+
+    final translations = await MediaTranslation.db.find(
+      session,
+      where: (t) => t.mediaId.inSet(mediaIds),
+    );
+
+    final byMediaId = <UuidValue, List<MediaTranslation>>{};
+
+    for (final row in translations) {
+      final mediaId = row.mediaId;
+      if (mediaId == null) continue;
+
+      byMediaId.putIfAbsent(mediaId, () => []).add(row);
+    }
+
+    return {
+      for (final item in mediaItems)
+        if (item.id != null)
+          item.id!: _pickMediaTitle(
+            locale: locale,
+            defaultLocale: item.defaultLocale,
+            rows: byMediaId[item.id!] ?? const [],
+          ),
+    };
+  }
+
+  List<MediaItem> _matchAiTitlesToMedia({
+    required List<String> titles,
+    required List<MediaItem> candidates,
+    required Map<UuidValue, String> titlesByMediaId,
+  }) {
+    final candidateByNormalizedTitle = <String, MediaItem>{};
+
+    for (final item in candidates) {
+      final id = item.id;
+      if (id == null) continue;
+
+      final title = titlesByMediaId[id];
+      if (title == null) continue;
+
+      candidateByNormalizedTitle[_normalizeTitle(title)] = item;
+    }
+
+    final result = <MediaItem>[];
+    final seen = <UuidValue>{};
+
+    for (final rawTitle in titles) {
+      final normalized = _normalizeTitle(rawTitle);
+      final item = candidateByNormalizedTitle[normalized];
+
+      final id = item?.id;
+      if (item == null || id == null) continue;
+      if (!seen.add(id)) continue;
+
+      result.add(item);
+    }
+
+    return result;
+  }
+
   RecommendationCardDto? _toCardOrNull({
     required UserRecommendation row,
     required MediaItem item,
@@ -508,11 +790,10 @@ class RecommendationService {
     final mediaTypeId = item.mediaTypeId;
     final rowId = row.id;
 
-    if (itemId == null || mediaTypeId == null || rowId == null) {
-      return null;
-    }
+    if (itemId == null || mediaTypeId == null || rowId == null) return null;
 
     final mediaTranslations = bundle.translationsByMediaId[itemId] ?? const [];
+
     final mediaTitle = _pickMediaTitle(
       locale: locale,
       defaultLocale: item.defaultLocale,
@@ -536,6 +817,7 @@ class RecommendationService {
     });
 
     final genres = <String>[];
+
     for (final link in links.take(3)) {
       final genreId = link.genreId;
       if (genreId == null) continue;
@@ -553,12 +835,10 @@ class RecommendationService {
       );
     }
 
-    final mediaTypeCode = typeById[mediaTypeId]?.code ?? 'unknown';
-
     return RecommendationCardDto(
       recommendationId: rowId.toString(),
       mediaId: itemId.toString(),
-      mediaTypeCode: mediaTypeCode,
+      mediaTypeCode: typeById[mediaTypeId]?.code ?? 'unknown',
       title: mediaTitle,
       imageUrl: imageUrl,
       trailerUrl: trailerUrl,
@@ -575,6 +855,17 @@ class RecommendationService {
         'ru';
   }
 
+  String _algorithmTitle(String locale, String code) {
+    switch (code) {
+      case 'popular_v1':
+        return locale == 'ru' ? 'Популярное' : 'Popular';
+      case 'ai_picks_v1':
+        return locale == 'ru' ? 'AI подборка' : 'AI picks';
+      default:
+        return code;
+    }
+  }
+
   String _pickMediaTitle({
     required String locale,
     required String defaultLocale,
@@ -589,9 +880,8 @@ class RecommendationService {
     for (final row in rows) {
       first ??= row;
 
-      if (_sameLocale(row.locale, locale)) {
-        preferred = row;
-      }
+      if (_sameLocale(row.locale, locale)) preferred = row;
+
       if (normalizedDefaultLocale != null &&
           _sameLocale(row.locale, normalizedDefaultLocale)) {
         fallback = row;
@@ -611,9 +901,7 @@ class RecommendationService {
 
     for (final row in rows) {
       first ??= row;
-      if (_sameLocale(row.locale, locale)) {
-        preferred = row;
-      }
+      if (_sameLocale(row.locale, locale)) preferred = row;
     }
 
     return preferred?.name ?? first?.name ?? fallbackCode;
@@ -629,27 +917,27 @@ class RecommendationService {
 
     for (final row in rows) {
       first ??= row;
-      if (_sameLocale(row.locale, locale)) {
-        preferred = row;
-      }
+      if (_sameLocale(row.locale, locale)) preferred = row;
     }
 
     return preferred?.name ?? first?.name ?? code;
   }
 
-  String _algorithmTitle(String locale, String code) {
-    switch (code) {
-      case 'popular_v1':
-        return locale == 'ru' ? 'Популярное' : 'Popular';
-      default:
-        return code;
-    }
+  String _normalizeTitle(String value) {
+    return value
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^\p{L}\p{N}\s]+', unicode: true), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 
   String? _normalizeLocale(String? value) {
     if (value == null) return null;
+
     final normalized = value.trim().toLowerCase();
     if (normalized.isEmpty) return null;
+
     return normalized.split(RegExp(r'[-_]')).first;
   }
 
@@ -671,4 +959,16 @@ class RecommendationService {
       );
     }
   }
+}
+
+class _RecommendationRowSeed {
+  const _RecommendationRowSeed({
+    required this.mediaId,
+    required this.score,
+    required this.reasonCode,
+  });
+
+  final UuidValue? mediaId;
+  final double score;
+  final String? reasonCode;
 }

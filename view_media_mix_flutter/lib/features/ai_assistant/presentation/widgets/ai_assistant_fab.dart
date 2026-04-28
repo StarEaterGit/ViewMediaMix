@@ -2615,7 +2615,7 @@ class _AiAssistantCopy {
     };
   }
 
-  String get suggestionAnime => l10n.aiAssistantSuggestionAnime;
+  String get suggestionAnime => l10n.aiAssistantSuggestionRewatch;
 
   String get suggestionMovie => l10n.aiAssistantSuggestionMovie;
 

@@ -1065,7 +1065,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aiAssistantConnectionModeDirect => 'Напрямую';
 
   @override
-  String get aiAssistantSuggestionAnime => 'Посоветуй аниме пересмотреть';
+  String get aiAssistantSuggestionRewatch =>
+      'Посоветуй какое медиа пересомтреть';
 
   @override
   String get aiAssistantSuggestionMovie => 'Подбери фильм на вечер';

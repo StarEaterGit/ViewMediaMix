@@ -365,4 +365,104 @@ class RecommendationRepository {
       );
     }
   }
+  Future<AiProviderConfig?> loadDefaultEnabledAiConfig(
+      Session session,
+      UuidValue userProfileId,
+      ) async {
+    final defaultConfig = await AiProviderConfig.db.findFirstRow(
+      session,
+      where: (t) =>
+      t.userProfileId.equals(userProfileId) &
+      t.isEnabled.equals(true) &
+      t.isDefault.equals(true),
+    );
+
+    if (defaultConfig != null) return defaultConfig;
+
+    return AiProviderConfig.db.findFirstRow(
+      session,
+      where: (t) =>
+      t.userProfileId.equals(userProfileId) & t.isEnabled.equals(true),
+      orderBy: (t) => t.updatedAt,
+      orderDescending: true,
+    );
+  }
+
+  Future<List<UserList>> loadUserLists(
+      Session session,
+      UuidValue userProfileId,
+      ) {
+    return UserList.db.find(
+      session,
+      where: (t) => t.userProfileId.equals(userProfileId),
+      orderBy: (t) => t.updatedAt,
+      orderDescending: true,
+    );
+  }
+
+  Future<List<UserListItem>> loadUserListItems(
+      Session session,
+      Set<UuidValue> listIds,
+      ) {
+    if (listIds.isEmpty) return Future.value(const []);
+
+    return UserListItem.db.find(
+      session,
+      where: (t) => t.listId.inSet(listIds),
+      orderBy: (t) => t.sortOrder,
+    );
+  }
+
+  Future<List<MediaRating>> loadUserRatings(
+      Session session,
+      UuidValue userProfileId,
+      ) {
+    return MediaRating.db.find(
+      session,
+      where: (t) => t.userProfileId.equals(userProfileId),
+      orderBy: (t) => t.updatedAt,
+      orderDescending: true,
+    );
+  }
+
+  Future<List<UserRecommendation>> loadExistingRecommendationsForUser(
+      Session session,
+      UuidValue userProfileId,
+      ) {
+    return UserRecommendation.db.find(
+      session,
+      where: (t) => t.userProfileId.equals(userProfileId),
+      orderBy: (t) => t.generatedAt,
+      orderDescending: true,
+      limit: 200,
+    );
+  }
+
+  Future<List<MediaItem>> searchPublishedMediaByTitles(
+      Session session, {
+        required Set<UuidValue> activeTypeIds,
+        required List<String> titles,
+        int limit = 80,
+      }) {
+    if (activeTypeIds.isEmpty || titles.isEmpty) {
+      return Future.value(const []);
+    }
+
+    final normalizedTitles = titles
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.isNotEmpty)
+        .toSet();
+
+    if (normalizedTitles.isEmpty) return Future.value(const []);
+
+    return MediaItem.db.find(
+      session,
+      where: (t) =>
+      t.isPublished.equals(true) & t.mediaTypeId.inSet(activeTypeIds),
+      limit: limit,
+    );
+  }
+
+
+
 }

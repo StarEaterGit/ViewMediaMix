@@ -336,7 +336,8 @@ class _ProfilePageState extends State<ProfilePage>
             final aiState = context.watch<AiSettingsCubit>().state;
 
             return switch (state.status) {
-              ProfileStatus.initial || ProfileStatus.loading => const _LoadingView(),
+              ProfileStatus.initial || ProfileStatus.loading =>
+              const _LoadingView(),
               ProfileStatus.failure => _ErrorView(
                 message: state.errorMessage,
                 onRetry: _cubit.load,
@@ -501,8 +502,21 @@ class _ContentView extends StatelessWidget {
   final ValueChanged<AiProviderConfigDto> onDeleteAiConfig;
   final ValueChanged<AiProviderConfigDto> onTestAiConfig;
 
+  String _normalizedRecommendationAlgorithm(String value) {
+    return switch (value) {
+      'popular' => 'popular_v1',
+      'ai' => 'ai_picks_v1',
+      'ai_picks' => 'ai_picks_v1',
+      'taste' => 'auto',
+      _ => value,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final recommendationAlgorithm =
+    _normalizedRecommendationAlgorithm(profile.recommendationAlgorithm);
+
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(
         parent: BouncingScrollPhysics(),
@@ -686,7 +700,7 @@ class _ContentView extends StatelessWidget {
                         title: context.l10n.profileRecommendationAlgorithmTitle,
                         subtitle:
                         context.l10n.profileRecommendationAlgorithmSubtitle,
-                        value: profile.recommendationAlgorithm,
+                        value: recommendationAlgorithm,
                         items: [
                           DropdownMenuItem(
                             value: 'auto',
@@ -695,21 +709,21 @@ class _ContentView extends StatelessWidget {
                             ),
                           ),
                           DropdownMenuItem(
-                            value: 'popular',
+                            value: 'popular_v1',
                             child: Text(
                               context
                                   .l10n.profileRecommendationAlgorithmPopular,
                             ),
                           ),
-                          DropdownMenuItem(
-                            value: 'taste',
-                            child: Text(
-                              context.l10n.profileRecommendationAlgorithmTaste,
-                            ),
+                          const DropdownMenuItem(
+                            value: 'ai_picks_v1',
+                            child: Text('AI подборка'),
                           ),
                         ],
                         onChanged: (value) {
-                          if (value != null) onRecommendationChanged(value);
+                          if (value != null) {
+                            onRecommendationChanged(value);
+                          }
                         },
                       ),
                       const SizedBox(height: 8),
@@ -1000,6 +1014,10 @@ class _SettingDropdownTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final safeValue = items.any((item) => item.value == value)
+        ? value
+        : (items.isNotEmpty ? items.first.value : null);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1008,7 +1026,7 @@ class _SettingDropdownTile extends StatelessWidget {
         Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
-          value: value,
+          value: safeValue,
           items: items,
           onChanged: onChanged,
           decoration: const InputDecoration(),

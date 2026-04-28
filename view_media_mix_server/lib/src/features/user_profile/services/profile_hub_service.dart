@@ -34,6 +34,7 @@ class ProfileHubService {
   Future<ProfileOverviewDto> getOverview(Session session) async {
     final profile = await _userProfileService.getMyProfile(session);
     final profileId = profile.id;
+
     if (profileId == null) {
       throw AppApiException(
         code: AppErrorCodes.profileNotFound,
@@ -68,6 +69,7 @@ class ProfileHubService {
       ) async {
     final profile = await _userProfileService.getMyProfile(session);
     final profileId = profile.id;
+
     if (profileId == null) {
       throw AppApiException(
         code: AppErrorCodes.profileNotFound,
@@ -79,8 +81,9 @@ class ProfileHubService {
 
     final themeMode = _validateThemeMode(input.themeMode);
     final interfaceLocale = _normalizeLocale(input.interfaceLocale) ?? 'ru';
-    final recommendationAlgorithm =
-    _validateRecommendationAlgorithm(input.recommendationAlgorithm);
+    final recommendationAlgorithm = _validateRecommendationAlgorithm(
+      input.recommendationAlgorithm,
+    );
 
     final age = _calculateAge(profile.birthDate);
     final canUseSensitive = age != null && age >= 18;
@@ -116,11 +119,15 @@ class ProfileHubService {
 
     final userContext = await _homeRepository.loadUserContext(session);
     final userProfileId = userContext.userProfileId;
+
     if (userProfileId == null) {
       return const ProfileMediaPageDto(items: [], nextOffset: null);
     }
 
-    final orderedIds = await _repository.loadHiddenMediaIds(session, userProfileId);
+    final orderedIds = await _repository.loadHiddenMediaIds(
+      session,
+      userProfileId,
+    );
 
     return _buildPageFromOrderedMediaIds(
       session,
@@ -145,12 +152,15 @@ class ProfileHubService {
 
     final userContext = await _homeRepository.loadUserContext(session);
     final userProfileId = userContext.userProfileId;
+
     if (userProfileId == null) {
       return const ProfileMediaPageDto(items: [], nextOffset: null);
     }
 
-    final orderedIds =
-    await _repository.loadHistoryMediaIds(session, userProfileId);
+    final orderedIds = await _repository.loadHistoryMediaIds(
+      session,
+      userProfileId,
+    );
 
     return _buildPageFromOrderedMediaIds(
       session,
@@ -175,12 +185,15 @@ class ProfileHubService {
 
     final userContext = await _homeRepository.loadUserContext(session);
     final userProfileId = userContext.userProfileId;
+
     if (userProfileId == null) {
       return const ProfileMediaPageDto(items: [], nextOffset: null);
     }
 
-    final orderedIds =
-    await _repository.loadExcludedMediaIds(session, userProfileId);
+    final orderedIds = await _repository.loadExcludedMediaIds(
+      session,
+      userProfileId,
+    );
 
     return _buildPageFromOrderedMediaIds(
       session,
@@ -207,6 +220,7 @@ class ProfileHubService {
     }
 
     final activeTypes = await _homeRepository.loadActiveTypes(session);
+
     final typeById = {
       for (final type in activeTypes)
         if (type.id != null) type.id!: type,
@@ -229,10 +243,7 @@ class ProfileHubService {
           if (item.id != null) item.id!: item,
       };
 
-      final orderedItems = slice
-          .map((id) => byId[id])
-          .whereType<MediaItem>()
-          .toList();
+      final orderedItems = slice.map((id) => byId[id]).whereType<MediaItem>().toList();
 
       final bundle = await _homeRepository.loadBundle(
         session,
@@ -256,9 +267,7 @@ class ProfileHubService {
           cards.add(card);
         }
 
-        if (cards.length >= limit) {
-          break;
-        }
+        if (cards.length >= limit) break;
       }
 
       scanOffset += slice.length;
@@ -304,16 +313,13 @@ class ProfileHubService {
     final hasSensitiveGenre = links.any((link) {
       final genreId = link.genreId;
       if (genreId == null) return false;
+
       return bundle.genreById[genreId]?.isSensitiveGenre ?? false;
     });
 
     if (hasSensitiveGenre) {
-      if (userAge == null || userAge < 18) {
-        return false;
-      }
-      if (!userContext.showSensitiveGenres) {
-        return false;
-      }
+      if (userAge == null || userAge < 18) return false;
+      if (!userContext.showSensitiveGenres) return false;
     }
 
     return true;
@@ -328,11 +334,10 @@ class ProfileHubService {
     final itemId = item.id;
     final mediaTypeId = item.mediaTypeId;
 
-    if (itemId == null || mediaTypeId == null) {
-      return null;
-    }
+    if (itemId == null || mediaTypeId == null) return null;
 
     final mediaTranslations = bundle.translationsByMediaId[itemId] ?? const [];
+
     final mediaTitle = _pickMediaTitle(
       locale: locale,
       defaultLocale: item.defaultLocale,
@@ -352,17 +357,18 @@ class ProfileHubService {
       final primaryCompare =
       (b.isPrimary ? 1 : 0).compareTo(a.isPrimary ? 1 : 0);
       if (primaryCompare != 0) return primaryCompare;
+
       return b.weight.compareTo(a.weight);
     });
 
     final genres = <String>[];
+
     for (final link in links.take(3)) {
       final genreId = link.genreId;
       if (genreId == null) continue;
 
       final genre = bundle.genreById[genreId];
-      final translations =
-          bundle.genreTranslationsByGenreId[genreId] ?? const [];
+      final translations = bundle.genreTranslationsByGenreId[genreId] ?? const [];
 
       genres.add(
         _pickGenreTitle(
@@ -373,11 +379,9 @@ class ProfileHubService {
       );
     }
 
-    final mediaTypeCode = typeById[mediaTypeId]?.code ?? 'unknown';
-
     return HomeMediaCardDto(
       id: itemId.toString(),
-      mediaTypeCode: mediaTypeCode,
+      mediaTypeCode: typeById[mediaTypeId]?.code ?? 'unknown',
       title: mediaTitle,
       imageUrl: imageUrl,
       trailerUrl: trailerUrl,
@@ -404,6 +408,7 @@ class ProfileHubService {
       if (_sameLocale(row.locale, locale)) {
         preferred = row;
       }
+
       if (normalizedDefaultLocale != null &&
           _sameLocale(row.locale, normalizedDefaultLocale)) {
         fallback = row;
@@ -423,6 +428,7 @@ class ProfileHubService {
 
     for (final row in rows) {
       first ??= row;
+
       if (_sameLocale(row.locale, locale)) {
         preferred = row;
       }
@@ -446,9 +452,17 @@ class ProfileHubService {
   String _validateRecommendationAlgorithm(String raw) {
     switch (raw.trim().toLowerCase()) {
       case 'popular':
-        return 'popular';
+      case 'popular_v1':
+        return 'popular_v1';
+
+      case 'ai':
+      case 'ai_picks':
+      case 'ai_picks_v1':
+        return 'ai_picks_v1';
+
       case 'taste':
         return 'taste';
+
       case 'auto':
       default:
         return 'auto';
@@ -457,8 +471,10 @@ class ProfileHubService {
 
   String? _normalizeLocale(String? value) {
     if (value == null) return null;
+
     final normalized = value.trim().toLowerCase();
     if (normalized.isEmpty) return null;
+
     return normalized.split(RegExp(r'[-_]')).first;
   }
 
