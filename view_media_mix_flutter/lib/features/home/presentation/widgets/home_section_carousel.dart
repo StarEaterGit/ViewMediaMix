@@ -11,10 +11,12 @@ class HomeSectionCarousel extends StatefulWidget {
     super.key,
     required this.title,
     required this.items,
+    this.pageStorageKey,
   });
 
   final String title;
   final List<MediaCardVm> items;
+  final String? pageStorageKey;
 
   @override
   State<HomeSectionCarousel> createState() => _HomeSectionCarouselState();
@@ -119,7 +121,9 @@ class _HomeSectionCarouselState extends State<HomeSectionCarousel>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pageHorizontal,
+          ),
           child: Container(
             height: AppSpacing.sectionHeaderHeight,
             alignment: Alignment.center,
@@ -143,7 +147,9 @@ class _HomeSectionCarouselState extends State<HomeSectionCarousel>
               return false;
             },
             child: PageView.builder(
-              key: PageStorageKey<String>('carousel_${widget.title}'),
+              key: PageStorageKey<String>(
+                widget.pageStorageKey ?? 'carousel_${widget.title}',
+              ),
               controller: _controller,
               physics: const PageScrollPhysics(
                 parent: BouncingScrollPhysics(),

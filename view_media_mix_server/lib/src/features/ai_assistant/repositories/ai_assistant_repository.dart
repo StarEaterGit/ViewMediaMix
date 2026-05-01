@@ -140,6 +140,23 @@ class AiAssistantRepository {
     );
   }
 
+  Future<List<MediaItem>> loadPublishedMediaByTypeIds(
+      Session session,
+      Set<UuidValue> mediaTypeIds, {
+        int limit = 2000,
+      }) {
+    if (mediaTypeIds.isEmpty) return Future.value(const []);
+
+    return MediaItem.db.find(
+      session,
+      where: (t) =>
+      t.isPublished.equals(true) & t.mediaTypeId.inSet(mediaTypeIds),
+      orderBy: (t) => t.popularityScore,
+      orderDescending: true,
+      limit: limit,
+    );
+  }
+
   Future<List<MediaTranslation>> loadTranslations(
       Session session,
       Set<UuidValue> mediaIds,
@@ -220,6 +237,7 @@ class AiAssistantRepository {
         required List<UuidValue> mediaIds,
       }) async {
     final now = DateTime.now().toUtc();
+
     final uniqueTitle = await _uniqueListTitle(
       session,
       userProfileId: userProfileId,

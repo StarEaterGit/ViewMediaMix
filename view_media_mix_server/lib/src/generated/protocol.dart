@@ -101,8 +101,10 @@ import 'user_profile/dto/update_user_preferences_request.dart' as _i86;
 import 'user_profile/dto/user_preferences.dart' as _i87;
 import 'user_profile/user_profile_extra.dart' as _i88;
 import 'user_profile/user_settings.dart' as _i89;
-import 'package:view_media_mix_server/src/generated/catalog/dto/library_bucket_dto.dart'
+import 'package:view_media_mix_server/src/generated/shared/home_media_card_dto.dart'
     as _i90;
+import 'package:view_media_mix_server/src/generated/catalog/dto/library_bucket_dto.dart'
+    as _i91;
 export 'ai/ai_provider_config.dart';
 export 'ai/dto/ai_chat_bootstrap_dto.dart';
 export 'ai/dto/ai_chat_request.dart';
@@ -3640,9 +3642,15 @@ class Protocol extends _i1.SerializationManagerServer {
               .toList()
           as T;
     }
-    if (t == List<_i90.LibraryBucketDto>) {
+    if (t == List<_i90.HomeMediaCardDto>) {
       return (data as List)
-              .map((e) => deserialize<_i90.LibraryBucketDto>(e))
+              .map((e) => deserialize<_i90.HomeMediaCardDto>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i91.LibraryBucketDto>) {
+      return (data as List)
+              .map((e) => deserialize<_i91.LibraryBucketDto>(e))
               .toList()
           as T;
     }

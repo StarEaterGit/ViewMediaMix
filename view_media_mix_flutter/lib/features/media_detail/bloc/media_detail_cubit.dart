@@ -6,8 +6,7 @@ import '../data/media_detail_repository.dart';
 import 'media_detail_state.dart';
 
 class MediaDetailCubit extends Cubit<MediaDetailState> {
-  MediaDetailCubit(this._repository)
-      : super(const MediaDetailState.initial());
+  MediaDetailCubit(this._repository) : super(const MediaDetailState.initial());
 
   final MediaDetailRepository _repository;
 
@@ -33,6 +32,7 @@ class MediaDetailCubit extends Cubit<MediaDetailState> {
         state.copyWith(
           status: MediaDetailStatus.success,
           detail: detail,
+          errorMessage: null,
         ),
       );
 
@@ -44,6 +44,42 @@ class MediaDetailCubit extends Cubit<MediaDetailState> {
         state.copyWith(
           status: MediaDetailStatus.failure,
           errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> loadAiSimilarMedia({
+    required String mediaId,
+    required String localeCode,
+  }) async {
+    emit(
+      state.copyWith(
+        similarStatus: MediaDetailSimilarStatus.loading,
+        similarItems: const [],
+        similarErrorMessage: null,
+      ),
+    );
+
+    try {
+      final items = await _repository.fetchAiSimilarMedia(
+        mediaId: mediaId,
+        localeCode: localeCode,
+      );
+
+      emit(
+        state.copyWith(
+          similarStatus: MediaDetailSimilarStatus.success,
+          similarItems: items,
+          similarErrorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          similarStatus: MediaDetailSimilarStatus.failure,
+          similarItems: const [],
+          similarErrorMessage: e.toString(),
         ),
       );
     }

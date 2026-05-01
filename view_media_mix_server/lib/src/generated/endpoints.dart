@@ -255,6 +255,31 @@ class Endpoints extends _i1.EndpointDispatch {
                     locale: params['locale'],
                   ),
         ),
+        'getSimilarMedia': _i1.MethodConnector(
+          name: 'getSimilarMedia',
+          params: {
+            'mediaId': _i1.ParameterDescription(
+              name: 'mediaId',
+              type: _i1.getType<String>(),
+              nullable: false,
+            ),
+            'locale': _i1.ParameterDescription(
+              name: 'locale',
+              type: _i1.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _i1.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['aiAssistant'] as _i2.AiAssistantEndpoint)
+                  .getSimilarMedia(
+                    session,
+                    params['mediaId'],
+                    locale: params['locale'],
+                  ),
+        ),
         'saveResultAsList': _i1.MethodConnector(
           name: 'saveResultAsList',
           params: {

@@ -70,13 +70,15 @@ import 'user_profile/dto/profile_media_page.dart' as _i57;
 import 'user_profile/dto/profile_overview.dart' as _i58;
 import 'user_profile/dto/update_user_preferences_request.dart' as _i59;
 import 'user_profile/dto/user_preferences.dart' as _i60;
-import 'package:view_media_mix_client/src/protocol/catalog/dto/library_bucket_dto.dart'
+import 'package:view_media_mix_client/src/protocol/shared/home_media_card_dto.dart'
     as _i61;
-import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+import 'package:view_media_mix_client/src/protocol/catalog/dto/library_bucket_dto.dart'
     as _i62;
-import 'package:serverpod_admin_client/serverpod_admin_client.dart' as _i63;
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    as _i63;
+import 'package:serverpod_admin_client/serverpod_admin_client.dart' as _i64;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
-    as _i64;
+    as _i65;
 export 'ai/dto/ai_chat_bootstrap_dto.dart';
 export 'ai/dto/ai_chat_request.dart';
 export 'ai/dto/ai_chat_response.dart';
@@ -704,20 +706,26 @@ class Protocol extends _i1.SerializationManager {
               .toList()
           as T;
     }
-    if (t == List<_i61.LibraryBucketDto>) {
+    if (t == List<_i61.HomeMediaCardDto>) {
       return (data as List)
-              .map((e) => deserialize<_i61.LibraryBucketDto>(e))
+              .map((e) => deserialize<_i61.HomeMediaCardDto>(e))
               .toList()
           as T;
     }
-    try {
-      return _i62.Protocol().deserialize<T>(data, t);
-    } on _i1.DeserializationTypeNotFoundException catch (_) {}
+    if (t == List<_i62.LibraryBucketDto>) {
+      return (data as List)
+              .map((e) => deserialize<_i62.LibraryBucketDto>(e))
+              .toList()
+          as T;
+    }
     try {
       return _i63.Protocol().deserialize<T>(data, t);
     } on _i1.DeserializationTypeNotFoundException catch (_) {}
     try {
       return _i64.Protocol().deserialize<T>(data, t);
+    } on _i1.DeserializationTypeNotFoundException catch (_) {}
+    try {
+      return _i65.Protocol().deserialize<T>(data, t);
     } on _i1.DeserializationTypeNotFoundException catch (_) {}
     return super.deserialize<T>(data, t);
   }
@@ -920,15 +928,15 @@ class Protocol extends _i1.SerializationManager {
       case _i60.UserPreferencesDto():
         return 'UserPreferencesDto';
     }
-    className = _i62.Protocol().getClassNameForObject(data);
+    className = _i63.Protocol().getClassNameForObject(data);
     if (className != null) {
       return 'serverpod_auth_idp.$className';
     }
-    className = _i63.Protocol().getClassNameForObject(data);
+    className = _i64.Protocol().getClassNameForObject(data);
     if (className != null) {
       return 'serverpod_admin.$className';
     }
-    className = _i64.Protocol().getClassNameForObject(data);
+    className = _i65.Protocol().getClassNameForObject(data);
     if (className != null) {
       return 'serverpod_auth_core.$className';
     }
@@ -1120,15 +1128,15 @@ class Protocol extends _i1.SerializationManager {
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);
-      return _i62.Protocol().deserializeByClassName(data);
+      return _i63.Protocol().deserializeByClassName(data);
     }
     if (dataClassName.startsWith('serverpod_admin.')) {
       data['className'] = dataClassName.substring(16);
-      return _i63.Protocol().deserializeByClassName(data);
+      return _i64.Protocol().deserializeByClassName(data);
     }
     if (dataClassName.startsWith('serverpod_auth_core.')) {
       data['className'] = dataClassName.substring(20);
-      return _i64.Protocol().deserializeByClassName(data);
+      return _i65.Protocol().deserializeByClassName(data);
     }
     return super.deserializeByClassName(data);
   }

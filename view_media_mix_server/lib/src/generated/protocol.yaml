@@ -1,6 +1,7 @@
 aiAssistant:
   - getBootstrap:
   - chat:
+  - getSimilarMedia:
   - saveResultAsList:
 aiSettings:
   - getSettings:

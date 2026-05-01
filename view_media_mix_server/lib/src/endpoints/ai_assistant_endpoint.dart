@@ -1,6 +1,5 @@
 import 'package:serverpod/serverpod.dart';
 
-
 import '../features/ai_assistant/services/ai_assistant_service.dart';
 import '../generated/protocol.dart';
 
@@ -32,10 +31,25 @@ class AiAssistantEndpoint extends Endpoint {
     );
   }
 
+  Future<List<HomeMediaCardDto>> getSimilarMedia(
+      Session session,
+      String mediaId, {
+        String? locale,
+      }) {
+    return _service.getSimilarMedia(
+      session,
+      mediaId: mediaId,
+      localeOverride: locale,
+    );
+  }
+
   Future<void> saveResultAsList(
       Session session,
       SaveAiChatResultRequest input,
       ) {
-    return _service.saveResultAsList(session, input);
+    return _service.saveResultAsList(
+      session,
+      input,
+    );
   }
 }

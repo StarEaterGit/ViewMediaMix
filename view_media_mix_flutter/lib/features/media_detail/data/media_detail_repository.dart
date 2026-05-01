@@ -1,9 +1,7 @@
-import 'dart:async';
-
 import 'package:view_media_mix_client/view_media_mix_client.dart';
 
 import '../../../core/client/serverpod_client_factory.dart';
-import '../../media_actions/data/media_actions_repository.dart';
+import '../../home/domain/home_models.dart';
 import '../domain/media_detail_models.dart';
 
 class MediaDetailRepository {
@@ -50,6 +48,31 @@ class MediaDetailRepository {
       )
           .toList(),
     );
+  }
+
+  Future<List<MediaCardVm>> fetchAiSimilarMedia({
+    required String mediaId,
+    required String localeCode,
+  }) async {
+    final items = await _clientFactory.client.aiAssistant.getSimilarMedia(
+      mediaId,
+      locale: localeCode,
+    );
+
+    return items
+        .map(
+          (dto) => MediaCardVm(
+        id: dto.id,
+        mediaTypeCode: dto.mediaTypeCode,
+        title: dto.title,
+        imageUrl: dto.imageUrl,
+        trailerUrl: dto.trailerUrl,
+        rating: dto.rating,
+        genres: dto.genres,
+        isFavorite: dto.isFavorite,
+      ),
+    )
+        .toList();
   }
 
   Future<void> markOpened(String mediaId) {

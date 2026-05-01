@@ -15,6 +15,7 @@ import '../../../../core/settings/app_settings_cubit.dart';
 import '../../../../core/settings/app_settings_state.dart';
 import '../../../../core/widgets/app_loader.dart';
 import '../../../home/domain/home_models.dart';
+import '../../../home/presentation/widgets/home_section_carousel.dart';
 import '../../../home/presentation/widgets/media_preview.dart';
 import '../../../media_actions/bloc/library_sync_cubit.dart';
 import '../../../media_actions/bloc/media_actions_cubit.dart';
@@ -104,12 +105,22 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
   void initState() {
     super.initState();
 
-    _detailCubit = MediaDetailCubit(context.read<MediaDetailRepository>())
-      ..load(
+    _detailCubit = MediaDetailCubit(context.read<MediaDetailRepository>());
+
+    unawaited(
+      _detailCubit.load(
         mediaId: widget.preview.id,
         localeCode: _localeCode,
         markOpened: true,
-      );
+      ),
+    );
+
+    unawaited(
+      _detailCubit.loadAiSimilarMedia(
+        mediaId: widget.preview.id,
+        localeCode: _localeCode,
+      ),
+    );
 
     _commentsCubit = MediaCommentsCubit(
       context.read<MediaCommentsRepository>(),
@@ -341,9 +352,7 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
           break;
 
         case MediaMenuAction.excludeFromRecommendations:
-          await context
-              .read<MediaActionsCubit>()
-              .excludeFromRecommendations();
+          await context.read<MediaActionsCubit>().excludeFromRecommendations();
           if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(context.l10n.mediaActionExcludeDone)),
@@ -447,10 +456,19 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
             listenWhen: (previous, current) =>
             previous.locale.languageCode != current.locale.languageCode,
             listener: (context, state) {
-              _detailCubit.load(
-                mediaId: widget.preview.id,
-                localeCode: state.locale.languageCode,
-                markOpened: false,
+              unawaited(
+                _detailCubit.load(
+                  mediaId: widget.preview.id,
+                  localeCode: state.locale.languageCode,
+                  markOpened: false,
+                ),
+              );
+
+              unawaited(
+                _detailCubit.loadAiSimilarMedia(
+                  mediaId: widget.preview.id,
+                  localeCode: state.locale.languageCode,
+                ),
               );
             },
           ),
@@ -576,6 +594,18 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                       errorMessage: state.errorMessage,
                                       descriptionExpanded: _descriptionExpanded,
                                       myRating: _effectiveMyRating(detail),
+                                      similarStatus: state.similarStatus,
+                                      similarItems: state.similarItems,
+                                      similarErrorMessage:
+                                      state.similarErrorMessage,
+                                      onSimilarRetry: () {
+                                        unawaited(
+                                          _detailCubit.loadAiSimilarMedia(
+                                            mediaId: widget.preview.id,
+                                            localeCode: _localeCode,
+                                          ),
+                                        );
+                                      },
                                       onToggleDescription: () {
                                         setState(() {
                                           _descriptionExpanded =
@@ -679,6 +709,10 @@ class _DetailContent extends StatelessWidget {
     required this.errorMessage,
     required this.descriptionExpanded,
     required this.myRating,
+    required this.similarStatus,
+    required this.similarItems,
+    required this.similarErrorMessage,
+    required this.onSimilarRetry,
     required this.onToggleDescription,
     required this.onFavoriteTap,
     required this.onMoreTap,
@@ -694,6 +728,12 @@ class _DetailContent extends StatelessWidget {
   final String? errorMessage;
   final bool descriptionExpanded;
   final int? myRating;
+
+  final MediaDetailSimilarStatus similarStatus;
+  final List<MediaCardVm> similarItems;
+  final String? similarErrorMessage;
+  final VoidCallback onSimilarRetry;
+
   final VoidCallback onToggleDescription;
   final VoidCallback onFavoriteTap;
   final VoidCallback onMoreTap;
@@ -854,8 +894,7 @@ class _DetailContent extends StatelessWidget {
                 Text(
                   description,
                   maxLines: descriptionExpanded ? null : 7,
-                  overflow:
-                  descriptionExpanded ? null : TextOverflow.fade,
+                  overflow: descriptionExpanded ? null : TextOverflow.fade,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: Colors.white.withOpacity(0.92),
                     height: 1.45,
@@ -900,8 +939,122 @@ class _DetailContent extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 16),
+        _AiSimilarMediaSection(
+          currentMediaId: previewVm.id,
+          status: similarStatus,
+          items: similarItems,
+          errorMessage: similarErrorMessage,
+          onRetry: onSimilarRetry,
+        ),
       ],
     );
+  }
+}
+
+class _AiSimilarMediaSection extends StatelessWidget {
+  const _AiSimilarMediaSection({
+    required this.currentMediaId,
+    required this.status,
+    required this.items,
+    required this.errorMessage,
+    required this.onRetry,
+  });
+
+  final String currentMediaId;
+  final MediaDetailSimilarStatus status;
+  final List<MediaCardVm> items;
+  final String? errorMessage;
+  final VoidCallback onRetry;
+
+  String _title(BuildContext context) {
+    return Localizations.localeOf(context).languageCode == 'en'
+        ? 'Similar media AI'
+        : 'Похожие медиа AI';
+  }
+
+  String _loadingText(BuildContext context) {
+    return Localizations.localeOf(context).languageCode == 'en'
+        ? 'AI is looking for similar media...'
+        : 'AI ищет похожие медиа...';
+  }
+
+  String _errorText(BuildContext context) {
+    return Localizations.localeOf(context).languageCode == 'en'
+        ? 'Could not load similar media.'
+        : 'Не удалось загрузить похожие медиа.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    switch (status) {
+      case MediaDetailSimilarStatus.initial:
+        return const SizedBox.shrink();
+
+      case MediaDetailSimilarStatus.loading:
+        return _GlassPanel(
+          child: Row(
+            children: [
+              const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _loadingText(context),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Colors.white.withOpacity(0.88),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+      case MediaDetailSimilarStatus.failure:
+        return _GlassPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _title(context),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _errorText(context),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.white.withOpacity(0.78),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(context.l10n.retryButton),
+              ),
+            ],
+          ),
+        );
+
+      case MediaDetailSimilarStatus.success:
+        if (items.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        return HomeSectionCarousel(
+          title: _title(context),
+          items: items,
+          pageStorageKey: 'ai_similar_$currentMediaId',
+        );
+    }
   }
 }
 
@@ -1087,9 +1240,7 @@ class _MyRatingPanel extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          value == 0
-              ? context.l10n.mediaDetailMyRatingHint
-              : _label(context, value),
+          value == 0 ? context.l10n.mediaDetailMyRatingHint : _label(context, value),
           style: theme.textTheme.bodySmall?.copyWith(
             color: Colors.white.withOpacity(0.76),
           ),
