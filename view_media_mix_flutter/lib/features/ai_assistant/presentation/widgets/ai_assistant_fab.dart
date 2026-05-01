@@ -219,6 +219,8 @@ class _AiAssistantChatPageState extends State<_AiAssistantChatPage> {
 
   String _selectedProviderId = 'not_configured';
 
+  _AiSearchMode _searchMode = _AiSearchMode.library;
+
   final List<_AiChatMessage> _messages = [];
 
   bool _welcomeMessageAdded = false;
@@ -505,19 +507,24 @@ class _AiAssistantChatPageState extends State<_AiAssistantChatPage> {
       ) async {
     final factory = context.read<ServerpodClientFactory>();
     final localeCode = _localeCode;
-    final defaultReason = _copy.defaultRecommendationReason;
+    final defaultReason = _searchMode == _AiSearchMode.catalog
+        ? _copy.defaultCatalogRecommendationReason
+        : _copy.defaultRecommendationReason;
 
-    final sourceCodes = _selectedSources
+    final sourceCodes = _searchMode == _AiSearchMode.library
+        ? _selectedSources
         .map((source) => source.backendCode.trim())
         .where((code) => code.isNotEmpty)
         .toSet()
-        .toList();
+        .toList()
+        : const <String>[];
 
     final response = await factory.client.aiAssistant.chat(
       AiChatRequest(
         message: message,
         sourceCodes: sourceCodes,
         providerConfigId: _selectedProvider.id,
+        searchMode: _searchMode.backendCode,
         limit: 15,
       ),
       locale: localeCode,
@@ -553,7 +560,7 @@ class _AiAssistantChatPageState extends State<_AiAssistantChatPage> {
     final text = _textController.text.trim();
     if (text.isEmpty || _isSending) return;
 
-    if (_selectedSourceIds.isEmpty) {
+    if (_searchMode == _AiSearchMode.library && _selectedSourceIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_copy.chooseSourcesFirst)),
       );
@@ -733,13 +740,40 @@ class _AiAssistantChatPageState extends State<_AiAssistantChatPage> {
                     AppSpacing.pageHorizontal,
                     AppSpacing.md,
                   ),
-                  child: _SourceSelectorTile(
-                    selectedSources: _selectedSources,
-                    allSourcesCount: _sources.length,
-                    isLoading: _isLoadingSources,
-                    onTap: _openSourcePicker,
+                  child: _SearchModeSelectorTile(
+                    selectedMode: _searchMode,
+                    onChanged: (mode) {
+                      setState(() {
+                        _searchMode = mode;
+                      });
+                    },
                   ),
                 ),
+                if (_searchMode == _AiSearchMode.library)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pageHorizontal,
+                      0,
+                      AppSpacing.pageHorizontal,
+                      AppSpacing.md,
+                    ),
+                    child: _SourceSelectorTile(
+                      selectedSources: _selectedSources,
+                      allSourcesCount: _sources.length,
+                      isLoading: _isLoadingSources,
+                      onTap: _openSourcePicker,
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pageHorizontal,
+                      0,
+                      AppSpacing.pageHorizontal,
+                      AppSpacing.md,
+                    ),
+                    child: const _CatalogModeInfoTile(),
+                  ),
                 Expanded(
                   child: ListView.builder(
                     controller: _scrollController,
@@ -956,6 +990,152 @@ class _ProviderSelectorTile extends StatelessWidget {
   }
 }
 
+class _SearchModeSelectorTile extends StatelessWidget {
+  const _SearchModeSelectorTile({
+    required this.selectedMode,
+    required this.onChanged,
+  });
+
+  final _AiSearchMode selectedMode;
+  final ValueChanged<_AiSearchMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final copy = _AiAssistantCopy.of(context);
+
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(
+            color: theme.colorScheme.outline.withOpacity(0.14),
+          ),
+          boxShadow: AppShadows.section(theme.brightness),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.travel_explore_rounded,
+                  color: theme.colorScheme.onSurface.withOpacity(0.76),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    copy.searchModeTitle,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _SearchModeButton(
+                    selected: selectedMode == _AiSearchMode.library,
+                    title: copy.searchModeLibraryTitle,
+                    subtitle: copy.searchModeLibrarySubtitle,
+                    icon: Icons.library_books_outlined,
+                    onTap: () => onChanged(_AiSearchMode.library),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _SearchModeButton(
+                    selected: selectedMode == _AiSearchMode.catalog,
+                    title: copy.searchModeCatalogTitle,
+                    subtitle: copy.searchModeCatalogSubtitle,
+                    icon: Icons.public_rounded,
+                    onTap: () => onChanged(_AiSearchMode.catalog),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchModeButton extends StatelessWidget {
+  const _SearchModeButton({
+    required this.selected,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Material(
+      color: selected
+          ? AppColors.accent.withOpacity(
+        theme.brightness == Brightness.dark ? 0.18 : 0.24,
+      )
+          : theme.colorScheme.surfaceContainerHighest.withOpacity(0.34),
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                icon,
+                size: 20,
+                color: selected
+                    ? theme.colorScheme.onSurface
+                    : theme.colorScheme.onSurface.withOpacity(0.62),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withOpacity(0.62),
+                  height: 1.18,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SourceSelectorTile extends StatelessWidget {
   const _SourceSelectorTile({
     required this.selectedSources,
@@ -1044,6 +1224,47 @@ class _SourceSelectorTile extends StatelessWidget {
   }
 }
 
+class _CatalogModeInfoTile extends StatelessWidget {
+  const _CatalogModeInfoTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final copy = _AiAssistantCopy.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(
+          color: theme.colorScheme.outline.withOpacity(0.14),
+        ),
+        boxShadow: AppShadows.section(theme.brightness),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.search_rounded,
+            color: theme.colorScheme.onSurface.withOpacity(0.76),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              copy.catalogModeInfo,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withOpacity(0.68),
+                height: 1.28,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _PromptSuggestions extends StatelessWidget {
   const _PromptSuggestions({
     required this.onSelected,
@@ -1059,6 +1280,7 @@ class _PromptSuggestions extends StatelessWidget {
       copy.suggestionAnime,
       copy.suggestionMovie,
       copy.suggestionEvening,
+      copy.suggestionCatalog,
     ];
 
     return Padding(
@@ -2393,6 +2615,15 @@ class _SheetHandle extends StatelessWidget {
   }
 }
 
+enum _AiSearchMode {
+  library('library'),
+  catalog('catalog');
+
+  const _AiSearchMode(this.backendCode);
+
+  final String backendCode;
+}
+
 enum _AiSourceKind {
   userList,
   rated,
@@ -2547,6 +2778,15 @@ class _AiAssistantCopy {
     return _AiAssistantCopy(context.l10n);
   }
 
+  bool get _isEn => l10n.localeName.toLowerCase().startsWith('en');
+
+  String pick({
+    required String ru,
+    required String en,
+  }) {
+    return _isEn ? en : ru;
+  }
+
   String get title => l10n.aiAssistantTitle;
 
   String get subtitle => l10n.aiAssistantSubtitle;
@@ -2594,6 +2834,64 @@ class _AiAssistantCopy {
   String get sourcesNotFound => l10n.aiAssistantSourcesNotFound;
 
   String get emptySourceSubtitle => l10n.aiAssistantEmptySourceSubtitle;
+
+  String get searchModeTitle {
+    return pick(
+      ru: 'Где искать',
+      en: 'Search mode',
+    );
+  }
+
+  String get searchModeLibraryTitle {
+    return pick(
+      ru: 'Моя библиотека',
+      en: 'My library',
+    );
+  }
+
+  String get searchModeLibrarySubtitle {
+    return pick(
+      ru: 'По спискам и оценкам',
+      en: 'Lists and ratings',
+    );
+  }
+
+  String get searchModeCatalogTitle {
+    return pick(
+      ru: 'Каталог',
+      en: 'Catalog',
+    );
+  }
+
+  String get searchModeCatalogSubtitle {
+    return pick(
+      ru: 'По всей базе',
+      en: 'Full database',
+    );
+  }
+
+  String get catalogModeInfo {
+    return pick(
+      ru:
+      'AI предложит реальные названия по запросу, а приложение попробует найти совпадения в твоём каталоге.',
+      en:
+      'AI will suggest real titles based on your request, and the app will try to find matches in your catalog.',
+    );
+  }
+
+  String get defaultCatalogRecommendationReason {
+    return pick(
+      ru: 'Нашёл это в каталоге по твоему запросу.',
+      en: 'I found this in the catalog based on your request.',
+    );
+  }
+
+  String get suggestionCatalog {
+    return pick(
+      ru: 'Найди в каталоге мрачный фильм на вечер',
+      en: 'Find a dark movie in the catalog for tonight',
+    );
+  }
 
   String mediaCountSubtitle(int count) {
     return l10n.aiAssistantMediaCountSubtitle(count);

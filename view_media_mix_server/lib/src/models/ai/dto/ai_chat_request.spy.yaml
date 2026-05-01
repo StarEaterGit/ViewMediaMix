@@ -5,3 +5,4 @@ fields:
   sourceCodes: List<String>
   providerConfigId: String?
   limit: int
+  searchMode: String?
