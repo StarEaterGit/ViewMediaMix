@@ -3,6 +3,8 @@ import 'package:serverpod/serverpod.dart';
 import '../../../core/media/media_url_resolver.dart';
 import '../../../generated/protocol.dart';
 import '../../ai_settings/services/ai_key_cipher.dart';
+import '../../home/repositories/home_feed_repository.dart';
+import '../../policies/media_visibility_policy.dart';
 import '../repositories/ai_assistant_repository.dart';
 import 'ai_assistant_llm_client.dart';
 
@@ -11,15 +13,22 @@ class AiAssistantService {
     AiAssistantRepository? repository,
     AiAssistantLlmClient? llmClient,
     AiKeyCipher? cipher,
+    HomeFeedRepository? homeRepository,
+    MediaVisibilityPolicy? visibilityPolicy,
   })  : _repository = repository ?? const AiAssistantRepository(),
         _llmClient = llmClient ?? const AiAssistantLlmClient(),
-        _cipher = cipher ?? AiKeyCipher();
+        _cipher = cipher ?? AiKeyCipher(),
+        _homeRepository = homeRepository ?? const HomeFeedRepository(),
+        _visibilityPolicy = visibilityPolicy ?? const MediaVisibilityPolicy();
 
   static const _maxCandidatesForAi = 160;
 
   final AiAssistantRepository _repository;
   final AiAssistantLlmClient _llmClient;
   final AiKeyCipher _cipher;
+  final HomeFeedRepository _homeRepository;
+  final MediaVisibilityPolicy _visibilityPolicy;
+
   final MediaUrlResolver _mediaUrlResolver = const MediaUrlResolver();
 
   Future<AiChatBootstrapDto> getBootstrap(
@@ -50,7 +59,6 @@ class AiAssistantService {
     for (final item in listItems) {
       final listId = item.listId;
       if (listId == null) continue;
-
       countByListId[listId] = (countByListId[listId] ?? 0) + 1;
     }
 
@@ -58,21 +66,13 @@ class AiAssistantService {
       AiChatSourceDto(
         id: 'favorites',
         code: 'favorites',
-        title: _text(
-          localeOverride,
-          ru: 'Избранное',
-          en: 'Favorites',
-        ),
+        title: _text(localeOverride, ru: 'Избранное', en: 'Favorites'),
         count: favoritesCount,
       ),
       AiChatSourceDto(
         id: 'rated',
         code: 'rated',
-        title: _text(
-          localeOverride,
-          ru: 'Оценённые',
-          en: 'Rated',
-        ),
+        title: _text(localeOverride, ru: 'Оценённые', en: 'Rated'),
         count: ratings.length,
       ),
       ...lists.where((e) => e.id != null).map(
@@ -158,19 +158,47 @@ class AiAssistantService {
       );
     }
 
+    final userContext = await _homeRepository.loadUserContext(session);
+
+    final bundle = await _homeRepository.loadBundle(
+      session,
+      mediaItems: media,
+      userProfileId: userContext.userProfileId,
+      userCountryCode: userContext.countryCode,
+    );
+
+    final visibleMedia = media.where((item) {
+      return _visibilityPolicy.canView(
+        item: item,
+        userContext: userContext,
+        bundle: bundle,
+      );
+    }).toList();
+
+    if (visibleMedia.isEmpty) {
+      return AiChatResponse(
+        items: const [],
+        usedSourceCodes: sourceCodes,
+        answerText: _text(
+          localeCode,
+          ru: 'В выбранных источниках нет доступных медиа с учётом возрастных и контентных настроек.',
+          en: 'There are no available media items in the selected sources based on your age and content settings.',
+        ),
+      );
+    }
+
     final ratings = await _repository.loadUserRatings(session, userProfileId);
 
     final userRatingByMediaId = <UuidValue, int>{};
     for (final rating in ratings) {
       final mediaId = rating.mediaId;
       if (mediaId == null) continue;
-
       userRatingByMediaId[mediaId] = rating.score;
     }
 
     final cards = await _mapCards(
       session,
-      media,
+      visibleMedia,
       localeCode: localeCode,
       userProfileId: userProfileId,
     );
@@ -181,7 +209,7 @@ class AiAssistantService {
 
     final candidates = <_AiCandidate>[];
 
-    for (final item in media) {
+    for (final item in visibleMedia) {
       final mediaId = item.id;
       if (mediaId == null) continue;
 
@@ -239,9 +267,7 @@ class AiAssistantService {
 
     filteredCandidates.sort((a, b) => b.rank.compareTo(a.rank));
 
-    final limitedCandidates = filteredCandidates
-        .take(_maxCandidatesForAi)
-        .toList();
+    final limitedCandidates = filteredCandidates.take(_maxCandidatesForAi).toList();
 
     final availableMediaPayload = limitedCandidates
         .map((e) => e.toAiPayload())
@@ -434,9 +460,7 @@ class AiAssistantService {
       required String sourceCode,
     }) {
       mediaIds.add(mediaId);
-      sourceCodesByMediaId
-          .putIfAbsent(mediaId, () => <String>{})
-          .add(sourceCode);
+      sourceCodesByMediaId.putIfAbsent(mediaId, () => <String>{}).add(sourceCode);
     }
 
     final states = await _repository.loadUserStates(session, userProfileId);
@@ -454,10 +478,7 @@ class AiAssistantService {
         if (mediaId == null) continue;
 
         if (state.isFavorite && !state.isHidden) {
-          addMedia(
-            mediaId: mediaId,
-            sourceCode: 'favorites',
-          );
+          addMedia(mediaId: mediaId, sourceCode: 'favorites');
         }
       }
     }
@@ -467,10 +488,7 @@ class AiAssistantService {
         final mediaId = rating.mediaId;
         if (mediaId == null) continue;
 
-        addMedia(
-          mediaId: mediaId,
-          sourceCode: 'rated',
-        );
+        addMedia(mediaId: mediaId, sourceCode: 'rated');
       }
     }
 
@@ -489,10 +507,7 @@ class AiAssistantService {
       final listId = item.listId;
       if (mediaId == null || listId == null) continue;
 
-      addMedia(
-        mediaId: mediaId,
-        sourceCode: 'list:$listId',
-      );
+      addMedia(mediaId: mediaId, sourceCode: 'list:$listId');
     }
 
     return _CollectedSources(
@@ -508,28 +523,20 @@ class AiAssistantService {
         required UuidValue userProfileId,
       }) async {
     final mediaIds = items.map((e) => e.id).whereType<UuidValue>().toSet();
-
     if (mediaIds.isEmpty) return const [];
 
     final translations = await _repository.loadTranslations(session, mediaIds);
     final frames = await _repository.loadFrames(session, mediaIds);
     final mediaGenres = await _repository.loadMediaGenres(session, mediaIds);
 
-    final genreIds = mediaGenres
-        .map((e) => e.genreId)
-        .whereType<UuidValue>()
-        .toSet();
+    final genreIds =
+    mediaGenres.map((e) => e.genreId).whereType<UuidValue>().toSet();
 
     final genres = await _repository.loadGenres(session, genreIds);
-    final genreTranslations = await _repository.loadGenreTranslations(
-      session,
-      genreIds,
-    );
+    final genreTranslations =
+    await _repository.loadGenreTranslations(session, genreIds);
 
-    final typeIds = items
-        .map((e) => e.mediaTypeId)
-        .whereType<UuidValue>()
-        .toSet();
+    final typeIds = items.map((e) => e.mediaTypeId).whereType<UuidValue>().toSet();
 
     final types = await _repository.loadMediaTypes(session, typeIds);
     final states = await _repository.loadUserStates(session, userProfileId);
@@ -538,7 +545,6 @@ class AiAssistantService {
     for (final row in translations) {
       final mediaId = row.mediaId;
       if (mediaId == null) continue;
-
       translationsByMediaId.putIfAbsent(mediaId, () => []).add(row);
     }
 
@@ -546,7 +552,6 @@ class AiAssistantService {
     for (final frame in frames) {
       final mediaId = frame.mediaId;
       if (mediaId == null) continue;
-
       firstFrameByMediaId.putIfAbsent(mediaId, () => frame);
     }
 
@@ -554,7 +559,6 @@ class AiAssistantService {
     for (final link in mediaGenres) {
       final mediaId = link.mediaId;
       if (mediaId == null) continue;
-
       mediaGenresByMediaId.putIfAbsent(mediaId, () => []).add(link);
     }
 
@@ -567,7 +571,6 @@ class AiAssistantService {
     for (final row in genreTranslations) {
       final genreId = row.genreId;
       if (genreId == null) continue;
-
       genreTranslationsByGenreId.putIfAbsent(genreId, () => []).add(row);
     }
 
@@ -606,7 +609,6 @@ class AiAssistantService {
         final primaryCompare =
         (b.isPrimary ? 1 : 0).compareTo(a.isPrimary ? 1 : 0);
         if (primaryCompare != 0) return primaryCompare;
-
         return b.weight.compareTo(a.weight);
       });
 
@@ -628,9 +630,8 @@ class AiAssistantService {
         );
       }
 
-      final mediaTypeCode = mediaTypeId == null
-          ? 'unknown'
-          : typeById[mediaTypeId]?.code ?? 'unknown';
+      final mediaTypeCode =
+      mediaTypeId == null ? 'unknown' : typeById[mediaTypeId]?.code ?? 'unknown';
 
       return HomeMediaCardDto(
         id: mediaId.toString(),
@@ -648,7 +649,6 @@ class AiAssistantService {
   int _resolveRequestedLimit(String message, int inputLimit) {
     final explicit = _extractRequestedCount(message);
     if (explicit != null) return explicit;
-
     return inputLimit;
   }
 
@@ -714,10 +714,7 @@ class AiAssistantService {
     final normalized = message.toLowerCase();
     final result = <String>{};
 
-    if (_containsAnyToken(normalized, const [
-      'anime',
-      'аниме',
-    ])) {
+    if (_containsAnyToken(normalized, const ['anime', 'аниме'])) {
       result.add('anime');
     }
 

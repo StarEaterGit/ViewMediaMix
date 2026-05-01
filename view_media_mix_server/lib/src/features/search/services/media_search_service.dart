@@ -33,15 +33,30 @@ class MediaSearchService {
         _normalizeLocale(_localeResolver.resolve(session, fallback: 'ru')) ??
         'ru';
 
+    final userContext = await _homeRepository.loadUserContext(session);
+
     final mediaTypes = await _repository.loadActiveMediaTypes(session);
     final genres = await _repository.loadActiveGenres(session);
 
+    final userAge = _calculateAge(userContext.birthDate);
+
+    final visibleGenres = genres.where((genre) {
+      if (!genre.isSensitiveGenre) return true;
+
+      return userAge != null &&
+          userAge >= 18 &&
+          userContext.showSensitiveGenres;
+    }).toList();
+
     final mediaTypeIds =
     mediaTypes.map((e) => e.id).whereType<UuidValue>().toSet();
-    final genreIds = genres.map((e) => e.id).whereType<UuidValue>().toSet();
+
+    final genreIds =
+    visibleGenres.map((e) => e.id).whereType<UuidValue>().toSet();
 
     final typeTranslations =
     await _repository.loadMediaTypeTranslations(session, mediaTypeIds);
+
     final genreTranslations =
     await _repository.loadGenreTranslations(session, genreIds);
 
@@ -76,7 +91,7 @@ class MediaSearchService {
         ),
       )
           .toList(),
-      genres: genres
+      genres: visibleGenres
           .where((e) => e.id != null)
           .map(
             (e) => MediaSearchFilterOptionDto(
@@ -112,10 +127,15 @@ class MediaSearchService {
     final activeTypes = await _repository.loadActiveMediaTypes(session);
     final activeGenres = await _repository.loadActiveGenres(session);
 
-    final selectedTypeCodes =
-    input.mediaTypeCodes.map((e) => e.trim()).where((e) => e.isNotEmpty).toSet();
-    final selectedGenreCodes =
-    input.genreCodes.map((e) => e.trim()).where((e) => e.isNotEmpty).toSet();
+    final selectedTypeCodes = input.mediaTypeCodes
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet();
+
+    final selectedGenreCodes = input.genreCodes
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet();
 
     final selectedTypes = selectedTypeCodes.isEmpty
         ? activeTypes
@@ -148,6 +168,7 @@ class MediaSearchService {
     }
 
     final userContext = await _homeRepository.loadUserContext(session);
+
     final bundle = await _homeRepository.loadBundle(
       session,
       mediaItems: candidates,
@@ -157,7 +178,9 @@ class MediaSearchService {
 
     final mediaIds = candidates.map((e) => e.id).whereType<UuidValue>().toSet();
 
-    final translations = await _repository.loadMediaTranslations(session, mediaIds);
+    final translations =
+    await _repository.loadMediaTranslations(session, mediaIds);
+
     final aliases = await _repository.loadMediaAliases(session, mediaIds);
 
     final translationsByMediaId = <UuidValue, List<MediaTranslation>>{};
@@ -192,13 +215,16 @@ class MediaSearchService {
         userContext: userContext,
         bundle: bundle,
       );
+
       if (!canView) continue;
 
       final releaseYear = item.releaseYear;
+
       if (input.releaseYearFrom != null &&
           (releaseYear == null || releaseYear < input.releaseYearFrom!)) {
         continue;
       }
+
       if (input.releaseYearTo != null &&
           (releaseYear == null || releaseYear > input.releaseYearTo!)) {
         continue;
@@ -255,6 +281,7 @@ class MediaSearchService {
       }
 
       final genreTitles = <String>[];
+
       final mediaGenres = List<MediaGenre>.from(
         bundle.mediaGenresByMediaId[itemId] ?? const [],
       )..sort((a, b) {
@@ -304,6 +331,7 @@ class MediaSearchService {
         final relevanceCompare = b.relevance.compareTo(a.relevance);
         if (relevanceCompare != 0) return relevanceCompare;
       }
+
       return _compareBySortMode(a.item, b.item, sortMode);
     });
 
@@ -338,6 +366,22 @@ class MediaSearchService {
       items: pageItems,
       nextOffset: nextOffset,
     );
+  }
+
+  int? _calculateAge(DateTime? birthDate) {
+    if (birthDate == null) return null;
+
+    final now = DateTime.now().toUtc();
+    int age = now.year - birthDate.year;
+
+    final hadBirthdayThisYear = (now.month > birthDate.month) ||
+        (now.month == birthDate.month && now.day >= birthDate.day);
+
+    if (!hadBirthdayThisYear) {
+      age -= 1;
+    }
+
+    return age;
   }
 
   int _candidateLimit({
@@ -470,6 +514,7 @@ class MediaSearchService {
 
     final levenshteinScore =
         1 - (_levenshtein(query, text) / math.max(query.length, text.length));
+
     best = math.max(best, levenshteinScore * 0.72);
 
     return best;
@@ -480,15 +525,18 @@ class MediaSearchService {
     if (a.length < 2 || b.length < 2) return 0;
 
     final aBigrams = <String, int>{};
+
     for (var i = 0; i < a.length - 1; i++) {
       final pair = a.substring(i, i + 2);
       aBigrams[pair] = (aBigrams[pair] ?? 0) + 1;
     }
 
     var intersection = 0;
+
     for (var i = 0; i < b.length - 1; i++) {
       final pair = b.substring(i, i + 2);
       final count = aBigrams[pair] ?? 0;
+
       if (count > 0) {
         aBigrams[pair] = count - 1;
         intersection++;
@@ -507,8 +555,10 @@ class MediaSearchService {
 
     for (var i = 1; i <= a.length; i++) {
       current[0] = i;
+
       for (var j = 1; j <= b.length; j++) {
         final cost = a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1;
+
         current[j] = math.min(
           math.min(current[j - 1] + 1, previous[j] + 1),
           previous[j - 1] + cost,
@@ -548,7 +598,11 @@ class MediaSearchService {
 
     for (final row in rows) {
       first ??= row;
-      if (_sameLocale(row.locale, locale)) preferred = row;
+
+      if (_sameLocale(row.locale, locale)) {
+        preferred = row;
+      }
+
       if (normalizedDefaultLocale != null &&
           _sameLocale(row.locale, normalizedDefaultLocale)) {
         fallback = row;
@@ -568,7 +622,10 @@ class MediaSearchService {
 
     for (final row in rows) {
       first ??= row;
-      if (_sameLocale(row.locale, locale)) preferred = row;
+
+      if (_sameLocale(row.locale, locale)) {
+        preferred = row;
+      }
     }
 
     return preferred?.name ?? first?.name ?? fallbackCode;
@@ -584,7 +641,10 @@ class MediaSearchService {
 
     for (final row in rows) {
       first ??= row;
-      if (_sameLocale(row.locale, locale)) preferred = row;
+
+      if (_sameLocale(row.locale, locale)) {
+        preferred = row;
+      }
     }
 
     return preferred?.name ?? first?.name ?? fallbackCode;
@@ -592,6 +652,7 @@ class MediaSearchService {
 
   String _normalizeText(String? value) {
     if (value == null) return '';
+
     return value
         .toLowerCase()
         .replaceAll(
@@ -604,8 +665,11 @@ class MediaSearchService {
 
   String? _normalizeLocale(String? value) {
     if (value == null) return null;
+
     final normalized = value.trim().toLowerCase();
+
     if (normalized.isEmpty) return null;
+
     return normalized.split(RegExp(r'[-_]')).first;
   }
 

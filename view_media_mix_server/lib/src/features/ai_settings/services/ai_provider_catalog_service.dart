@@ -21,9 +21,9 @@ class AiProviderCatalogService {
         code: 'openrouter',
         title: 'OpenRouter',
         supportedModels: const [
-          'inclusionai/ling-2.6-flash:free',
+          'inclusionai/ling-2.6-1t:free',
         ],
-        defaultModel: 'inclusionai/ling-2.6-flash:free',
+        defaultModel: 'inclusionai/ling-2.6-1t:free',
         fields: const [
           AiProviderFieldDescriptor(
             key: 'apiKey',
