@@ -22,6 +22,18 @@ class AiProviderCatalogService {
         title: 'OpenRouter',
         supportedModels: const [
           'inclusionai/ling-2.6-1t:free',
+
+          'mistralai/mistral-7b-instruct:free',
+
+          'meta-llama/llama-3-8b-instruct:free',
+
+          'google/gemma-7b-it:free',
+
+          'nousresearch/nous-hermes-2-mixtral-8x7b-dpo:free',
+
+          'openchat/openchat-7b:free',
+
+          'huggingfaceh4/zephyr-7b-beta:free',
         ],
         defaultModel: 'inclusionai/ling-2.6-1t:free',
         fields: const [
