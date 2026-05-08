@@ -30,16 +30,52 @@ class AiAssistantService {
         _visibilityPolicy = visibilityPolicy ?? const MediaVisibilityPolicy();
 
   static const _maxCandidatesForAi = 160;
-
+  static const _catalogFallbackCandidateLimit = 900;
   static const _catalogAiTitleLimit = 25;
-  static const _catalogCandidateLoadLimit = 3000;
   static const _catalogTastePayloadLimit = 140;
 
   static const _similarAiTitleLimit = 15;
   static const _similarResultLimit = 5;
+  static const _similarFallbackCandidateLimit = 800;
   static const _similarTitleCacheTtl = Duration(hours: 12);
 
   static final Map<String, _CachedSimilarTitles> _similarTitleCache = {};
+
+  static const Map<String, String> _cyrillicToLatin = {
+    'а': 'a',
+    'б': 'b',
+    'в': 'v',
+    'г': 'g',
+    'д': 'd',
+    'е': 'e',
+    'ё': 'e',
+    'ж': 'zh',
+    'з': 'z',
+    'и': 'i',
+    'й': 'i',
+    'к': 'k',
+    'л': 'l',
+    'м': 'm',
+    'н': 'n',
+    'о': 'o',
+    'п': 'p',
+    'р': 'r',
+    'с': 's',
+    'т': 't',
+    'у': 'u',
+    'ф': 'f',
+    'х': 'h',
+    'ц': 'ts',
+    'ч': 'ch',
+    'ш': 'sh',
+    'щ': 'shch',
+    'ъ': '',
+    'ы': 'y',
+    'ь': '',
+    'э': 'e',
+    'ю': 'yu',
+    'я': 'ya',
+  };
 
   final AiAssistantRepository _repository;
   final AiAssistantLlmClient _llmClient;
@@ -358,10 +394,12 @@ class AiAssistantService {
       );
     } on AppApiException catch (e) {
       if (_isAiProcessingFailure(e)) {
-        return AiChatResponse(
-          items: const [],
-          usedSourceCodes: sourceCodes,
-          answerText: _aiCouldNotProcessText(localeCode),
+        return _buildLibraryFallbackResponse(
+          localeCode: localeCode,
+          sourceCodes: sourceCodes,
+          candidates: limitedCandidates,
+          limit: limit,
+          wasAiFailure: true,
         );
       }
 
@@ -369,10 +407,12 @@ class AiAssistantService {
     }
 
     if (llmResult.isEmpty) {
-      return AiChatResponse(
-        items: const [],
-        usedSourceCodes: sourceCodes,
-        answerText: _aiCouldNotPickText(localeCode),
+      return _buildLibraryFallbackResponse(
+        localeCode: localeCode,
+        sourceCodes: sourceCodes,
+        candidates: limitedCandidates,
+        limit: limit,
+        wasAiFailure: false,
       );
     }
 
@@ -401,10 +441,12 @@ class AiAssistantService {
     }
 
     if (resultItems.isEmpty) {
-      return AiChatResponse(
-        items: const [],
-        usedSourceCodes: sourceCodes,
-        answerText: _aiCouldNotPickText(localeCode),
+      return _buildLibraryFallbackResponse(
+        localeCode: localeCode,
+        sourceCodes: sourceCodes,
+        candidates: limitedCandidates,
+        limit: limit,
+        wasAiFailure: false,
       );
     }
 
@@ -417,6 +459,93 @@ class AiAssistantService {
         en: 'I picked media from the selected sources.',
       ),
     );
+  }
+
+  AiChatResponse _buildLibraryFallbackResponse({
+    required String localeCode,
+    required List<String> sourceCodes,
+    required List<_AiCandidate> candidates,
+    required int limit,
+    required bool wasAiFailure,
+  }) {
+    final resultItems = <AiChatResultItemDto>[];
+    final seen = <String>{};
+
+    for (final candidate in candidates) {
+      final cardId = candidate.card.id;
+
+      if (!seen.add(cardId)) continue;
+
+      resultItems.add(
+        AiChatResultItemDto(
+          media: candidate.card,
+          reason: _libraryFallbackReason(
+            localeCode: localeCode,
+            candidate: candidate,
+          ),
+        ),
+      );
+
+      if (resultItems.length >= limit) break;
+    }
+
+    if (resultItems.isEmpty) {
+      return AiChatResponse(
+        items: const [],
+        usedSourceCodes: sourceCodes,
+        answerText: _aiCouldNotPickText(localeCode),
+      );
+    }
+
+    return AiChatResponse(
+      items: resultItems,
+      usedSourceCodes: sourceCodes,
+      answerText: wasAiFailure
+          ? _text(
+        localeCode,
+        ru:
+        'AI не смог стабильно обработать ответ, поэтому я выбрал подходящие медиа из выбранных источников локально.',
+        en:
+        'AI could not process the response reliably, so I picked suitable media from the selected sources locally.',
+      )
+          : _text(
+        localeCode,
+        ru: 'Я выбрал подходящие медиа из выбранных источников.',
+        en: 'I picked suitable media from the selected sources.',
+      ),
+    );
+  }
+
+  String _libraryFallbackReason({
+    required String localeCode,
+    required _AiCandidate candidate,
+  }) {
+    final isEn = _normalizeLocale(localeCode) == 'en';
+
+    final sources = candidate.sourceCodes;
+    final userRating = candidate.userRating;
+
+    if (sources.contains('favorites')) {
+      return isEn
+          ? 'This is already in your favorites, so it has a strong signal from your library.'
+          : 'Это уже есть в избранном, поэтому у него сильный сигнал из твоей библиотеки.';
+    }
+
+    if (userRating != null && userRating >= 4) {
+      return isEn
+          ? 'You rated this highly, so it is a safe pick from your selected sources.'
+          : 'Ты высоко оценил это медиа, поэтому это хороший вариант из выбранных источников.';
+    }
+
+    if (candidate.card.genres.isNotEmpty) {
+      return isEn
+          ? 'It matches your selected sources and has genres close to your library.'
+          : 'Оно подходит по выбранным источникам и близко к твоей библиотеке по жанрам.';
+    }
+
+    return isEn
+        ? 'I picked this from your selected sources based on available library signals.'
+        : 'Я выбрал это из выбранных источников по доступным сигналам библиотеки.';
   }
 
   Future<AiChatResponse> _chatCatalogByTitles(
@@ -456,13 +585,14 @@ class AiAssistantService {
       );
     }
 
-    final userTasteMedia = await _buildUserTasteMediaPayload(
+    final userTaste = await _buildUserTasteMediaPayload(
       session,
       userProfileId: userProfileId,
       localeCode: localeCode,
     );
 
-    late final List<String> aiTitles;
+    List<String> aiTitles = const [];
+    var aiFailed = false;
 
     try {
       aiTitles = await _catalogTitleClient.generateCatalogTitles(
@@ -471,35 +601,131 @@ class AiAssistantService {
         userMessage: message,
         localeCode: localeCode,
         mediaTypeCodes: selectedTypeCodes,
-        userTasteMedia: userTasteMedia,
+        userTasteMedia: userTaste.payload,
         limit: _catalogAiTitleLimit,
       );
     } on AppApiException catch (e) {
       if (_isAiProcessingFailure(e)) {
-        return AiChatResponse(
-          items: const [],
-          usedSourceCodes: const ['catalog'],
-          answerText: _aiCouldNotProcessText(localeCode),
-        );
+        aiFailed = true;
+      } else {
+        rethrow;
       }
-
-      rethrow;
     }
 
-    final dedupedAiTitles = _dedupeTitles(aiTitles);
+    final searchTitles = _buildCatalogTitleSearchQueries(
+      message: message,
+      aiTitles: _dedupeTitles(aiTitles),
+    );
 
-    if (dedupedAiTitles.isEmpty) {
-      return AiChatResponse(
-        items: const [],
-        usedSourceCodes: const ['catalog'],
-        answerText: _aiCouldNotPickText(localeCode),
+    if (searchTitles.isEmpty) {
+      return _buildCatalogFallbackResponse(
+        session,
+        userProfileId: userProfileId,
+        selectedTypeIds: selectedTypeIds,
+        excludedMediaIds: userTaste.mediaIds,
+        localeCode: localeCode,
+        limit: limit,
+        aiFailed: aiFailed,
       );
     }
 
+    final exactCandidates = await _repository.searchPublishedMediaByExactTitles(
+      session,
+      titles: searchTitles,
+      mediaTypeIds: selectedTypeIds,
+    );
+
+    var matched = await _filterAndMatchCatalogCandidates(
+      session,
+      userProfileId: userProfileId,
+      candidates: exactCandidates,
+      titleQueries: searchTitles,
+      excludedMediaIds: userTaste.mediaIds,
+      limit: limit,
+    );
+
+    if (matched.isEmpty) {
+      final fuzzyCandidates =
+      await _repository.searchPublishedMediaByFuzzyTitles(
+        session,
+        titles: searchTitles,
+        mediaTypeIds: selectedTypeIds,
+      );
+
+      matched = await _filterAndMatchCatalogCandidates(
+        session,
+        userProfileId: userProfileId,
+        candidates: fuzzyCandidates,
+        titleQueries: searchTitles,
+        excludedMediaIds: userTaste.mediaIds,
+        limit: limit,
+      );
+    }
+
+    if (matched.isEmpty) {
+      return _buildCatalogFallbackResponse(
+        session,
+        userProfileId: userProfileId,
+        selectedTypeIds: selectedTypeIds,
+        excludedMediaIds: userTaste.mediaIds,
+        localeCode: localeCode,
+        limit: limit,
+        aiFailed: aiFailed,
+      );
+    }
+
+    final cards = await _mapCards(
+      session,
+      matched,
+      localeCode: localeCode,
+      userProfileId: userProfileId,
+    );
+
+    final resultItems = cards
+        .map(
+          (card) => AiChatResultItemDto(
+        media: card,
+        reason: _text(
+          localeCode,
+          ru: userTaste.payload.isEmpty
+              ? 'Нашёл это в каталоге по твоему запросу.'
+              : 'Нашёл это в каталоге с учётом твоей библиотеки и оценок.',
+          en: userTaste.payload.isEmpty
+              ? 'I found this in the catalog based on your request.'
+              : 'I found this in the catalog based on your library and ratings.',
+        ),
+      ),
+    )
+        .toList();
+
+    return AiChatResponse(
+      items: resultItems,
+      usedSourceCodes: const ['catalog'],
+      answerText: _text(
+        localeCode,
+        ru: userTaste.payload.isEmpty
+            ? 'Я поискал по каталогу и нашёл совпадения.'
+            : 'Я поискал по каталогу и учёл твою библиотеку, избранное и оценки.',
+        en: userTaste.payload.isEmpty
+            ? 'I searched the catalog and found matching items.'
+            : 'I searched the catalog and used your library, favorites, and ratings as taste signals.',
+      ),
+    );
+  }
+
+  Future<AiChatResponse> _buildCatalogFallbackResponse(
+      Session session, {
+        required UuidValue userProfileId,
+        required Set<UuidValue> selectedTypeIds,
+        required Set<UuidValue> excludedMediaIds,
+        required String localeCode,
+        required int limit,
+        required bool aiFailed,
+      }) async {
     final candidates = await _repository.loadPublishedMediaByTypeIds(
       session,
       selectedTypeIds,
-      limit: _catalogCandidateLoadLimit,
+      limit: _catalogFallbackCandidateLimit,
     );
 
     if (candidates.isEmpty) {
@@ -529,9 +755,13 @@ class AiAssistantService {
       userCountryCode: userContext.countryCode,
     );
 
-    final visibleCandidates = candidates.where((item) {
+    final visible = candidates.where((item) {
       final itemId = item.id;
       if (itemId == null) return false;
+
+      // Catalog mode не должен предлагать медиа,
+      // которые уже есть в user_taste_media.
+      if (excludedMediaIds.contains(itemId)) return false;
 
       final state = stateByMediaId[itemId];
 
@@ -545,19 +775,131 @@ class AiAssistantService {
       );
     }).toList();
 
-    if (visibleCandidates.isEmpty) {
+    if (visible.isEmpty) {
       return AiChatResponse(
         items: const [],
         usedSourceCodes: const ['catalog'],
         answerText: _text(
           localeCode,
           ru:
-          'В каталоге нет доступных медиа с учётом возрастных и контентных настроек.',
+          'В каталоге нет новых доступных медиа с учётом твоей библиотеки, возрастных и контентных настроек.',
           en:
-          'There are no available catalog items based on your age and content settings.',
+          'There are no new available catalog items based on your library, age, and content settings.',
         ),
       );
     }
+
+    visible.sort((a, b) {
+      final popularityCompare = b.popularityScore.compareTo(a.popularityScore);
+      if (popularityCompare != 0) return popularityCompare;
+
+      final ratingCompare = b.averageRating.compareTo(a.averageRating);
+      if (ratingCompare != 0) return ratingCompare;
+
+      return b.ratingsCount.compareTo(a.ratingsCount);
+    });
+
+    final picked = visible.take(limit).toList();
+
+    final cards = await _mapCards(
+      session,
+      picked,
+      localeCode: localeCode,
+      userProfileId: userProfileId,
+    );
+
+    if (cards.isEmpty) {
+      return AiChatResponse(
+        items: const [],
+        usedSourceCodes: const ['catalog'],
+        answerText: _aiCouldNotPickText(localeCode),
+      );
+    }
+
+    final resultItems = cards
+        .map(
+          (card) => AiChatResultItemDto(
+        media: card,
+        reason: _text(
+          localeCode,
+          ru:
+          'Я подобрал это из каталога локально и исключил медиа, которые уже есть в твоей библиотеке.',
+          en:
+          'I picked this from the catalog locally and excluded media already in your library.',
+        ),
+      ),
+    )
+        .toList();
+
+    return AiChatResponse(
+      items: resultItems,
+      usedSourceCodes: const ['catalog'],
+      answerText: aiFailed
+          ? _text(
+        localeCode,
+        ru:
+        'AI сейчас не смог стабильно предложить названия, поэтому я подобрал доступные новые медиа из каталога локально.',
+        en:
+        'AI could not suggest titles reliably right now, so I picked new available catalog items locally.',
+      )
+          : _text(
+        localeCode,
+        ru:
+        'AI предложил названия, но я не нашёл новых совпадений. Поэтому я подобрал доступные новые медиа из каталога локально.',
+        en:
+        'AI suggested titles, but I could not find new matches. So I picked new available catalog items locally.',
+      ),
+    );
+  }
+
+  Future<List<MediaItem>> _filterAndMatchCatalogCandidates(
+      Session session, {
+        required UuidValue userProfileId,
+        required List<MediaItem> candidates,
+        required List<String> titleQueries,
+        required Set<UuidValue> excludedMediaIds,
+        required int limit,
+      }) async {
+    if (candidates.isEmpty) return const [];
+
+    final userContext = await _homeRepository.loadUserContext(session);
+
+    final states = await _repository.loadUserStates(
+      session,
+      userProfileId,
+    );
+
+    final stateByMediaId = {
+      for (final state in states)
+        if (state.mediaId != null) state.mediaId!: state,
+    };
+
+    final bundle = await _homeRepository.loadBundle(
+      session,
+      mediaItems: candidates,
+      userProfileId: userContext.userProfileId,
+      userCountryCode: userContext.countryCode,
+    );
+
+    final visibleCandidates = candidates.where((item) {
+      final itemId = item.id;
+      if (itemId == null) return false;
+
+      if (excludedMediaIds.contains(itemId)) return false;
+
+      final state = stateByMediaId[itemId];
+
+      if (state?.isHidden == true) return false;
+      if (state?.excludeFromRecommendations == true) return false;
+
+      return _visibilityPolicy.canView(
+        item: item,
+        userContext: userContext,
+        bundle: bundle,
+      );
+    }).toList();
+
+    if (visibleCandidates.isEmpty) return const [];
 
     final visibleIds =
     visibleCandidates.map((e) => e.id).whereType<UuidValue>().toSet();
@@ -567,66 +909,14 @@ class AiAssistantService {
       visibleIds,
     );
 
-    final matched = _matchCatalogTitlesToMedia(
-      aiTitles: dedupedAiTitles,
+    return _matchCatalogTitlesToMedia(
+      aiTitles: titleQueries,
       candidates: visibleCandidates,
       translations: translations,
     ).take(limit).toList();
-
-    if (matched.isEmpty) {
-      return AiChatResponse(
-        items: const [],
-        usedSourceCodes: const ['catalog'],
-        answerText: _text(
-          localeCode,
-          ru:
-          'AI предложил названия, но я не нашёл совпадений в каталоге. Попробуй уточнить запрос.',
-          en:
-          'AI suggested titles, but I could not find matches in the catalog. Try clarifying the request.',
-        ),
-      );
-    }
-
-    final cards = await _mapCards(
-      session,
-      matched,
-      localeCode: localeCode,
-      userProfileId: userProfileId,
-    );
-
-    final resultItems = cards
-        .map(
-          (card) => AiChatResultItemDto(
-        media: card,
-        reason: _text(
-          localeCode,
-          ru: userTasteMedia.isEmpty
-              ? 'Нашёл это в каталоге по твоему запросу.'
-              : 'Нашёл это в каталоге с учётом твоей библиотеки и оценок.',
-          en: userTasteMedia.isEmpty
-              ? 'I found this in the catalog based on your request.'
-              : 'I found this in the catalog based on your library and ratings.',
-        ),
-      ),
-    )
-        .toList();
-
-    return AiChatResponse(
-      items: resultItems,
-      usedSourceCodes: const ['catalog'],
-      answerText: _text(
-        localeCode,
-        ru: userTasteMedia.isEmpty
-            ? 'Я поискал по каталогу и нашёл совпадения.'
-            : 'Я поискал по каталогу и учёл твою библиотеку, избранное и оценки.',
-        en: userTasteMedia.isEmpty
-            ? 'I searched the catalog and found matching items.'
-            : 'I searched the catalog and used your library, favorites, and ratings as taste signals.',
-      ),
-    );
   }
 
-  Future<List<Map<String, dynamic>>> _buildUserTasteMediaPayload(
+  Future<_UserTasteMediaContext> _buildUserTasteMediaPayload(
       Session session, {
         required UuidValue userProfileId,
         required String localeCode,
@@ -702,7 +992,7 @@ class AiAssistantService {
     }
 
     if (mediaIds.isEmpty) {
-      return const [];
+      return const _UserTasteMediaContext.empty();
     }
 
     final media = await _repository.loadMediaByIds(
@@ -711,7 +1001,7 @@ class AiAssistantService {
     );
 
     if (media.isEmpty) {
-      return const [];
+      return const _UserTasteMediaContext.empty();
     }
 
     final userContext = await _homeRepository.loadUserContext(session);
@@ -732,7 +1022,7 @@ class AiAssistantService {
     }).toList();
 
     if (visibleMedia.isEmpty) {
-      return const [];
+      return const _UserTasteMediaContext.empty();
     }
 
     final cards = await _mapCards(
@@ -781,12 +1071,19 @@ class AiAssistantService {
       );
     }
 
+    if (tasteItems.isEmpty) {
+      return const _UserTasteMediaContext.empty();
+    }
+
     tasteItems.sort((a, b) => b.rank.compareTo(a.rank));
 
-    return tasteItems
-        .take(_catalogTastePayloadLimit)
-        .map((e) => e.toAiPayload())
-        .toList(growable: false);
+    return _UserTasteMediaContext(
+      payload: tasteItems
+          .take(_catalogTastePayloadLimit)
+          .map((e) => e.toAiPayload())
+          .toList(growable: false),
+      mediaIds: tasteItems.map((e) => e.mediaId).toSet(),
+    );
   }
 
   Future<List<HomeMediaCardDto>> getSimilarMedia(
@@ -808,16 +1105,12 @@ class AiAssistantService {
       {sourceId},
     );
 
-    if (sourceItems.isEmpty) {
-      return const [];
-    }
+    if (sourceItems.isEmpty) return const [];
 
     final source = sourceItems.first;
     final sourceTypeId = source.mediaTypeId;
 
-    if (sourceTypeId == null) {
-      return const [];
-    }
+    if (sourceTypeId == null) return const [];
 
     final userContext = await _homeRepository.loadUserContext(session);
 
@@ -834,9 +1127,7 @@ class AiAssistantService {
       bundle: sourceVisibilityBundle,
     );
 
-    if (!canViewSource) {
-      return const [];
-    }
+    if (!canViewSource) return const [];
 
     final config = await _repository.loadDefaultEnabledAiConfig(
       session,
@@ -844,7 +1135,14 @@ class AiAssistantService {
     );
 
     if (config == null) {
-      return const [];
+      return _loadSimilarFallbackCards(
+        session,
+        userProfileId: userProfileId,
+        source: source,
+        sourceId: sourceId,
+        sourceTypeId: sourceTypeId,
+        localeCode: localeCode,
+      );
     }
 
     final sourceCards = await _mapCards(
@@ -855,7 +1153,14 @@ class AiAssistantService {
     );
 
     if (sourceCards.isEmpty) {
-      return const [];
+      return _loadSimilarFallbackCards(
+        session,
+        userProfileId: userProfileId,
+        source: source,
+        sourceId: sourceId,
+        sourceTypeId: sourceTypeId,
+        localeCode: localeCode,
+      );
     }
 
     final sourceCard = sourceCards.first;
@@ -907,22 +1212,116 @@ class AiAssistantService {
 
         _writeSimilarTitleCache(cacheKey, aiTitles);
       } on AppApiException {
-        return const [];
+        return _loadSimilarFallbackCards(
+          session,
+          userProfileId: userProfileId,
+          source: source,
+          sourceId: sourceId,
+          sourceTypeId: sourceTypeId,
+          localeCode: localeCode,
+        );
       }
     }
 
-    if (aiTitles.isEmpty) {
-      return const [];
+    final searchTitles = _buildSimilarTitleSearchQueries(aiTitles);
+
+    if (searchTitles.isEmpty) {
+      return _loadSimilarFallbackCards(
+        session,
+        userProfileId: userProfileId,
+        source: source,
+        sourceId: sourceId,
+        sourceTypeId: sourceTypeId,
+        localeCode: localeCode,
+      );
     }
 
-    final candidates = await _repository.loadPublishedMediaByTypeIds(
+    final exactCandidates = await _repository.searchPublishedMediaByExactTitles(
       session,
-      {sourceTypeId},
+      titles: searchTitles,
+      mediaTypeIds: {sourceTypeId},
+      totalLimit: 250,
     );
 
-    if (candidates.isEmpty) {
-      return const [];
+    final matched = <MediaItem>[];
+    final matchedIds = <UuidValue>{};
+
+    final exactMatched = await _filterAndMatchSimilarCandidates(
+      session,
+      userProfileId: userProfileId,
+      sourceId: sourceId,
+      candidates: exactCandidates,
+      titleQueries: searchTitles,
+      limit: _similarResultLimit,
+    );
+
+    for (final item in exactMatched) {
+      final id = item.id;
+      if (id == null) continue;
+      if (!matchedIds.add(id)) continue;
+
+      matched.add(item);
+      if (matched.length >= _similarResultLimit) break;
     }
+
+    if (matched.length < _similarResultLimit) {
+      final fuzzyCandidates =
+      await _repository.searchPublishedMediaByFuzzyTitles(
+        session,
+        titles: searchTitles,
+        mediaTypeIds: {sourceTypeId},
+        totalLimit: 350,
+      );
+
+      final fuzzyMatched = await _filterAndMatchSimilarCandidates(
+        session,
+        userProfileId: userProfileId,
+        sourceId: sourceId,
+        candidates: fuzzyCandidates,
+        titleQueries: searchTitles,
+        limit: _similarResultLimit,
+      );
+
+      for (final item in fuzzyMatched) {
+        final id = item.id;
+        if (id == null) continue;
+        if (!matchedIds.add(id)) continue;
+
+        matched.add(item);
+        if (matched.length >= _similarResultLimit) break;
+      }
+    }
+
+    if (matched.isEmpty) {
+      return _loadSimilarFallbackCards(
+        session,
+        userProfileId: userProfileId,
+        source: source,
+        sourceId: sourceId,
+        sourceTypeId: sourceTypeId,
+        localeCode: localeCode,
+      );
+    }
+
+    return _mapCards(
+      session,
+      matched.take(_similarResultLimit).toList(),
+      localeCode: localeCode,
+      userProfileId: userProfileId,
+    );
+  }
+
+  Future<List<MediaItem>> _filterAndMatchSimilarCandidates(
+      Session session, {
+        required UuidValue userProfileId,
+        required UuidValue sourceId,
+        required List<MediaItem> candidates,
+        required List<String> titleQueries,
+        required int limit,
+      }) async {
+    if (candidates.isEmpty) return const [];
+
+    final userContext = await _homeRepository.loadUserContext(session);
 
     final states = await _repository.loadUserStates(
       session,
@@ -934,7 +1333,7 @@ class AiAssistantService {
         if (state.mediaId != null) state.mediaId!: state,
     };
 
-    final candidatesBundle = await _homeRepository.loadBundle(
+    final bundle = await _homeRepository.loadBundle(
       session,
       mediaItems: candidates,
       userProfileId: userContext.userProfileId,
@@ -948,42 +1347,132 @@ class AiAssistantService {
 
       final state = stateByMediaId[itemId];
 
-      if (state?.excludeFromRecommendations == true) {
-        return false;
-      }
+      if (state?.isHidden == true) return false;
+      if (state?.excludeFromRecommendations == true) return false;
 
       return _visibilityPolicy.canView(
         item: item,
         userContext: userContext,
-        bundle: candidatesBundle,
+        bundle: bundle,
       );
     }).toList();
 
-    if (visibleCandidates.isEmpty) {
-      return const [];
-    }
+    if (visibleCandidates.isEmpty) return const [];
 
     final visibleIds =
     visibleCandidates.map((e) => e.id).whereType<UuidValue>().toSet();
 
-    final visibleTranslations = await _repository.loadTranslations(
+    final translations = await _repository.loadTranslations(
       session,
       visibleIds,
     );
 
-    final matched = _matchSimilarTitlesToMedia(
-      aiTitles: aiTitles,
+    return _matchCatalogTitlesToMedia(
+      aiTitles: titleQueries,
       candidates: visibleCandidates,
-      translations: visibleTranslations,
-    ).take(_similarResultLimit).toList();
+      translations: translations,
+    ).take(limit).toList();
+  }
 
-    if (matched.isEmpty) {
-      return const [];
+  Future<List<HomeMediaCardDto>> _loadSimilarFallbackCards(
+      Session session, {
+        required UuidValue userProfileId,
+        required MediaItem source,
+        required UuidValue sourceId,
+        required UuidValue sourceTypeId,
+        required String localeCode,
+      }) async {
+    final candidates = await _repository.loadPublishedMediaByTypeIds(
+      session,
+      {sourceTypeId},
+      limit: _similarFallbackCandidateLimit,
+    );
+
+    if (candidates.isEmpty) return const [];
+
+    final userContext = await _homeRepository.loadUserContext(session);
+
+    final states = await _repository.loadUserStates(
+      session,
+      userProfileId,
+    );
+
+    final stateByMediaId = {
+      for (final state in states)
+        if (state.mediaId != null) state.mediaId!: state,
+    };
+
+    final bundle = await _homeRepository.loadBundle(
+      session,
+      mediaItems: [source, ...candidates],
+      userProfileId: userContext.userProfileId,
+      userCountryCode: userContext.countryCode,
+    );
+
+    final sourceGenreIds =
+    (bundle.mediaGenresByMediaId[sourceId] ?? const <MediaGenre>[])
+        .map((e) => e.genreId)
+        .whereType<UuidValue>()
+        .toSet();
+
+    final scoreByMediaId = <UuidValue, double>{};
+    final visibleCandidates = <MediaItem>[];
+
+    for (final item in candidates) {
+      final itemId = item.id;
+      if (itemId == null) continue;
+      if (itemId == sourceId) continue;
+
+      final state = stateByMediaId[itemId];
+
+      if (state?.isHidden == true) continue;
+      if (state?.excludeFromRecommendations == true) continue;
+
+      final canView = _visibilityPolicy.canView(
+        item: item,
+        userContext: userContext,
+        bundle: bundle,
+      );
+
+      if (!canView) continue;
+
+      final itemGenreIds =
+      (bundle.mediaGenresByMediaId[itemId] ?? const <MediaGenre>[])
+          .map((e) => e.genreId)
+          .whereType<UuidValue>()
+          .toSet();
+
+      final sharedGenres = itemGenreIds.intersection(sourceGenreIds).length;
+
+      final genreSignal = sharedGenres * 80.0;
+      final averageSignal = item.averageRating * 8.0;
+      final popularitySignal = item.popularityScore;
+
+      scoreByMediaId[itemId] =
+          genreSignal + averageSignal + popularitySignal;
+
+      visibleCandidates.add(item);
     }
+
+    if (visibleCandidates.isEmpty) return const [];
+
+    visibleCandidates.sort((a, b) {
+      final aId = a.id;
+      final bId = b.id;
+
+      final aScore = aId == null ? 0.0 : scoreByMediaId[aId] ?? 0.0;
+      final bScore = bId == null ? 0.0 : scoreByMediaId[bId] ?? 0.0;
+
+      return bScore.compareTo(aScore);
+    });
+
+    final picked = visibleCandidates.take(_similarResultLimit).toList();
+
+    if (picked.isEmpty) return const [];
 
     return _mapCards(
       session,
-      matched,
+      picked,
       localeCode: localeCode,
       userProfileId: userProfileId,
     );
@@ -1072,16 +1561,196 @@ class AiAssistantService {
     }
   }
 
+  List<String> _buildSimilarTitleSearchQueries(List<String> aiTitles) {
+    final expanded = <String>[];
+
+    for (final title in aiTitles) {
+      final value = title.trim();
+      if (value.isEmpty) continue;
+
+      expanded.add(value);
+      expanded.addAll(_expandTitleQueryVariants(value));
+    }
+
+    return _dedupeTitles(expanded).take(60).toList(growable: false);
+  }
+
+  List<String> _buildCatalogTitleSearchQueries({
+    required String message,
+    required List<String> aiTitles,
+  }) {
+    final result = <String>[];
+
+    result.addAll(aiTitles);
+    result.addAll(_extractLikelyDirectTitleQueries(message));
+
+    if (_looksLikeDirectTitleSearch(message)) {
+      result.add(message);
+    }
+
+    final expanded = <String>[];
+
+    for (final title in result) {
+      final value = title.trim();
+      if (value.isEmpty) continue;
+
+      expanded.add(value);
+      expanded.addAll(_expandTitleQueryVariants(value));
+    }
+
+    return _dedupeTitles(expanded).take(60).toList(growable: false);
+  }
+
+  List<String> _extractLikelyDirectTitleQueries(String message) {
+    final value = message.trim();
+    if (value.isEmpty || value.length > 80) return const [];
+
+    var candidate = value;
+
+    candidate = candidate.replaceFirst(
+      RegExp(
+        r'^(найди|покажи|открой|искать|ищи|find|show|search|open)\s+',
+        caseSensitive: false,
+        unicode: true,
+      ),
+      '',
+    );
+
+    candidate = candidate.replaceFirst(
+      RegExp(
+        r'^(мне|пожалуйста)\s+',
+        caseSensitive: false,
+        unicode: true,
+      ),
+      '',
+    );
+
+    candidate = candidate.replaceFirst(
+      RegExp(
+        r'^(игру|игра|фильм|аниме|сериал|книгу|game|movie|anime|series|book)\s+',
+        caseSensitive: false,
+        unicode: true,
+      ),
+      '',
+    );
+
+    candidate = candidate.trim();
+
+    if (candidate == value) return const [];
+    if (candidate.isEmpty) return const [];
+    if (candidate.split(RegExp(r'\s+')).length > 8) return const [];
+
+    return [candidate];
+  }
+
+  bool _looksLikeDirectTitleSearch(String message) {
+    final value = message.trim();
+    if (value.isEmpty) return false;
+    if (value.length > 60) return false;
+
+    final normalized = value.toLowerCase();
+
+    final looksLikeRecommendationPrompt =
+        normalized.contains('порекоменду') ||
+            normalized.contains('посовет') ||
+            normalized.contains('подбери') ||
+            normalized.contains('что посмотреть') ||
+            normalized.contains('recommend') ||
+            normalized.contains('suggest') ||
+            normalized.contains('pick');
+
+    if (looksLikeRecommendationPrompt) return false;
+
+    return value.split(RegExp(r'\s+')).length <= 6;
+  }
+
+  List<String> _expandTitleQueryVariants(String title) {
+    final normalized = _normalizeTitleForMatch(title);
+    if (normalized.isEmpty) return const [];
+
+    final result = <String>[];
+
+    final compact = normalized.replaceAll(' ', '');
+    if (compact != normalized && compact.length >= 4) {
+      result.add(compact);
+    }
+
+    final compactNumberMatch = RegExp(
+      r'^([a-zа-яё]+)([0-9]+)$',
+      caseSensitive: false,
+      unicode: true,
+    ).firstMatch(normalized);
+
+    if (compactNumberMatch != null) {
+      final word = compactNumberMatch.group(1);
+      final number = compactNumberMatch.group(2);
+
+      if (word != null && number != null) {
+        result.add('$word $number');
+      }
+    }
+
+    final numberSuffix = RegExp(
+      r'^(.+)\s+([0-9]+)$',
+      caseSensitive: false,
+      unicode: true,
+    ).firstMatch(normalized);
+
+    if (numberSuffix != null) {
+      final withoutNumber = numberSuffix.group(1)?.trim();
+      if (withoutNumber != null && withoutNumber.length >= 3) {
+        result.add(withoutNumber);
+      }
+    }
+
+    final transliterated = _transliterateCyrillicToLatin(normalized);
+
+    if (transliterated != normalized && transliterated.length >= 3) {
+      result.add(transliterated);
+
+      final transliteratedCompactNumberMatch = RegExp(
+        r'^([a-z]+)([0-9]+)$',
+        caseSensitive: false,
+      ).firstMatch(transliterated);
+
+      if (transliteratedCompactNumberMatch != null) {
+        final word = transliteratedCompactNumberMatch.group(1);
+        final number = transliteratedCompactNumberMatch.group(2);
+
+        if (word != null && number != null) {
+          result.add('$word $number');
+        }
+      }
+
+      final transliteratedNumberSuffix = RegExp(
+        r'^(.+)\s+([0-9]+)$',
+        caseSensitive: false,
+      ).firstMatch(transliterated);
+
+      if (transliteratedNumberSuffix != null) {
+        final withoutNumber = transliteratedNumberSuffix.group(1)?.trim();
+        if (withoutNumber != null && withoutNumber.length >= 3) {
+          result.add(withoutNumber);
+        }
+      }
+    }
+
+    return result;
+  }
+
   List<String> _dedupeTitles(List<String> titles) {
     final result = <String>[];
     final seen = <String>{};
 
     for (final title in titles) {
-      final normalized = _normalizeTitleForMatch(title);
+      final trimmed = title.trim();
+      if (trimmed.isEmpty) continue;
+
+      final normalized = _normalizeTitleForMatch(trimmed);
       if (normalized.isEmpty) continue;
       if (!seen.add(normalized)) continue;
 
-      result.add(title.trim());
+      result.add(trimmed);
     }
 
     return result;
@@ -1189,7 +1858,7 @@ class AiAssistantService {
         continue;
       }
 
-      if (normalized.length < 4) continue;
+      if (normalized.length < 3) continue;
 
       MediaItem? fuzzy;
 
@@ -1222,55 +1891,6 @@ class AiAssistantService {
     return result;
   }
 
-  List<MediaItem> _matchSimilarTitlesToMedia({
-    required List<String> aiTitles,
-    required List<MediaItem> candidates,
-    required List<MediaTranslation> translations,
-  }) {
-    final candidateById = {
-      for (final item in candidates)
-        if (item.id != null) item.id!: item,
-    };
-
-    final englishTitleMap = <String, MediaItem>{};
-    final anyTitleMap = <String, MediaItem>{};
-
-    for (final row in translations) {
-      final mediaId = row.mediaId;
-      if (mediaId == null) continue;
-
-      final item = candidateById[mediaId];
-      if (item == null) continue;
-
-      final normalized = _normalizeTitleForMatch(row.title);
-      if (normalized.isEmpty) continue;
-
-      anyTitleMap.putIfAbsent(normalized, () => item);
-
-      if (_sameLocale(row.locale, 'en')) {
-        englishTitleMap.putIfAbsent(normalized, () => item);
-      }
-    }
-
-    final result = <MediaItem>[];
-    final seen = <UuidValue>{};
-
-    for (final title in aiTitles) {
-      final normalized = _normalizeTitleForMatch(title);
-      if (normalized.isEmpty) continue;
-
-      final item = englishTitleMap[normalized] ?? anyTitleMap[normalized];
-      final itemId = item?.id;
-
-      if (item == null || itemId == null) continue;
-      if (!seen.add(itemId)) continue;
-
-      result.add(item);
-    }
-
-    return result;
-  }
-
   String _normalizeTitleForMatch(String value) {
     return value
         .trim()
@@ -1278,6 +1898,19 @@ class AiAssistantService {
         .replaceAll(RegExp(r'[^\p{L}\p{N}\s]+', unicode: true), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
+  }
+
+  String _transliterateCyrillicToLatin(String value) {
+    final buffer = StringBuffer();
+
+    for (final rune in value.runes) {
+      final char = String.fromCharCode(rune);
+      final lower = char.toLowerCase();
+
+      buffer.write(_cyrillicToLatin[lower] ?? char);
+    }
+
+    return buffer.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   Future<AiProviderConfig> _resolveAiConfig(
@@ -1713,9 +2346,7 @@ class AiAssistantService {
         caseSensitive: false,
       );
 
-      if (pattern.hasMatch(text)) {
-        return true;
-      }
+      if (pattern.hasMatch(text)) return true;
     }
 
     return false;
@@ -1832,6 +2463,20 @@ class _CachedSimilarTitles {
 
   final List<String> titles;
   final DateTime createdAt;
+}
+
+class _UserTasteMediaContext {
+  const _UserTasteMediaContext({
+    required this.payload,
+    required this.mediaIds,
+  });
+
+  const _UserTasteMediaContext.empty()
+      : payload = const [],
+        mediaIds = const <UuidValue>{};
+
+  final List<Map<String, dynamic>> payload;
+  final Set<UuidValue> mediaIds;
 }
 
 class _AiCandidate {

@@ -18,6 +18,42 @@ class MediaSearchService {
         _homeRepository = homeRepository ?? const HomeFeedRepository(),
         _visibilityPolicy = visibilityPolicy ?? const MediaVisibilityPolicy();
 
+  static const Map<String, String> _cyrillicToLatin = {
+    'а': 'a',
+    'б': 'b',
+    'в': 'v',
+    'г': 'g',
+    'д': 'd',
+    'е': 'e',
+    'ё': 'e',
+    'ж': 'zh',
+    'з': 'z',
+    'и': 'i',
+    'й': 'i',
+    'к': 'k',
+    'л': 'l',
+    'м': 'm',
+    'н': 'n',
+    'о': 'o',
+    'п': 'p',
+    'р': 'r',
+    'с': 's',
+    'т': 't',
+    'у': 'u',
+    'ф': 'f',
+    'х': 'h',
+    'ц': 'ts',
+    'ч': 'ch',
+    'ш': 'sh',
+    'щ': 'shch',
+    'ъ': '',
+    'ы': 'y',
+    'ь': '',
+    'э': 'e',
+    'ю': 'yu',
+    'я': 'ya',
+  };
+
   final MediaSearchRepository _repository;
   final HomeFeedRepository _homeRepository;
   final MediaVisibilityPolicy _visibilityPolicy;
@@ -119,10 +155,11 @@ class MediaSearchService {
         _normalizeLocale(_localeResolver.resolve(session, fallback: 'ru')) ??
         'ru';
 
-    final normalizedQuery = _normalizeText(input.query);
+    final rawQuery = input.query?.trim() ?? '';
+    final normalizedQuery = _normalizeText(rawQuery);
     final sortMode = _normalizeSortMode(input.sortMode);
     final pageOffset = math.max(0, input.offset);
-    final pageLimit = input.limit.clamp(1, 50);
+    final pageLimit = input.limit.clamp(1, 50).toInt();
 
     final activeTypes = await _repository.loadActiveMediaTypes(session);
     final activeGenres = await _repository.loadActiveGenres(session);
@@ -150,17 +187,35 @@ class MediaSearchService {
         .whereType<UuidValue>()
         .toSet();
 
+    if (selectedTypeIds.isEmpty) {
+      return const MediaSearchPageDto(items: [], nextOffset: null);
+    }
+
+    final searchTextQueries = normalizedQuery.isEmpty
+        ? const <String>[]
+        : _buildSearchTextQueries(rawQuery);
+
+    final queryScoreVariants = searchTextQueries
+        .map(_normalizeText)
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList();
+
     final fetchLimit = _candidateLimit(
       hasQuery: normalizedQuery.isNotEmpty,
+      hasGenreFilter: selectedGenreIds.isNotEmpty,
       offset: pageOffset,
       limit: pageLimit,
     );
 
-    final candidates = await _repository.loadCandidateMedia(
+    final candidates = await _loadSearchCandidates(
       session,
-      mediaTypeIds: selectedTypeIds,
+      hasQuery: normalizedQuery.isNotEmpty,
+      searchTextQueries: searchTextQueries,
+      selectedTypeIds: selectedTypeIds,
+      selectedGenreIds: selectedGenreIds,
       sortMode: sortMode,
-      limit: fetchLimit,
+      fetchLimit: fetchLimit,
     );
 
     if (candidates.isEmpty) {
@@ -203,6 +258,7 @@ class MediaSearchService {
     };
 
     final scored = <_ScoredMedia>[];
+    final minRelevance = _minRelevanceThreshold(normalizedQuery);
 
     for (final item in candidates) {
       final itemId = item.id;
@@ -263,20 +319,22 @@ class MediaSearchService {
         rows: translationRows,
       );
 
+      final searchableAliases = (aliasesByMediaId[itemId] ?? const [])
+          .where((e) => e.isSearchable)
+          .toList();
+
       final relevance = normalizedQuery.isEmpty
           ? 1.0
-          : _searchScore(
-        query: normalizedQuery,
+          : _bestSearchScore(
+        queries: queryScoreVariants,
         localizedTitle: title,
         translations: translationRows,
-        aliases: (aliasesByMediaId[itemId] ?? const [])
-            .where((e) => e.isSearchable)
-            .toList(),
+        aliases: searchableAliases,
         locale: locale,
         defaultLocale: item.defaultLocale,
       );
 
-      if (normalizedQuery.isNotEmpty && relevance < 0.42) {
+      if (normalizedQuery.isNotEmpty && relevance < minRelevance) {
         continue;
       }
 
@@ -368,6 +426,73 @@ class MediaSearchService {
     );
   }
 
+  Future<List<MediaItem>> _loadSearchCandidates(
+      Session session, {
+        required bool hasQuery,
+        required List<String> searchTextQueries,
+        required Set<UuidValue> selectedTypeIds,
+        required Set<UuidValue> selectedGenreIds,
+        required String sortMode,
+        required int fetchLimit,
+      }) async {
+    if (selectedTypeIds.isEmpty) return const [];
+
+    if (hasQuery) {
+      final exactIds = await _repository.searchMediaIdsByExactTexts(
+        session,
+        texts: searchTextQueries,
+        totalLimit: math.max(fetchLimit, 700),
+      );
+
+      final mediaIds = <UuidValue>{...exactIds};
+
+      if (mediaIds.length < fetchLimit) {
+        final fuzzyIds = await _repository.searchMediaIdsByFuzzyTexts(
+          session,
+          texts: searchTextQueries,
+          totalLimit: math.max(fetchLimit * 2, 1200),
+        );
+
+        mediaIds.addAll(fuzzyIds);
+      }
+
+      if (mediaIds.isEmpty) return const [];
+
+      return _repository.loadCandidateMediaByIds(
+        session,
+        mediaIds: mediaIds,
+        mediaTypeIds: selectedTypeIds,
+        sortMode: sortMode,
+        limit: math.max(fetchLimit, mediaIds.length).clamp(1, 1500).toInt(),
+      );
+    }
+
+    if (selectedGenreIds.isNotEmpty) {
+      final genreMediaIds = await _repository.loadMediaIdsByGenreIds(
+        session,
+        genreIds: selectedGenreIds,
+        limit: math.max(fetchLimit * 12, 8000).clamp(8000, 25000).toInt(),
+      );
+
+      if (genreMediaIds.isEmpty) return const [];
+
+      return _repository.loadCandidateMediaByIds(
+        session,
+        mediaIds: genreMediaIds,
+        mediaTypeIds: selectedTypeIds,
+        sortMode: sortMode,
+        limit: fetchLimit,
+      );
+    }
+
+    return _repository.loadCandidateMedia(
+      session,
+      mediaTypeIds: selectedTypeIds,
+      sortMode: sortMode,
+      limit: fetchLimit,
+    );
+  }
+
   int? _calculateAge(DateTime? birthDate) {
     if (birthDate == null) return null;
 
@@ -386,14 +511,19 @@ class MediaSearchService {
 
   int _candidateLimit({
     required bool hasQuery,
+    required bool hasGenreFilter,
     required int offset,
     required int limit,
   }) {
     if (hasQuery) {
-      return 5000;
+      return math.max(offset + limit + 400, 700).clamp(700, 1500).toInt();
     }
 
-    return math.max(offset + limit + 80, 180).clamp(180, 500);
+    if (hasGenreFilter) {
+      return math.max(offset + limit + 240, 420).clamp(420, 1200).toInt();
+    }
+
+    return math.max(offset + limit + 80, 180).clamp(180, 500).toInt();
   }
 
   int _compareBySortMode(MediaItem a, MediaItem b, String sortMode) {
@@ -415,6 +545,143 @@ class MediaSearchService {
         if (popularityCompare != 0) return popularityCompare;
         return b.averageRating.compareTo(a.averageRating);
     }
+  }
+
+  List<String> _buildSearchTextQueries(String rawQuery) {
+    final result = <String>[];
+
+    final trimmed = rawQuery.trim();
+    if (trimmed.isEmpty) return const [];
+
+    result.add(trimmed);
+
+    final normalized = _normalizeText(trimmed);
+    if (normalized.isNotEmpty) {
+      result.add(normalized);
+      result.addAll(_expandTextQueryVariants(normalized));
+    }
+
+    return _dedupeTexts(result).take(30).toList(growable: false);
+  }
+
+  List<String> _expandTextQueryVariants(String query) {
+    final normalized = _normalizeText(query);
+    if (normalized.isEmpty) return const [];
+
+    final result = <String>[];
+
+    final compact = normalized.replaceAll(' ', '');
+    if (compact != normalized && compact.length >= 3) {
+      result.add(compact);
+    }
+
+    final compactNumberMatch = RegExp(
+      r'^([a-zа-яё]+)([0-9]+)$',
+      caseSensitive: false,
+      unicode: true,
+    ).firstMatch(normalized);
+
+    if (compactNumberMatch != null) {
+      final word = compactNumberMatch.group(1);
+      final number = compactNumberMatch.group(2);
+
+      if (word != null && number != null) {
+        result.add('$word $number');
+      }
+    }
+
+    final numberSuffix = RegExp(
+      r'^(.+)\s+([0-9]+)$',
+      caseSensitive: false,
+      unicode: true,
+    ).firstMatch(normalized);
+
+    if (numberSuffix != null) {
+      final withoutNumber = numberSuffix.group(1)?.trim();
+      if (withoutNumber != null && withoutNumber.length >= 3) {
+        result.add(withoutNumber);
+      }
+    }
+
+    final transliterated = _transliterateCyrillicToLatin(normalized);
+
+    if (transliterated != normalized && transliterated.length >= 3) {
+      result.add(transliterated);
+
+      final compactTransliterated = transliterated.replaceAll(' ', '');
+      if (compactTransliterated != transliterated &&
+          compactTransliterated.length >= 3) {
+        result.add(compactTransliterated);
+      }
+
+      final transliteratedNumberSuffix = RegExp(
+        r'^(.+)\s+([0-9]+)$',
+        caseSensitive: false,
+      ).firstMatch(transliterated);
+
+      if (transliteratedNumberSuffix != null) {
+        final withoutNumber = transliteratedNumberSuffix.group(1)?.trim();
+        if (withoutNumber != null && withoutNumber.length >= 3) {
+          result.add(withoutNumber);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  List<String> _dedupeTexts(List<String> values) {
+    final result = <String>[];
+    final seen = <String>{};
+
+    for (final value in values) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) continue;
+
+      final key = _normalizeText(trimmed);
+      if (key.isEmpty) continue;
+      if (!seen.add(key)) continue;
+
+      result.add(trimmed);
+    }
+
+    return result;
+  }
+
+  double _minRelevanceThreshold(String normalizedQuery) {
+    if (normalizedQuery.isEmpty) return 0;
+    if (normalizedQuery.length <= 2) return 0.74;
+    if (normalizedQuery.length <= 4) return 0.48;
+    return 0.34;
+  }
+
+  double _bestSearchScore({
+    required List<String> queries,
+    required String localizedTitle,
+    required List<MediaTranslation> translations,
+    required List<MediaAlias> aliases,
+    required String locale,
+    required String defaultLocale,
+  }) {
+    var best = 0.0;
+
+    for (final query in queries) {
+      if (query.isEmpty) continue;
+
+      best = math.max(
+        best,
+        _searchScore(
+          query: query,
+          localizedTitle: localizedTitle,
+          translations: translations,
+          aliases: aliases,
+          locale: locale,
+          defaultLocale: defaultLocale,
+        ),
+      );
+    }
+
+    return best.clamp(0, 1);
   }
 
   double _searchScore({
@@ -498,10 +765,27 @@ class MediaSearchService {
       best = math.max(best, 0.90);
     }
 
+    final compactText = text.replaceAll(' ', '');
+    final compactQuery = query.replaceAll(' ', '');
+
+    if (compactText.isNotEmpty &&
+        compactQuery.isNotEmpty &&
+        compactText == compactQuery) {
+      best = math.max(best, 0.99);
+    }
+
+    if (compactText.isNotEmpty &&
+        compactQuery.length >= 3 &&
+        compactText.contains(compactQuery)) {
+      best = math.max(best, 0.92);
+    }
+
     final queryTokens = query.split(' ');
     final textTokens = text.split(' ');
 
     for (final queryToken in queryTokens) {
+      if (queryToken.isEmpty) continue;
+
       for (final textToken in textTokens) {
         if (textToken.startsWith(queryToken)) {
           best = math.max(best, 0.84);
@@ -517,7 +801,7 @@ class MediaSearchService {
 
     best = math.max(best, levenshteinScore * 0.72);
 
-    return best;
+    return best.clamp(0, 1);
   }
 
   double _diceCoefficient(String a, String b) {
@@ -661,6 +945,19 @@ class MediaSearchService {
     )
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
+  }
+
+  String _transliterateCyrillicToLatin(String value) {
+    final buffer = StringBuffer();
+
+    for (final rune in value.runes) {
+      final char = String.fromCharCode(rune);
+      final lower = char.toLowerCase();
+
+      buffer.write(_cyrillicToLatin[lower] ?? char);
+    }
+
+    return buffer.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   String? _normalizeLocale(String? value) {

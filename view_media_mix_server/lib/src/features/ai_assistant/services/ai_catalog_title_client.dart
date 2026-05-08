@@ -60,8 +60,72 @@ class AiCatalogTitleClient {
       'Generate real existing media titles that match the user request and may fit the user taste. The backend will search these titles in its own catalog database.',
     };
 
-    final body = {
-      'model': config.modelCode,
+    Future<List<String>> runRequest({
+      required bool useJsonSchema,
+    }) {
+      return _request(
+        endpoint: endpoint,
+        apiKey: apiKey,
+        body: _buildBody(
+          modelCode: config.modelCode,
+          payload: payload,
+          safeLimit: safeLimit,
+          useJsonSchema: useJsonSchema,
+        ),
+        limit: safeLimit,
+      );
+    }
+
+    try {
+      return await runRequest(useJsonSchema: true);
+    } on _AiHttpException catch (e) {
+      if (e.statusCode == 400 || e.statusCode == 422) {
+        return _retryWithoutJsonSchema(runRequest);
+      }
+
+      throw AppApiException(
+        code: 'ai_provider_request_failed',
+        messageKey: 'error.ai.providerRequestFailed',
+      );
+    } on AppApiException catch (e) {
+      if (e.code == 'ai_provider_response_invalid') {
+        return _retryWithoutJsonSchema(runRequest);
+      }
+
+      rethrow;
+    }
+  }
+
+  Future<List<String>> _retryWithoutJsonSchema(
+      Future<List<String>> Function({
+      required bool useJsonSchema,
+      }) runRequest,
+      ) async {
+    try {
+      return await runRequest(useJsonSchema: false);
+    } on _AiHttpException {
+      throw AppApiException(
+        code: 'ai_provider_request_failed',
+        messageKey: 'error.ai.providerRequestFailed',
+      );
+    } on AppApiException {
+      rethrow;
+    } catch (_) {
+      throw AppApiException(
+        code: 'ai_provider_request_failed',
+        messageKey: 'error.ai.providerRequestFailed',
+      );
+    }
+  }
+
+  Map<String, dynamic> _buildBody({
+    required String modelCode,
+    required Map<String, dynamic> payload,
+    required int safeLimit,
+    required bool useJsonSchema,
+  }) {
+    final body = <String, dynamic>{
+      'model': modelCode,
       'temperature': 0.28,
       'top_p': 0.92,
       'messages': [
@@ -74,7 +138,10 @@ class AiCatalogTitleClient {
           'content': jsonEncode(payload),
         },
       ],
-      'response_format': {
+    };
+
+    if (useJsonSchema) {
+      body['response_format'] = {
         'type': 'json_schema',
         'json_schema': {
           'name': 'catalog_title_result',
@@ -96,34 +163,10 @@ class AiCatalogTitleClient {
             'additionalProperties': false,
           },
         },
-      },
-    };
-
-    try {
-      return await _request(
-        endpoint: endpoint,
-        apiKey: apiKey,
-        body: body,
-        limit: safeLimit,
-      );
-    } on _AiHttpException catch (e) {
-      if (e.statusCode == 400 || e.statusCode == 422) {
-        final fallbackBody = Map<String, dynamic>.from(body)
-          ..remove('response_format');
-
-        return _request(
-          endpoint: endpoint,
-          apiKey: apiKey,
-          body: fallbackBody,
-          limit: safeLimit,
-        );
-      }
-
-      throw AppApiException(
-        code: 'ai_provider_request_failed',
-        messageKey: 'error.ai.providerRequestFailed',
-      );
+      };
     }
+
+    return body;
   }
 
   Future<List<String>> _request({
@@ -196,9 +239,13 @@ class AiCatalogTitleClient {
     }
 
     final content = _extractContent(decoded);
-    final object = _extractJsonObject(content);
+    final jsonValue = _extractJsonValue(content);
 
-    final rawTitles = object['titles'];
+    final rawTitles = switch (jsonValue) {
+      Map() => jsonValue['titles'],
+      List() => jsonValue,
+      _ => null,
+    };
 
     if (rawTitles is! List) {
       throw AppApiException(
@@ -211,10 +258,16 @@ class AiCatalogTitleClient {
     final seen = <String>{};
 
     for (final raw in rawTitles) {
-      if (raw is! String) continue;
+      String? value;
 
-      final title = raw.trim();
-      if (title.isEmpty) continue;
+      if (raw is String) {
+        value = raw;
+      } else if (raw is Map && raw['title'] is String) {
+        value = raw['title'] as String;
+      }
+
+      final title = value?.trim();
+      if (title == null || title.isEmpty) continue;
 
       final key = _normalizeTitle(title);
       if (key.isEmpty) continue;
@@ -249,25 +302,33 @@ class AiCatalogTitleClient {
 
     final message = first['message'];
 
-    if (message is! Map) {
-      throw AppApiException(
-        code: 'ai_provider_response_invalid',
-        messageKey: 'error.ai.providerResponseInvalid',
-      );
+    if (message is Map) {
+      final content = message['content'];
+
+      if (content is String) {
+        return content;
+      }
+
+      if (content is List) {
+        final parts = content.map((part) {
+          if (part is Map && part['text'] is String) {
+            return part['text'] as String;
+          }
+
+          if (part is Map && part['content'] is String) {
+            return part['content'] as String;
+          }
+
+          return '';
+        }).join('\n');
+
+        if (parts.trim().isNotEmpty) return parts;
+      }
     }
 
-    final content = message['content'];
-
-    if (content is String) return content;
-
-    if (content is List) {
-      return content.map((part) {
-        if (part is Map && part['text'] is String) {
-          return part['text'] as String;
-        }
-
-        return '';
-      }).join('\n');
+    final text = first['text'];
+    if (text is String && text.trim().isNotEmpty) {
+      return text;
     }
 
     throw AppApiException(
@@ -276,38 +337,62 @@ class AiCatalogTitleClient {
     );
   }
 
-  Map<String, dynamic> _extractJsonObject(String text) {
+  dynamic _extractJsonValue(String text) {
     final trimmed = text.trim();
 
-    try {
-      final decoded = jsonDecode(trimmed);
+    dynamic tryDecode(String value) {
+      final decoded = jsonDecode(value);
 
       if (decoded is Map<String, dynamic>) return decoded;
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      if (decoded is List) return decoded;
+
+      throw const FormatException('Unsupported JSON root');
+    }
+
+    try {
+      return tryDecode(trimmed);
     } catch (_) {
       // fallback ниже
     }
 
-    final start = trimmed.indexOf('{');
-    final end = trimmed.lastIndexOf('}');
+    final fenceMatch = RegExp(
+      r'```(?:json)?\s*([\s\S]*?)```',
+      caseSensitive: false,
+    ).firstMatch(trimmed);
 
-    if (start < 0 || end <= start) {
-      throw AppApiException(
-        code: 'ai_provider_response_invalid',
-        messageKey: 'error.ai.providerResponseInvalid',
-      );
+    if (fenceMatch != null) {
+      final fenced = fenceMatch.group(1)?.trim();
+
+      if (fenced != null && fenced.isNotEmpty) {
+        try {
+          return tryDecode(fenced);
+        } catch (_) {
+          // fallback ниже
+        }
+      }
     }
 
-    try {
-      final decoded = jsonDecode(trimmed.substring(start, end + 1));
+    final objectStart = trimmed.indexOf('{');
+    final objectEnd = trimmed.lastIndexOf('}');
 
-      if (decoded is Map<String, dynamic>) return decoded;
-      if (decoded is Map) return Map<String, dynamic>.from(decoded);
-    } catch (_) {
-      throw AppApiException(
-        code: 'ai_provider_response_invalid',
-        messageKey: 'error.ai.providerResponseInvalid',
-      );
+    if (objectStart >= 0 && objectEnd > objectStart) {
+      try {
+        return tryDecode(trimmed.substring(objectStart, objectEnd + 1));
+      } catch (_) {
+        // fallback ниже
+      }
+    }
+
+    final arrayStart = trimmed.indexOf('[');
+    final arrayEnd = trimmed.lastIndexOf(']');
+
+    if (arrayStart >= 0 && arrayEnd > arrayStart) {
+      try {
+        return tryDecode(trimmed.substring(arrayStart, arrayEnd + 1));
+      } catch (_) {
+        // ошибка ниже
+      }
     }
 
     throw AppApiException(
@@ -368,11 +453,6 @@ Taste rules:
 - Avoid titles already present in already_in_user_library_titles unless the user explicitly asks for rewatching, already watched media, or something from their own library.
 - If the user asks "based on my taste", "based on my experience", or similar, strongly use user_taste_media.
 - If user_taste_media is empty, rely only on user_message and requested_media_type_codes.
-
-Examples:
-- If the user likes dark action anime, suggest real dark action anime titles.
-- If the user likes psychological thrillers and asks for a movie for tonight, suggest real psychological thriller movies.
-- If the user likes games with story and asks for games, suggest real story-driven games.
 
 Sorting:
 - Sort titles from strongest match to weakest match.

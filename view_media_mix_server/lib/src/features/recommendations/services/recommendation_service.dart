@@ -179,7 +179,7 @@ class RecommendationService {
       profile.id!,
     );
 
-    final limit = input.limit.clamp(1, 10);
+    final limit = input.limit.clamp(1, 10).toInt();
     final totalRows = await _repository.countBatchRows(session, batch.id!);
 
     final collectedRows = <UserRecommendation>[];
@@ -450,22 +450,6 @@ class RecommendationService {
         required Set<UuidValue> activeTypeIds,
         required String locale,
       }) async {
-    final config = await _repository.loadDefaultEnabledAiConfig(
-      session,
-      profile.id!,
-    );
-
-    if (config == null) {
-      final fallback = _strategyRegistry.resolve('popular_v1');
-      return _generatePopularBatch(
-        session,
-        profile: profile,
-        userContext: userContext,
-        strategy: fallback,
-        activeTypeIds: activeTypeIds,
-      );
-    }
-
     final visible = await _loadVisibleRecommendationCandidates(
       session,
       profile: profile,
@@ -479,6 +463,20 @@ class RecommendationService {
         profile: profile,
         strategy: strategy,
         entries: const [],
+      );
+    }
+
+    final config = await _repository.loadDefaultEnabledAiConfig(
+      session,
+      profile.id!,
+    );
+
+    if (config == null) {
+      return _generateAiFallbackPopularBatch(
+        session,
+        profile: profile,
+        strategy: strategy,
+        visible: visible,
       );
     }
 
@@ -556,26 +554,44 @@ class RecommendationService {
 
     final secretJson = _cipher.decryptJson(config.encryptedSecretJson);
 
-    final aiTitles = await _aiClient.generateTitles(
-      config: config,
-      secretJson: secretJson,
-      localeCode: locale,
-      mediaTypeCodes: allowedTypeCodes.toList()..sort(),
-      userTasteMedia: userTastePayload.take(120).toList(),
-      alreadyRecommendedTitles: existingTitles.values.toList(),
-      limit: _aiTitleLimit,
-    );
+    late final List<String> aiTitles;
 
-    if (aiTitles.isEmpty) {
-      return _saveBatch(
+    try {
+      aiTitles = await _aiClient.generateTitles(
+        config: config,
+        secretJson: secretJson,
+        localeCode: locale,
+        mediaTypeCodes: allowedTypeCodes.toList()..sort(),
+        userTasteMedia: userTastePayload.take(120).toList(),
+        alreadyRecommendedTitles: existingTitles.values.toList(),
+        limit: _aiTitleLimit,
+      );
+    } on AppApiException {
+      return _generateAiFallbackPopularBatch(
         session,
         profile: profile,
         strategy: strategy,
-        entries: const [],
+        visible: visible,
+      );
+    } catch (_) {
+      return _generateAiFallbackPopularBatch(
+        session,
+        profile: profile,
+        strategy: strategy,
+        visible: visible,
       );
     }
 
-    final titlesByMediaId = await _titlesForMedia(
+    if (aiTitles.isEmpty) {
+      return _generateAiFallbackPopularBatch(
+        session,
+        profile: profile,
+        strategy: strategy,
+        visible: visible,
+      );
+    }
+
+    final allTitlesByMediaId = await _allTitlesForMedia(
       session,
       mediaItems: visible,
       locale: locale,
@@ -584,8 +600,17 @@ class RecommendationService {
     final matched = _matchAiTitlesToMedia(
       titles: aiTitles,
       candidates: visible,
-      titlesByMediaId: titlesByMediaId,
+      titlesByMediaId: allTitlesByMediaId,
     ).take(_aiMatchedLimit).toList();
+
+    if (matched.isEmpty) {
+      return _generateAiFallbackPopularBatch(
+        session,
+        profile: profile,
+        strategy: strategy,
+        visible: visible,
+      );
+    }
 
     final entries = <_RecommendationRowSeed>[];
 
@@ -604,6 +629,36 @@ class RecommendationService {
       profile: profile,
       strategy: strategy,
       entries: entries,
+    );
+  }
+
+  Future<RecommendationBatch> _generateAiFallbackPopularBatch(
+      Session session, {
+        required UserProfileExtra profile,
+        required RecommendationStrategy strategy,
+        required List<MediaItem> visible,
+      }) async {
+    final fallbackStrategy = _strategyRegistry.resolve('popular_v1');
+
+    final scored = await fallbackStrategy.score(
+      session,
+      candidates: visible,
+    );
+
+    return _saveBatch(
+      session,
+      profile: profile,
+      strategy: strategy,
+      entries: scored
+          .take(_maxFeedWindow)
+          .map(
+            (entry) => _RecommendationRowSeed(
+          mediaId: entry.item.id,
+          score: entry.score,
+          reasonCode: entry.reasonCode,
+        ),
+      )
+          .toList(),
     );
   }
 
@@ -745,35 +800,135 @@ class RecommendationService {
     };
   }
 
+  Future<Map<UuidValue, Set<String>>> _allTitlesForMedia(
+      Session session, {
+        required List<MediaItem> mediaItems,
+        required String locale,
+      }) async {
+    final mediaIds = mediaItems.map((e) => e.id).whereType<UuidValue>().toSet();
+    if (mediaIds.isEmpty) return const {};
+
+    final translations = await MediaTranslation.db.find(
+      session,
+      where: (t) => t.mediaId.inSet(mediaIds),
+    );
+
+    final byMediaId = <UuidValue, List<MediaTranslation>>{};
+
+    for (final row in translations) {
+      final mediaId = row.mediaId;
+      if (mediaId == null) continue;
+
+      byMediaId.putIfAbsent(mediaId, () => []).add(row);
+    }
+
+    final result = <UuidValue, Set<String>>{};
+
+    for (final item in mediaItems) {
+      final itemId = item.id;
+      if (itemId == null) continue;
+
+      final rows = byMediaId[itemId] ?? const <MediaTranslation>[];
+
+      final titles = <String>{};
+
+      final picked = _pickMediaTitle(
+        locale: locale,
+        defaultLocale: item.defaultLocale,
+        rows: rows,
+      );
+
+      if (picked.trim().isNotEmpty && picked != 'Untitled') {
+        titles.add(picked.trim());
+      }
+
+      for (final row in rows) {
+        final title = row.title.trim();
+        if (title.isNotEmpty) {
+          titles.add(title);
+        }
+      }
+
+      if (titles.isNotEmpty) {
+        result[itemId] = titles;
+      }
+    }
+
+    return result;
+  }
+
   List<MediaItem> _matchAiTitlesToMedia({
     required List<String> titles,
     required List<MediaItem> candidates,
-    required Map<UuidValue, String> titlesByMediaId,
+    required Map<UuidValue, Set<String>> titlesByMediaId,
   }) {
     final candidateByNormalizedTitle = <String, MediaItem>{};
+    final normalizedTitlesByItem = <UuidValue, Set<String>>{};
 
     for (final item in candidates) {
       final id = item.id;
       if (id == null) continue;
 
-      final title = titlesByMediaId[id];
-      if (title == null) continue;
+      final itemTitles = titlesByMediaId[id] ?? const <String>{};
+      final normalizedSet = <String>{};
 
-      candidateByNormalizedTitle[_normalizeTitle(title)] = item;
+      for (final title in itemTitles) {
+        final normalized = _normalizeTitle(title);
+        if (normalized.isEmpty) continue;
+
+        normalizedSet.add(normalized);
+        candidateByNormalizedTitle.putIfAbsent(normalized, () => item);
+      }
+
+      if (normalizedSet.isNotEmpty) {
+        normalizedTitlesByItem[id] = normalizedSet;
+      }
     }
 
     final result = <MediaItem>[];
     final seen = <UuidValue>{};
 
-    for (final rawTitle in titles) {
-      final normalized = _normalizeTitle(rawTitle);
-      final item = candidateByNormalizedTitle[normalized];
-
-      final id = item?.id;
-      if (item == null || id == null) continue;
-      if (!seen.add(id)) continue;
+    void addItem(MediaItem item) {
+      final id = item.id;
+      if (id == null) return;
+      if (!seen.add(id)) return;
 
       result.add(item);
+    }
+
+    for (final rawTitle in titles) {
+      final normalized = _normalizeTitle(rawTitle);
+      if (normalized.isEmpty) continue;
+
+      final exact = candidateByNormalizedTitle[normalized];
+
+      if (exact != null) {
+        addItem(exact);
+        continue;
+      }
+
+      if (normalized.length < 4) continue;
+
+      MediaItem? fuzzy;
+
+      for (final entry in normalizedTitlesByItem.entries) {
+        for (final candidateTitle in entry.value) {
+          if (candidateTitle.contains(normalized) ||
+              normalized.contains(candidateTitle)) {
+            fuzzy = candidates.firstWhere(
+                  (candidate) => candidate.id == entry.key,
+              orElse: () => candidates.first,
+            );
+            break;
+          }
+        }
+
+        if (fuzzy != null) break;
+      }
+
+      if (fuzzy != null) {
+        addItem(fuzzy);
+      }
     }
 
     return result;

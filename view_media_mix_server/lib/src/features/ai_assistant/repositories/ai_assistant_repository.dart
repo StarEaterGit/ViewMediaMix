@@ -157,6 +157,172 @@ class AiAssistantRepository {
     );
   }
 
+  Future<List<MediaItem>> searchPublishedMediaByExactTitles(
+      Session session, {
+        required List<String> titles,
+        required Set<UuidValue> mediaTypeIds,
+        int limitPerTitle = 30,
+        int totalLimit = 300,
+      }) async {
+    if (titles.isEmpty || mediaTypeIds.isEmpty) return const [];
+
+    final orderedMediaIds = <UuidValue>{};
+
+    for (final rawTitle in titles) {
+      final title = rawTitle.trim();
+      if (title.isEmpty) continue;
+
+      final translationExactRows = await MediaTranslation.db.find(
+        session,
+        where: (t) => t.title.equals(title),
+        limit: limitPerTitle,
+      );
+
+      for (final row in translationExactRows) {
+        final mediaId = row.mediaId;
+        if (mediaId == null) continue;
+
+        orderedMediaIds.add(mediaId);
+        if (orderedMediaIds.length >= totalLimit) break;
+      }
+
+      if (orderedMediaIds.length >= totalLimit) break;
+
+      final translationCaseRows = await MediaTranslation.db.find(
+        session,
+        where: (t) => t.title.ilike(title),
+        limit: limitPerTitle,
+      );
+
+      for (final row in translationCaseRows) {
+        final mediaId = row.mediaId;
+        if (mediaId == null) continue;
+
+        orderedMediaIds.add(mediaId);
+        if (orderedMediaIds.length >= totalLimit) break;
+      }
+
+      if (orderedMediaIds.length >= totalLimit) break;
+
+      final aliasExactRows = await MediaAlias.db.find(
+        session,
+        where: (t) => t.alias.equals(title) & t.isSearchable.equals(true),
+        limit: limitPerTitle,
+      );
+
+      for (final row in aliasExactRows) {
+        final mediaId = row.mediaId;
+        if (mediaId == null) continue;
+
+        orderedMediaIds.add(mediaId);
+        if (orderedMediaIds.length >= totalLimit) break;
+      }
+
+      if (orderedMediaIds.length >= totalLimit) break;
+
+      final aliasCaseRows = await MediaAlias.db.find(
+        session,
+        where: (t) => t.alias.ilike(title) & t.isSearchable.equals(true),
+        limit: limitPerTitle,
+      );
+
+      for (final row in aliasCaseRows) {
+        final mediaId = row.mediaId;
+        if (mediaId == null) continue;
+
+        orderedMediaIds.add(mediaId);
+        if (orderedMediaIds.length >= totalLimit) break;
+      }
+
+      if (orderedMediaIds.length >= totalLimit) break;
+    }
+
+    return _loadPublishedMediaByIdsAndTypeIds(
+      session,
+      mediaIds: orderedMediaIds,
+      mediaTypeIds: mediaTypeIds,
+      limit: totalLimit,
+    );
+  }
+
+  Future<List<MediaItem>> searchPublishedMediaByFuzzyTitles(
+      Session session, {
+        required List<String> titles,
+        required Set<UuidValue> mediaTypeIds,
+        int limitPerTitle = 40,
+        int totalLimit = 400,
+      }) async {
+    if (titles.isEmpty || mediaTypeIds.isEmpty) return const [];
+
+    final orderedMediaIds = <UuidValue>{};
+
+    for (final rawTitle in titles) {
+      final title = _sanitizeFuzzyTitleQuery(rawTitle);
+      if (title.length < 3) continue;
+
+      final translationRows = await MediaTranslation.db.find(
+        session,
+        where: (t) => t.title.ilike('%$title%'),
+        limit: limitPerTitle,
+      );
+
+      for (final row in translationRows) {
+        final mediaId = row.mediaId;
+        if (mediaId == null) continue;
+
+        orderedMediaIds.add(mediaId);
+        if (orderedMediaIds.length >= totalLimit) break;
+      }
+
+      if (orderedMediaIds.length >= totalLimit) break;
+
+      final aliasRows = await MediaAlias.db.find(
+        session,
+        where: (t) => t.alias.ilike('%$title%') & t.isSearchable.equals(true),
+        limit: limitPerTitle,
+      );
+
+      for (final row in aliasRows) {
+        final mediaId = row.mediaId;
+        if (mediaId == null) continue;
+
+        orderedMediaIds.add(mediaId);
+        if (orderedMediaIds.length >= totalLimit) break;
+      }
+
+      if (orderedMediaIds.length >= totalLimit) break;
+    }
+
+    return _loadPublishedMediaByIdsAndTypeIds(
+      session,
+      mediaIds: orderedMediaIds,
+      mediaTypeIds: mediaTypeIds,
+      limit: totalLimit,
+    );
+  }
+
+  Future<List<MediaItem>> _loadPublishedMediaByIdsAndTypeIds(
+      Session session, {
+        required Set<UuidValue> mediaIds,
+        required Set<UuidValue> mediaTypeIds,
+        required int limit,
+      }) {
+    if (mediaIds.isEmpty || mediaTypeIds.isEmpty) {
+      return Future.value(const []);
+    }
+
+    return MediaItem.db.find(
+      session,
+      where: (t) =>
+      t.id.inSet(mediaIds) &
+      t.isPublished.equals(true) &
+      t.mediaTypeId.inSet(mediaTypeIds),
+      orderBy: (t) => t.popularityScore,
+      orderDescending: true,
+      limit: limit,
+    );
+  }
+
   Future<List<MediaTranslation>> loadTranslations(
       Session session,
       Set<UuidValue> mediaIds,
@@ -310,6 +476,16 @@ class AiAssistantRepository {
       normalized = _normalizeName(title);
       index++;
     }
+  }
+
+  String _sanitizeFuzzyTitleQuery(String value) {
+    return value
+        .trim()
+        .toLowerCase()
+        .replaceAll('%', ' ')
+        .replaceAll('_', ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 
   String _normalizeName(String value) {

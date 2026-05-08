@@ -34,9 +34,10 @@ class _SearchPageState extends State<SearchPage>
   late final MediaSearchCubit _cubit;
   late final TextEditingController _searchController;
   late final ScrollController _scrollController;
+  late final ValueNotifier<double> _headerScrollOffset;
 
   Timer? _debounce;
-  double _scrollOffset = 0;
+  DateTime? _lastLoadMoreRequestAt;
 
   @override
   void initState() {
@@ -46,6 +47,7 @@ class _SearchPageState extends State<SearchPage>
       ..initialize(localeCode: _localeCode);
 
     _searchController = TextEditingController();
+    _headerScrollOffset = ValueNotifier<double>(0);
     _scrollController = ScrollController()..addListener(_handleScroll);
   }
 
@@ -56,6 +58,7 @@ class _SearchPageState extends State<SearchPage>
     _scrollController
       ..removeListener(_handleScroll)
       ..dispose();
+    _headerScrollOffset.dispose();
     _cubit.close();
     super.dispose();
   }
@@ -64,11 +67,10 @@ class _SearchPageState extends State<SearchPage>
     if (!_scrollController.hasClients) return;
 
     final next = _scrollController.offset.clamp(0.0, 180.0);
-    if ((next - _scrollOffset).abs() < 0.5) return;
 
-    setState(() {
-      _scrollOffset = next;
-    });
+    if ((next - _headerScrollOffset.value).abs() < 0.5) return;
+
+    _headerScrollOffset.value = next;
   }
 
   @override
@@ -78,16 +80,37 @@ class _SearchPageState extends State<SearchPage>
       context.read<AppSettingsCubit>().state.locale.languageCode;
 
   bool _onScroll(ScrollNotification notification) {
-    if (notification.metrics.pixels >
-        notification.metrics.maxScrollExtent - 500) {
-      _cubit.loadMore(localeCode: _localeCode);
+    if (notification.metrics.axis != Axis.vertical) return false;
+
+    final state = _cubit.state;
+
+    if (state.status == MediaSearchStatus.loading) return false;
+    if (state.isLoadingMore) return false;
+
+    if (notification.metrics.extentAfter >= 700) return false;
+
+    final now = DateTime.now();
+
+    if (_lastLoadMoreRequestAt != null &&
+        now.difference(_lastLoadMoreRequestAt!) <
+            const Duration(milliseconds: 500)) {
+      return false;
     }
+
+    _lastLoadMoreRequestAt = now;
+
+    unawaited(
+      _cubit.loadMore(localeCode: _localeCode),
+    );
+
     return false;
   }
 
   void _onSearchChanged(String value) {
     _debounce?.cancel();
+
     _debounce = Timer(const Duration(milliseconds: 320), () {
+      _lastLoadMoreRequestAt = null;
       _cubit.setQuery(value, localeCode: _localeCode);
     });
   }
@@ -111,11 +134,18 @@ class _SearchPageState extends State<SearchPage>
     );
 
     if (!mounted || selection == null) return;
-    await _cubit.applySelection(selection, localeCode: _localeCode);
+
+    _lastLoadMoreRequestAt = null;
+
+    await _cubit.applySelection(
+      selection,
+      localeCode: _localeCode,
+    );
   }
 
   double _headerHeight(BuildContext context, MediaSearchState state) {
     final safeTop = MediaQuery.of(context).padding.top;
+
     return safeTop +
         _headerBaseHeight +
         (state.selection.hasActiveFilters ? _headerFiltersHeight : 0);
@@ -123,14 +153,26 @@ class _SearchPageState extends State<SearchPage>
 
   int _activeFiltersCount(SearchSelectionVm selection) {
     var count = 0;
+
     if (selection.mediaTypeCodes.isNotEmpty) count++;
     if (selection.genreCodes.isNotEmpty) count++;
+
     if (selection.releaseYearFrom != null || selection.releaseYearTo != null) {
       count++;
     }
+
     if (selection.minRating != null) count++;
     if (selection.maxAgeRating != null) count++;
+
     return count;
+  }
+
+  Future<void> _refresh() async {
+    _lastLoadMoreRequestAt = null;
+
+    await _cubit.refresh(
+      localeCode: _localeCode,
+    );
   }
 
   @override
@@ -145,7 +187,11 @@ class _SearchPageState extends State<SearchPage>
             listenWhen: (previous, current) =>
             previous.locale.languageCode != current.locale.languageCode,
             listener: (context, state) {
-              _cubit.initialize(localeCode: state.locale.languageCode);
+              _lastLoadMoreRequestAt = null;
+
+              _cubit.initialize(
+                localeCode: state.locale.languageCode,
+              );
             },
           ),
           BlocListener<MediaSearchCubit, MediaSearchState>(
@@ -173,7 +219,7 @@ class _SearchPageState extends State<SearchPage>
               children: [
                 Positioned.fill(
                   child: RefreshIndicator.adaptive(
-                    onRefresh: () => _cubit.refresh(localeCode: _localeCode),
+                    onRefresh: _refresh,
                     child: NotificationListener<ScrollNotification>(
                       onNotification: _onScroll,
                       child: CustomScrollView(
@@ -185,17 +231,93 @@ class _SearchPageState extends State<SearchPage>
                           SliverToBoxAdapter(
                             child: SizedBox(height: headerHeight),
                           ),
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                AppSpacing.pageHorizontal,
-                                18,
-                                AppSpacing.pageHorizontal,
-                                AppSpacing.xxxl,
+                          if (state.status == MediaSearchStatus.loading &&
+                              state.items.isEmpty)
+                            const SliverFillRemaining(
+                              child: Center(
+                                child: AppLoader(),
                               ),
-                              child: _SearchBody(state: state),
-                            ),
-                          ),
+                            )
+                          else if (state.status == MediaSearchStatus.failure &&
+                              state.items.isEmpty)
+                            SliverFillRemaining(
+                              child: Padding(
+                                padding:
+                                const EdgeInsets.symmetric(vertical: 56),
+                                child: Center(
+                                  child: Text(context.l10n.errorGeneric),
+                                ),
+                              ),
+                            )
+                          else if (state.items.isEmpty)
+                              SliverFillRemaining(
+                                child: Padding(
+                                  padding:
+                                  const EdgeInsets.symmetric(vertical: 56),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.travel_explore_rounded,
+                                        size: 54,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .outline,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        context.l10n.searchEmptyTitle,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge,
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        context.l10n.searchEmptySubtitle,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else ...[
+                                SliverPadding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    AppSpacing.pageHorizontal,
+                                    18,
+                                    AppSpacing.pageHorizontal,
+                                    AppSpacing.xxxl,
+                                  ),
+                                  sliver: SliverGrid(
+                                    delegate: SliverChildBuilderDelegate(
+                                          (context, index) {
+                                        final item = state.items[index];
+
+                                        return MediaCard(
+                                          item: item.toMediaCardVm(),
+                                          highlighted: false,
+                                        );
+                                      },
+                                      childCount: state.items.length,
+                                    ),
+                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 16,
+                                      crossAxisSpacing: 12,
+                                      childAspectRatio: 0.68,
+                                    ),
+                                  ),
+                                ),
+                                if (state.isLoadingMore)
+                                  const SliverToBoxAdapter(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(top: 20),
+                                      child: Center(
+                                        child: AppLoader(),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                         ],
                       ),
                     ),
@@ -205,19 +327,30 @@ class _SearchPageState extends State<SearchPage>
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: _FloatingSearchHeader(
-                    scrollOffset: _scrollOffset,
-                    brightness: brightness,
-                    controller: _searchController,
-                    onChanged: _onSearchChanged,
-                    onOpenFilters: () => _openFilters(context, state),
-                    activeFiltersCount: _activeFiltersCount(state.selection),
-                    selectedSortMode: state.sortMode,
-                    onSortSelected: (mode) {
-                      _cubit.setSortMode(mode, localeCode: _localeCode);
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: _headerScrollOffset,
+                    builder: (context, scrollOffset, _) {
+                      return _FloatingSearchHeader(
+                        scrollOffset: scrollOffset,
+                        brightness: brightness,
+                        controller: _searchController,
+                        onChanged: _onSearchChanged,
+                        onOpenFilters: () => _openFilters(context, state),
+                        activeFiltersCount:
+                        _activeFiltersCount(state.selection),
+                        selectedSortMode: state.sortMode,
+                        onSortSelected: (mode) {
+                          _lastLoadMoreRequestAt = null;
+
+                          _cubit.setSortMode(
+                            mode,
+                            localeCode: _localeCode,
+                          );
+                        },
+                        filters: state.filters,
+                        selection: state.selection,
+                      );
                     },
-                    filters: state.filters,
-                    selection: state.selection,
                   ),
                 ),
               ],
@@ -491,11 +624,13 @@ class _ActiveFiltersWrap extends StatelessWidget {
       final typeTitles = filters!.mediaTypes
           .where((e) => selection.mediaTypeCodes.contains(e.code))
           .map((e) => e.title);
+
       chips.addAll(typeTitles);
 
       final genreTitles = filters!.genres
           .where((e) => selection.genreCodes.contains(e.code))
           .map((e) => e.title);
+
       chips.addAll(genreTitles.take(3));
     }
 
@@ -534,83 +669,6 @@ class _ActiveFiltersWrap extends StatelessWidget {
   }
 }
 
-class _SearchBody extends StatelessWidget {
-  const _SearchBody({
-    required this.state,
-  });
-
-  final MediaSearchState state;
-
-  @override
-  Widget build(BuildContext context) {
-    if (state.status == MediaSearchStatus.loading && state.items.isEmpty) {
-      return const Center(child: AppLoader());
-    }
-
-    if (state.status == MediaSearchStatus.failure && state.items.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 56),
-        child: Center(
-          child: Text(context.l10n.errorGeneric),
-        ),
-      );
-    }
-
-    if (state.items.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 56),
-        child: Column(
-          children: [
-            Icon(
-              Icons.travel_explore_rounded,
-              size: 54,
-              color: Theme.of(context).colorScheme.outline,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              context.l10n.searchEmptyTitle,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.l10n.searchEmptySubtitle,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
-    }
-
-    final width = MediaQuery.of(context).size.width;
-    final itemsPerRow = math.max(1, ((width - 48) / 170).floor());
-    final itemWidth = ((width - 48) / itemsPerRow) - 8;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: 12,
-          runSpacing: 16,
-          children: state.items.map((item) {
-            return SizedBox(
-              width: itemWidth,
-              child: MediaCard(
-                item: item.toMediaCardVm(),
-                highlighted: false,
-              ),
-            );
-          }).toList(),
-        ),
-        if (state.isLoadingMore)
-          const Padding(
-            padding: EdgeInsets.only(top: 20),
-            child: Center(child: AppLoader()),
-          ),
-      ],
-    );
-  }
-}
-
 class _SearchFilterSheet extends StatefulWidget {
   const _SearchFilterSheet({
     required this.filters,
@@ -627,11 +685,13 @@ class _SearchFilterSheet extends StatefulWidget {
 class _SearchFilterSheetState extends State<_SearchFilterSheet> {
   late SearchSelectionVm _selection;
   late RangeValues _yearValues;
+
   String _genreQuery = '';
 
   @override
   void initState() {
     super.initState();
+
     _selection = widget.initialSelection;
 
     final minYear = widget.filters.minReleaseYear?.toDouble() ?? 2000;
@@ -708,8 +768,11 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
     final theme = Theme.of(context);
 
     final filteredGenres = widget.filters.genres.where((genre) {
-      if (_genreQuery.trim().isEmpty) return true;
-      return genre.title.toLowerCase().contains(_genreQuery.toLowerCase());
+      final query = _genreQuery.trim().toLowerCase();
+
+      if (query.isEmpty) return true;
+
+      return genre.title.toLowerCase().contains(query);
     }).toList();
 
     return Container(
@@ -790,7 +853,9 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                         children: [
                           TextField(
                             onChanged: (value) {
-                              setState(() => _genreQuery = value);
+                              setState(() {
+                                _genreQuery = value;
+                              });
                             },
                             decoration: InputDecoration(
                               hintText: context.l10n.searchGenresFieldHint,
@@ -875,20 +940,23 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                             SliderTheme(
                               data: SliderTheme.of(context).copyWith(
                                 activeTrackColor: AppColors.accent,
-                                inactiveTrackColor: theme.colorScheme.outline.withOpacity(0.18),
+                                inactiveTrackColor:
+                                theme.colorScheme.outline.withOpacity(0.18),
                                 thumbColor: AppColors.accent,
-                                overlayColor: AppColors.accent.withOpacity(0.16),
-
-                                valueIndicatorColor: theme.colorScheme.surface,
-                                valueIndicatorTextStyle: theme.textTheme.labelSmall?.copyWith(
+                                overlayColor:
+                                AppColors.accent.withOpacity(0.16),
+                                valueIndicatorColor:
+                                theme.colorScheme.surface,
+                                valueIndicatorTextStyle:
+                                theme.textTheme.labelSmall?.copyWith(
                                   color: theme.colorScheme.onSurface,
                                   fontWeight: FontWeight.w700,
                                 ),
                                 valueIndicatorStrokeColor: AppColors.accent,
                                 rangeValueIndicatorShape:
                                 const RoundedRectRangeSliderValueIndicatorShape(),
-
-                                rangeTrackShape: const RoundedRectRangeSliderTrackShape(),
+                                rangeTrackShape:
+                                const RoundedRectRangeSliderTrackShape(),
                                 trackHeight: 4,
                               ),
                               child: RangeSlider(
@@ -924,19 +992,19 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                           SliderTheme(
                             data: SliderTheme.of(context).copyWith(
                               activeTrackColor: AppColors.accent,
-                              inactiveTrackColor: theme.colorScheme.outline.withOpacity(0.18),
+                              inactiveTrackColor:
+                              theme.colorScheme.outline.withOpacity(0.18),
                               thumbColor: AppColors.accent,
                               overlayColor: AppColors.accent.withOpacity(0.16),
-
                               valueIndicatorColor: theme.colorScheme.surface,
-                              valueIndicatorTextStyle: theme.textTheme.labelSmall?.copyWith(
+                              valueIndicatorTextStyle:
+                              theme.textTheme.labelSmall?.copyWith(
                                 color: theme.colorScheme.onSurface,
                                 fontWeight: FontWeight.w700,
                               ),
                               valueIndicatorStrokeColor: AppColors.accent,
                               valueIndicatorShape:
                               const RoundedRectSliderValueIndicatorShape(),
-
                               trackHeight: 4,
                             ),
                             child: Slider(
@@ -944,7 +1012,8 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                               min: 0,
                               max: 10,
                               divisions: 20,
-                              label: (_selection.minRating ?? 0).toStringAsFixed(1),
+                              label: (_selection.minRating ?? 0)
+                                  .toStringAsFixed(1),
                               onChanged: (value) {
                                 setState(() {
                                   if (value <= 0.1) {
@@ -977,7 +1046,9 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                             onChanged: (value) {
                               setState(() {
                                 _selection = value
-                                    ? _selection.copyWith(maxAgeRating: age)
+                                    ? _selection.copyWith(
+                                  maxAgeRating: age,
+                                )
                                     : _selection.copyWith(
                                   clearMaxAgeRating: true,
                                 );
@@ -1067,8 +1138,10 @@ class _FilterSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest
-            .withOpacity(0.45),
+        color:
+        Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(
+          0.45,
+        ),
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: ExpansionTile(
@@ -1170,6 +1243,7 @@ class _YearSelectionSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
     final years = List<int>.generate(
       maxYear - minYear + 1,
           (index) => maxYear - index,

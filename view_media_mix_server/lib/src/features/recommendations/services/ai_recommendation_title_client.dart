@@ -17,6 +17,7 @@ class AiRecommendationTitleClient {
     required int limit,
   }) async {
     final apiKey = secretJson['apiKey']?.trim();
+
     if (apiKey == null || apiKey.isEmpty) {
       throw AppApiException(
         code: 'ai_provider_invalid_secret',
@@ -33,15 +34,20 @@ class AiRecommendationTitleClient {
       ),
     };
 
+    final safeLimit = limit.clamp(1, 20).toInt();
+
     final payload = {
       'request_type': 'recommendation_titles_for_catalog_search',
       'app_locale': _normalizeLocale(localeCode) ?? 'ru',
+      'answer_language': 'same_as_app_locale',
       'media_type_codes': mediaTypeCodes,
-      'limit': limit,
+      'limit': safeLimit,
+      'hard_max_titles': safeLimit,
+      'user_rating_scale': '1..5, null means not rated',
       'user_taste_media': userTasteMedia,
       'already_recommended_titles': alreadyRecommendedTitles,
       'task':
-      'Return media titles that may fit the user taste. These titles will be searched in the app catalog later.',
+      'Return real existing media titles that may fit the user taste. These titles will be searched in the app catalog later.',
     };
 
     final body = {
@@ -68,7 +74,7 @@ class AiRecommendationTitleClient {
             'properties': {
               'titles': {
                 'type': 'array',
-                'maxItems': limit,
+                'maxItems': safeLimit,
                 'items': {
                   'type': 'string',
                   'minLength': 1,
@@ -88,7 +94,7 @@ class AiRecommendationTitleClient {
         endpoint: endpoint,
         apiKey: apiKey,
         body: body,
-        limit: limit,
+        limit: safeLimit,
       );
     } on _AiHttpException catch (e) {
       if (e.statusCode == 400 || e.statusCode == 422) {
@@ -99,7 +105,7 @@ class AiRecommendationTitleClient {
           endpoint: endpoint,
           apiKey: apiKey,
           body: fallbackBody,
-          limit: limit,
+          limit: safeLimit,
         );
       }
 
@@ -121,6 +127,7 @@ class AiRecommendationTitleClient {
 
     try {
       final request = await client.postUrl(endpoint);
+
       request.headers.contentType = ContentType.json;
       request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $apiKey');
 
@@ -143,13 +150,18 @@ class AiRecommendationTitleClient {
         );
       }
 
-      return _parseTitles(responseText, limit: limit);
+      return _parseTitles(
+        responseText,
+        limit: limit,
+      );
     } on TimeoutException {
       throw AppApiException(
         code: 'ai_provider_request_failed',
         messageKey: 'error.ai.providerRequestFailed',
       );
     } on _AiHttpException {
+      rethrow;
+    } on AppApiException {
       rethrow;
     } catch (_) {
       throw AppApiException(
@@ -180,6 +192,7 @@ class AiRecommendationTitleClient {
     final jsonObject = _extractJsonObject(content);
 
     final rawTitles = jsonObject['titles'];
+
     if (rawTitles is! List) {
       throw AppApiException(
         code: 'ai_provider_response_invalid',
@@ -196,7 +209,8 @@ class AiRecommendationTitleClient {
       final title = raw.trim();
       if (title.isEmpty) continue;
 
-      final normalized = title.toLowerCase();
+      final normalized = _normalizeTitle(title);
+      if (normalized.isEmpty) continue;
       if (!seen.add(normalized)) continue;
 
       result.add(title);
@@ -218,6 +232,7 @@ class AiRecommendationTitleClient {
     }
 
     final first = choices.first;
+
     if (first is! Map) {
       throw AppApiException(
         code: 'ai_provider_response_invalid',
@@ -226,6 +241,7 @@ class AiRecommendationTitleClient {
     }
 
     final message = first['message'];
+
     if (message is! Map) {
       throw AppApiException(
         code: 'ai_provider_response_invalid',
@@ -238,14 +254,13 @@ class AiRecommendationTitleClient {
     if (content is String) return content;
 
     if (content is List) {
-      return content
-          .map((part) {
+      return content.map((part) {
         if (part is Map && part['text'] is String) {
           return part['text'] as String;
         }
+
         return '';
-      })
-          .join('\n');
+      }).join('\n');
     }
 
     throw AppApiException(
@@ -259,6 +274,7 @@ class AiRecommendationTitleClient {
 
     try {
       final decoded = jsonDecode(trimmed);
+
       if (decoded is Map<String, dynamic>) return decoded;
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
     } catch (_) {
@@ -277,6 +293,7 @@ class AiRecommendationTitleClient {
 
     try {
       final decoded = jsonDecode(trimmed.substring(start, end + 1));
+
       if (decoded is Map<String, dynamic>) return decoded;
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
     } catch (_) {
@@ -296,23 +313,56 @@ class AiRecommendationTitleClient {
     return '''
 You are an AI recommendation title generator for ViewMediaMix.
 
+You receive:
+- media_type_codes: allowed media types.
+- user_taste_media: media from the user's library and ratings.
+- already_recommended_titles: titles that should be avoided.
+- limit: maximum number of titles.
+- hard_max_titles: absolute maximum number of titles.
+
 Task:
 - Recommend existing real media titles that may fit the user's taste.
-- The backend will search these titles in its own catalog.
+- The backend will search these titles in its own catalog database.
 - Return ONLY valid JSON.
 
 Output format:
 {"titles":["Title 1","Title 2"]}
 
-Rules:
+Hard rules:
 - Return only titles, no explanations.
-- Do not return more than the requested limit.
+- Do not return more than limit.
+- Do not return more than hard_max_titles.
 - Respect media_type_codes.
+- If media_type_codes contains anime, return anime titles.
+- If media_type_codes contains movie, return movies.
+- If media_type_codes contains series, return series.
+- If media_type_codes contains game, return games.
+- If media_type_codes contains book, return books.
 - Do not repeat titles from already_recommended_titles.
 - Use user_taste_media as taste signal.
-- Prefer well-known exact titles that are likely to be searchable.
-- Do not include years, comments, numbering, markdown, or extra text.
+- Prefer well-known exact English titles because the backend searches catalog titles.
+- Do not include years unless the year is part of the official title.
+- Do not include comments, numbering, markdown, or extra text.
+- Do not invent fake titles.
+- If nothing suitable can be suggested, return {"titles":[]}.
+
+Taste rules:
+- user_rating is important.
+- Higher user_rating means the user liked it more.
+- Genres and media types are important.
+- Prefer titles close to media the user rated highly.
+- Avoid already recommended titles.
+- Sort from strongest match to weakest match.
 ''';
+  }
+
+  String _normalizeTitle(String value) {
+    return value
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^\p{L}\p{N}\s]+', unicode: true), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 
   String? _normalizeLocale(String? value) {

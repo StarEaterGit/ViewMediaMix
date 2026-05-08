@@ -72,6 +72,19 @@ class AiAssistantLlmClient {
 
     final systemPrompt = _systemPrompt();
 
+    Future<List<AiLlmRecommendation>> requestWithoutJsonSchema() {
+      return _request(
+        endpoint: endpoint,
+        apiKey: apiKey,
+        modelCode: config.modelCode,
+        systemPrompt: systemPrompt,
+        payload: payload,
+        limit: limit,
+        availableMedia: availableMedia,
+        useJsonSchema: false,
+      );
+    }
+
     try {
       return await _request(
         endpoint: endpoint,
@@ -86,16 +99,7 @@ class AiAssistantLlmClient {
     } on _AiHttpException catch (e) {
       if (e.statusCode == 400 || e.statusCode == 422) {
         try {
-          return await _request(
-            endpoint: endpoint,
-            apiKey: apiKey,
-            modelCode: config.modelCode,
-            systemPrompt: systemPrompt,
-            payload: payload,
-            limit: limit,
-            availableMedia: availableMedia,
-            useJsonSchema: false,
-          );
+          return await requestWithoutJsonSchema();
         } on _AiHttpException {
           throw AppApiException(
             code: 'ai_provider_request_failed',
@@ -108,6 +112,26 @@ class AiAssistantLlmClient {
         code: 'ai_provider_request_failed',
         messageKey: 'error.ai.providerRequestFailed',
       );
+    } on AppApiException catch (e) {
+      if (e.code == 'ai_provider_response_invalid') {
+        try {
+          return await requestWithoutJsonSchema();
+        } on _AiHttpException {
+          throw AppApiException(
+            code: 'ai_provider_request_failed',
+            messageKey: 'error.ai.providerRequestFailed',
+          );
+        } on AppApiException {
+          rethrow;
+        } catch (_) {
+          throw AppApiException(
+            code: 'ai_provider_request_failed',
+            messageKey: 'error.ai.providerRequestFailed',
+          );
+        }
+      }
+
+      rethrow;
     }
   }
 
