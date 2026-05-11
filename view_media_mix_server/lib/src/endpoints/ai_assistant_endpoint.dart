@@ -31,7 +31,7 @@ class AiAssistantEndpoint extends Endpoint {
     );
   }
 
-  Future<List<HomeMediaCardDto>> getSimilarMedia(
+  Future<AiSimilarMediaResponseDto> getSimilarMedia(
       Session session,
       String mediaId, {
         String? locale,

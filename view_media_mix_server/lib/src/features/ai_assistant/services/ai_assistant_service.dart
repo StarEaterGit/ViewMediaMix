@@ -759,8 +759,6 @@ class AiAssistantService {
       final itemId = item.id;
       if (itemId == null) return false;
 
-      // Catalog mode не должен предлагать медиа,
-      // которые уже есть в user_taste_media.
       if (excludedMediaIds.contains(itemId)) return false;
 
       final state = stateByMediaId[itemId];
@@ -1086,7 +1084,7 @@ class AiAssistantService {
     );
   }
 
-  Future<List<HomeMediaCardDto>> getSimilarMedia(
+  Future<AiSimilarMediaResponseDto> getSimilarMedia(
       Session session, {
         required String mediaId,
         String? localeOverride,
@@ -1105,12 +1103,24 @@ class AiAssistantService {
       {sourceId},
     );
 
-    if (sourceItems.isEmpty) return const [];
+    if (sourceItems.isEmpty) {
+      return _similarResponse(
+        items: const [],
+        usedMode: 'local',
+        fallbackNoticeCode: 'source_not_found',
+      );
+    }
 
     final source = sourceItems.first;
     final sourceTypeId = source.mediaTypeId;
 
-    if (sourceTypeId == null) return const [];
+    if (sourceTypeId == null) {
+      return _similarResponse(
+        items: const [],
+        usedMode: 'local',
+        fallbackNoticeCode: 'source_type_missing',
+      );
+    }
 
     final userContext = await _homeRepository.loadUserContext(session);
 
@@ -1127,7 +1137,13 @@ class AiAssistantService {
       bundle: sourceVisibilityBundle,
     );
 
-    if (!canViewSource) return const [];
+    if (!canViewSource) {
+      return _similarResponse(
+        items: const [],
+        usedMode: 'local',
+        fallbackNoticeCode: 'source_not_available',
+      );
+    }
 
     final config = await _repository.loadDefaultEnabledAiConfig(
       session,
@@ -1135,13 +1151,19 @@ class AiAssistantService {
     );
 
     if (config == null) {
-      return _loadSimilarFallbackCards(
+      final items = await _loadSimilarFallbackCards(
         session,
         userProfileId: userProfileId,
         source: source,
         sourceId: sourceId,
         sourceTypeId: sourceTypeId,
         localeCode: localeCode,
+      );
+
+      return _similarResponse(
+        items: items,
+        usedMode: 'local',
+        fallbackNoticeCode: 'ai_provider_missing',
       );
     }
 
@@ -1153,13 +1175,19 @@ class AiAssistantService {
     );
 
     if (sourceCards.isEmpty) {
-      return _loadSimilarFallbackCards(
+      final items = await _loadSimilarFallbackCards(
         session,
         userProfileId: userProfileId,
         source: source,
         sourceId: sourceId,
         sourceTypeId: sourceTypeId,
         localeCode: localeCode,
+      );
+
+      return _similarResponse(
+        items: items,
+        usedMode: 'local',
+        fallbackNoticeCode: 'source_card_missing',
       );
     }
 
@@ -1212,7 +1240,7 @@ class AiAssistantService {
 
         _writeSimilarTitleCache(cacheKey, aiTitles);
       } on AppApiException {
-        return _loadSimilarFallbackCards(
+        final items = await _loadSimilarFallbackCards(
           session,
           userProfileId: userProfileId,
           source: source,
@@ -1220,19 +1248,31 @@ class AiAssistantService {
           sourceTypeId: sourceTypeId,
           localeCode: localeCode,
         );
+
+        return _similarResponse(
+          items: items,
+          usedMode: 'local',
+          fallbackNoticeCode: 'ai_failed',
+        );
       }
     }
 
     final searchTitles = _buildSimilarTitleSearchQueries(aiTitles);
 
     if (searchTitles.isEmpty) {
-      return _loadSimilarFallbackCards(
+      final items = await _loadSimilarFallbackCards(
         session,
         userProfileId: userProfileId,
         source: source,
         sourceId: sourceId,
         sourceTypeId: sourceTypeId,
         localeCode: localeCode,
+      );
+
+      return _similarResponse(
+        items: items,
+        usedMode: 'local',
+        fallbackNoticeCode: 'ai_no_titles',
       );
     }
 
@@ -1293,7 +1333,7 @@ class AiAssistantService {
     }
 
     if (matched.isEmpty) {
-      return _loadSimilarFallbackCards(
+      final items = await _loadSimilarFallbackCards(
         session,
         userProfileId: userProfileId,
         source: source,
@@ -1301,13 +1341,36 @@ class AiAssistantService {
         sourceTypeId: sourceTypeId,
         localeCode: localeCode,
       );
+
+      return _similarResponse(
+        items: items,
+        usedMode: 'local',
+        fallbackNoticeCode: 'ai_no_matches',
+      );
     }
 
-    return _mapCards(
+    final items = await _mapCards(
       session,
       matched.take(_similarResultLimit).toList(),
       localeCode: localeCode,
       userProfileId: userProfileId,
+    );
+
+    return _similarResponse(
+      items: items,
+      usedMode: 'ai',
+    );
+  }
+
+  AiSimilarMediaResponseDto _similarResponse({
+    required List<HomeMediaCardDto> items,
+    required String usedMode,
+    String? fallbackNoticeCode,
+  }) {
+    return AiSimilarMediaResponseDto(
+      items: items,
+      usedMode: usedMode,
+      fallbackNoticeCode: fallbackNoticeCode,
     );
   }
 

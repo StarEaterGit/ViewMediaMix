@@ -596,6 +596,9 @@ class _MediaDetailPageState extends State<MediaDetailPage> {
                                       myRating: _effectiveMyRating(detail),
                                       similarStatus: state.similarStatus,
                                       similarItems: state.similarItems,
+                                      similarUsedMode: state.similarUsedMode,
+                                      similarFallbackNoticeCode:
+                                      state.similarFallbackNoticeCode,
                                       similarErrorMessage:
                                       state.similarErrorMessage,
                                       onSimilarRetry: () {
@@ -711,6 +714,8 @@ class _DetailContent extends StatelessWidget {
     required this.myRating,
     required this.similarStatus,
     required this.similarItems,
+    required this.similarUsedMode,
+    required this.similarFallbackNoticeCode,
     required this.similarErrorMessage,
     required this.onSimilarRetry,
     required this.onToggleDescription,
@@ -731,6 +736,8 @@ class _DetailContent extends StatelessWidget {
 
   final MediaDetailSimilarStatus similarStatus;
   final List<MediaCardVm> similarItems;
+  final String? similarUsedMode;
+  final String? similarFallbackNoticeCode;
   final String? similarErrorMessage;
   final VoidCallback onSimilarRetry;
 
@@ -944,6 +951,8 @@ class _DetailContent extends StatelessWidget {
           currentMediaId: previewVm.id,
           status: similarStatus,
           items: similarItems,
+          usedMode: similarUsedMode,
+          fallbackNoticeCode: similarFallbackNoticeCode,
           errorMessage: similarErrorMessage,
           onRetry: onSimilarRetry,
         ),
@@ -957,6 +966,8 @@ class _AiSimilarMediaSection extends StatelessWidget {
     required this.currentMediaId,
     required this.status,
     required this.items,
+    required this.usedMode,
+    required this.fallbackNoticeCode,
     required this.errorMessage,
     required this.onRetry,
   });
@@ -964,19 +975,33 @@ class _AiSimilarMediaSection extends StatelessWidget {
   final String currentMediaId;
   final MediaDetailSimilarStatus status;
   final List<MediaCardVm> items;
+  final String? usedMode;
+  final String? fallbackNoticeCode;
   final String? errorMessage;
   final VoidCallback onRetry;
 
+  bool get _isAiResult {
+    final normalizedMode = usedMode?.trim().toLowerCase();
+    final normalizedNotice = fallbackNoticeCode?.trim();
+
+    return normalizedMode == 'ai' &&
+        (normalizedNotice == null || normalizedNotice.isEmpty);
+  }
+
   String _title(BuildContext context) {
-    return Localizations.localeOf(context).languageCode == 'en'
-        ? 'Similar media AI'
-        : 'Похожие медиа AI';
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+
+    if (_isAiResult) {
+      return isEn ? 'AI picked similar media' : 'AI подобрал похожее';
+    }
+
+    return isEn ? 'Similar by genres' : 'Похожие по жанрам';
   }
 
   String _loadingText(BuildContext context) {
     return Localizations.localeOf(context).languageCode == 'en'
-        ? 'AI is looking for similar media...'
-        : 'AI ищет похожие медиа...';
+        ? 'Looking for similar media...'
+        : 'Ищем похожие медиа...';
   }
 
   String _errorText(BuildContext context) {
@@ -1017,6 +1042,10 @@ class _AiSimilarMediaSection extends StatelessWidget {
         );
 
       case MediaDetailSimilarStatus.failure:
+        final message = errorMessage?.trim().isNotEmpty == true
+            ? AppExceptionMapper.map(context, errorMessage!)
+            : _errorText(context);
+
         return _GlassPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1030,7 +1059,7 @@ class _AiSimilarMediaSection extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                _errorText(context),
+                message,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Colors.white.withOpacity(0.78),
                 ),
@@ -1052,7 +1081,7 @@ class _AiSimilarMediaSection extends StatelessWidget {
         return HomeSectionCarousel(
           title: _title(context),
           items: items,
-          pageStorageKey: 'ai_similar_$currentMediaId',
+          pageStorageKey: 'similar_$currentMediaId',
         );
     }
   }
@@ -1240,7 +1269,9 @@ class _MyRatingPanel extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          value == 0 ? context.l10n.mediaDetailMyRatingHint : _label(context, value),
+          value == 0
+              ? context.l10n.mediaDetailMyRatingHint
+              : _label(context, value),
           style: theme.textTheme.bodySmall?.copyWith(
             color: Colors.white.withOpacity(0.76),
           ),

@@ -18,7 +18,7 @@ import 'package:view_media_mix_client/src/protocol/ai/dto/ai_chat_response.dart'
     as _i4;
 import 'package:view_media_mix_client/src/protocol/ai/dto/ai_chat_request.dart'
     as _i5;
-import 'package:view_media_mix_client/src/protocol/shared/home_media_card_dto.dart'
+import 'package:view_media_mix_client/src/protocol/ai/dto/ai_similar_media_response_dto.dart'
     as _i6;
 import 'package:view_media_mix_client/src/protocol/ai/dto/save_ai_chat_result_request.dart'
     as _i7;
@@ -133,10 +133,10 @@ class EndpointAiAssistant extends _i1.EndpointRef {
     },
   );
 
-  _i2.Future<List<_i6.HomeMediaCardDto>> getSimilarMedia(
+  _i2.Future<_i6.AiSimilarMediaResponseDto> getSimilarMedia(
     String mediaId, {
     String? locale,
-  }) => caller.callServerEndpoint<List<_i6.HomeMediaCardDto>>(
+  }) => caller.callServerEndpoint<_i6.AiSimilarMediaResponseDto>(
     'aiAssistant',
     'getSimilarMedia',
     {

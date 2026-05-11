@@ -1,0 +1,6 @@
+class: AiSimilarMediaResponseDto
+immutable: true
+fields:
+  items: List<HomeMediaCardDto>
+  usedMode: String
+  fallbackNoticeCode: String?

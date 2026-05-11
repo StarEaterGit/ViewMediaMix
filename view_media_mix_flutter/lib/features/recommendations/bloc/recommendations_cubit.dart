@@ -20,6 +20,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
       state.copyWith(
         status: RecommendationsStatus.loading,
         errorMessage: null,
+        fallbackNoticeCode: null,
       ),
     );
 
@@ -34,6 +35,9 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
         state.copyWith(
           config: config,
           selectedAlgorithmCode: algorithmCode,
+          usedAlgorithmCode: algorithmCode,
+          errorMessage: null,
+          fallbackNoticeCode: null,
         ),
       );
 
@@ -46,6 +50,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
         state.copyWith(
           status: RecommendationsStatus.failure,
           errorMessage: e.toString(),
+          fallbackNoticeCode: null,
         ),
       );
     }
@@ -64,6 +69,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
             : RecommendationsStatus.loading,
         isRefreshingFeed: keepVisible,
         errorMessage: null,
+        fallbackNoticeCode: null,
       ),
     );
 
@@ -80,8 +86,11 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
       emit(
         state.copyWith(
           status: RecommendationsStatus.success,
-          items: result.$1,
-          nextOffset: result.$2,
+          items: result.items,
+          nextOffset: result.nextOffset,
+          clearNextOffset: result.nextOffset == null,
+          usedAlgorithmCode: result.usedAlgorithmCode,
+          fallbackNoticeCode: result.fallbackNoticeCode,
           isLoadingMore: false,
           isConsuming: false,
           isRefreshingFeed: false,
@@ -96,6 +105,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
           isConsuming: false,
           isRefreshingFeed: false,
           errorMessage: e.toString(),
+          fallbackNoticeCode: null,
         ),
       );
       rethrow;
@@ -117,6 +127,8 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
     emit(
       state.copyWith(
         selectedTypeCodes: next.toList()..sort(),
+        errorMessage: null,
+        fallbackNoticeCode: null,
       ),
     );
 
@@ -132,6 +144,8 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
     emit(
       state.copyWith(
         selectedTypeCodes: const [],
+        errorMessage: null,
+        fallbackNoticeCode: null,
       ),
     );
 
@@ -152,6 +166,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
       state.copyWith(
         isLoadingMore: true,
         errorMessage: null,
+        fallbackNoticeCode: null,
       ),
     );
 
@@ -167,10 +182,12 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
 
       emit(
         state.copyWith(
-          items: [...state.items, ...result.$1],
-          nextOffset: result.$2,
+          items: [...state.items, ...result.items],
+          nextOffset: result.nextOffset,
+          clearNextOffset: result.nextOffset == null,
           isLoadingMore: false,
           errorMessage: null,
+          fallbackNoticeCode: null,
         ),
       );
     } catch (e) {
@@ -178,6 +195,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
         state.copyWith(
           isLoadingMore: false,
           errorMessage: e.toString(),
+          fallbackNoticeCode: null,
         ),
       );
       rethrow;
@@ -194,6 +212,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
       state.copyWith(
         isConsuming: true,
         errorMessage: null,
+        fallbackNoticeCode: null,
       ),
     );
 
@@ -210,6 +229,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
           items: remaining,
           isConsuming: false,
           errorMessage: null,
+          fallbackNoticeCode: null,
         ),
       );
 
@@ -221,6 +241,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
         state.copyWith(
           isConsuming: false,
           errorMessage: e.toString(),
+          fallbackNoticeCode: null,
         ),
       );
       rethrow;
@@ -238,6 +259,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
       state.copyWith(
         isConsuming: true,
         errorMessage: null,
+        fallbackNoticeCode: null,
       ),
     );
 
@@ -255,6 +277,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
           items: remaining,
           isConsuming: false,
           errorMessage: null,
+          fallbackNoticeCode: null,
         ),
       );
 
@@ -266,11 +289,13 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
         state.copyWith(
           isConsuming: false,
           errorMessage: e.toString(),
+          fallbackNoticeCode: null,
         ),
       );
       rethrow;
     }
   }
+
   Future<void> setTypes({
     required String localeCode,
     required List<String> typeCodes,
@@ -289,6 +314,8 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
     emit(
       state.copyWith(
         selectedTypeCodes: normalized,
+        errorMessage: null,
+        fallbackNoticeCode: null,
       ),
     );
 
@@ -312,6 +339,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
 
     return true;
   }
+
   Future<void> clearAll({
     required String localeCode,
   }) async {
@@ -321,6 +349,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
       state.copyWith(
         isClearing: true,
         errorMessage: null,
+        fallbackNoticeCode: null,
       ),
     );
 
@@ -330,6 +359,8 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
       emit(
         state.copyWith(
           isClearing: false,
+          errorMessage: null,
+          fallbackNoticeCode: null,
         ),
       );
 
@@ -342,6 +373,7 @@ class RecommendationsCubit extends Cubit<RecommendationsState> {
         state.copyWith(
           isClearing: false,
           errorMessage: e.toString(),
+          fallbackNoticeCode: null,
         ),
       );
       rethrow;

@@ -213,7 +213,6 @@ class _MediaCardBody extends StatelessWidget {
         fallback: item.isFavorite,
       ),
     );
-
     final filledStars = item.rating.round().clamp(0, 5);
 
     return BlocBuilder<MediaActionsCubit, MediaActionsState>(

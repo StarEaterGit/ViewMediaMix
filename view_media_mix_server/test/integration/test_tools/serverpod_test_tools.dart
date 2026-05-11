@@ -21,7 +21,7 @@ import 'package:view_media_mix_server/src/generated/ai/dto/ai_chat_response.dart
     as _i5;
 import 'package:view_media_mix_server/src/generated/ai/dto/ai_chat_request.dart'
     as _i6;
-import 'package:view_media_mix_server/src/generated/shared/home_media_card_dto.dart'
+import 'package:view_media_mix_server/src/generated/ai/dto/ai_similar_media_response_dto.dart'
     as _i7;
 import 'package:view_media_mix_server/src/generated/ai/dto/save_ai_chat_result_request.dart'
     as _i8;
@@ -419,7 +419,7 @@ class _AiAssistantEndpoint {
     });
   }
 
-  _i3.Future<List<_i7.HomeMediaCardDto>> getSimilarMedia(
+  _i3.Future<_i7.AiSimilarMediaResponseDto> getSimilarMedia(
     _i1.TestSessionBuilder sessionBuilder,
     String mediaId, {
     String? locale,
@@ -446,7 +446,7 @@ class _AiAssistantEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _i3.Future<List<_i7.HomeMediaCardDto>>);
+                as _i3.Future<_i7.AiSimilarMediaResponseDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

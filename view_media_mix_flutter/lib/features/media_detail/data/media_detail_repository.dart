@@ -50,29 +50,33 @@ class MediaDetailRepository {
     );
   }
 
-  Future<List<MediaCardVm>> fetchAiSimilarMedia({
+  Future<MediaDetailSimilarVm> fetchAiSimilarMedia({
     required String mediaId,
     required String localeCode,
   }) async {
-    final items = await _clientFactory.client.aiAssistant.getSimilarMedia(
+    final dto = await _clientFactory.client.aiAssistant.getSimilarMedia(
       mediaId,
       locale: localeCode,
     );
 
-    return items
-        .map(
-          (dto) => MediaCardVm(
-        id: dto.id,
-        mediaTypeCode: dto.mediaTypeCode,
-        title: dto.title,
-        imageUrl: dto.imageUrl,
-        trailerUrl: dto.trailerUrl,
-        rating: dto.rating,
-        genres: dto.genres,
-        isFavorite: dto.isFavorite,
-      ),
-    )
-        .toList();
+    return MediaDetailSimilarVm(
+      items: dto.items
+          .map(
+            (item) => MediaCardVm(
+          id: item.id,
+          mediaTypeCode: item.mediaTypeCode,
+          title: item.title,
+          imageUrl: item.imageUrl,
+          trailerUrl: item.trailerUrl,
+          rating: item.rating,
+          genres: item.genres,
+          isFavorite: item.isFavorite,
+        ),
+      )
+          .toList(),
+      usedMode: dto.usedMode,
+      fallbackNoticeCode: dto.fallbackNoticeCode,
+    );
   }
 
   Future<void> markOpened(String mediaId) {

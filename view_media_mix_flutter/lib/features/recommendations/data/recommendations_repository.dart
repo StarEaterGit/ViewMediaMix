@@ -3,6 +3,20 @@ import 'package:view_media_mix_client/view_media_mix_client.dart';
 import '../../../core/client/serverpod_client_factory.dart';
 import '../domain/recommendation_models.dart';
 
+class RecommendationFeedResultVm {
+  const RecommendationFeedResultVm({
+    required this.items,
+    required this.nextOffset,
+    required this.usedAlgorithmCode,
+    required this.fallbackNoticeCode,
+  });
+
+  final List<RecommendationItemVm> items;
+  final int? nextOffset;
+  final String usedAlgorithmCode;
+  final String? fallbackNoticeCode;
+}
+
 class RecommendationsRepository {
   RecommendationsRepository(this._clientFactory);
 
@@ -38,7 +52,7 @@ class RecommendationsRepository {
     );
   }
 
-  Future<(List<RecommendationItemVm>, int?)> fetchFeed({
+  Future<RecommendationFeedResultVm> fetchFeed({
     required String localeCode,
     required String algorithmCode,
     required List<String> mediaTypeCodes,
@@ -57,24 +71,26 @@ class RecommendationsRepository {
       locale: localeCode,
     );
 
-    return (
-    dto.items
-        .map(
-          (e) => RecommendationItemVm(
-        recommendationId: e.recommendationId,
-        mediaId: e.mediaId,
-        mediaTypeCode: e.mediaTypeCode,
-        title: e.title,
-        imageUrl: e.imageUrl,
-        trailerUrl: e.trailerUrl,
-        rating: e.rating,
-        genres: e.genres,
-        isFavorite: e.isFavorite,
-        reasonCode: e.reasonCode,
-      ),
-    )
-        .toList(),
-    dto.nextOffset,
+    return RecommendationFeedResultVm(
+      items: dto.items
+          .map(
+            (e) => RecommendationItemVm(
+          recommendationId: e.recommendationId,
+          mediaId: e.mediaId,
+          mediaTypeCode: e.mediaTypeCode,
+          title: e.title,
+          imageUrl: e.imageUrl,
+          trailerUrl: e.trailerUrl,
+          rating: e.rating,
+          genres: e.genres,
+          isFavorite: e.isFavorite,
+          reasonCode: e.reasonCode,
+        ),
+      )
+          .toList(),
+      nextOffset: dto.nextOffset,
+      usedAlgorithmCode: dto.usedAlgorithmCode,
+      fallbackNoticeCode: dto.fallbackNoticeCode,
     );
   }
 

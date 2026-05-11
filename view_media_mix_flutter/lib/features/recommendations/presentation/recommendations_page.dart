@@ -103,6 +103,38 @@ class _RecommendationsPageState extends State<RecommendationsPage>
     }
   }
 
+  void _showFallbackSnackBar(
+      BuildContext context,
+      RecommendationsState state,
+      ) {
+    final message = _fallbackNoticeText(
+      context,
+      state.fallbackNoticeCode,
+    );
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 4),
+          content: Row(
+            children: [
+              const Icon(
+                Icons.info_outline_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(message),
+              ),
+            ],
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -132,6 +164,12 @@ class _RecommendationsPageState extends State<RecommendationsPage>
                 SnackBar(content: Text(message)),
               );
             },
+          ),
+          BlocListener<RecommendationsCubit, RecommendationsState>(
+            listenWhen: (previous, current) =>
+            previous.fallbackNoticeCode != current.fallbackNoticeCode &&
+                current.fallbackNoticeCode != null,
+            listener: _showFallbackSnackBar,
           ),
         ],
         child: BlocBuilder<RecommendationsCubit, RecommendationsState>(
@@ -166,14 +204,18 @@ class _RecommendationsPageState extends State<RecommendationsPage>
                             : _RecommendationsContent(
                           state: state,
                           onOpenTypes: () => _openTypesSheet(state),
-                          onDismissCurrent: () => _cubit
-                              .dismissCurrent(localeCode: _localeCode),
-                          onRateCurrent: (score) => _cubit.rateCurrent(
+                          onDismissCurrent: () =>
+                              _cubit.dismissCurrent(
+                                localeCode: _localeCode,
+                              ),
+                          onRateCurrent: (score) =>
+                              _cubit.rateCurrent(
+                                localeCode: _localeCode,
+                                score: score,
+                              ),
+                          onNeedMore: () => _cubit.loadMore(
                             localeCode: _localeCode,
-                            score: score,
                           ),
-                          onNeedMore: () =>
-                              _cubit.loadMore(localeCode: _localeCode),
                         ),
                       ),
                     ),
@@ -290,6 +332,12 @@ class _RecommendationsContent extends StatelessWidget {
           selectedTypeCodes: state.selectedTypeCodes,
           onOpen: onOpenTypes,
         ),
+        if (state.isFallbackToPopular) ...[
+          const SizedBox(height: AppSpacing.md),
+          _FallbackNoticeBanner(
+            noticeCode: state.fallbackNoticeCode,
+          ),
+        ],
         const SizedBox(height: AppSpacing.xl),
         Expanded(
           child: currentItem == null
@@ -312,8 +360,8 @@ class _RecommendationsContent extends StatelessWidget {
                         children: [
                           _RecommendationGestureCard(
                             item: currentItem,
-                            isBusy:
-                            state.isConsuming || state.isRefreshingFeed,
+                            isBusy: state.isConsuming ||
+                                state.isRefreshingFeed,
                             onDismiss: () async {
                               await onDismissCurrent();
 
@@ -359,6 +407,56 @@ class _RecommendationsContent extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _FallbackNoticeBanner extends StatelessWidget {
+  const _FallbackNoticeBanner({
+    required this.noticeCode,
+  });
+
+  final String? noticeCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isLight
+            ? theme.colorScheme.primary.withOpacity(0.08)
+            : theme.colorScheme.primary.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(
+          color: theme.colorScheme.primary.withOpacity(0.20),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.auto_awesome_motion_rounded,
+              color: theme.colorScheme.primary,
+              size: 22,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _fallbackNoticeText(context, noticeCode),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -411,12 +509,6 @@ class _RecommendationTypesCard extends StatelessWidget {
               style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
-            //const SizedBox(height: 6),
-            // Text(
-            //   context.l10n.recommendationTypesSubtitle,
-            //   style: theme.textTheme.bodyMedium,
-            //   textAlign: TextAlign.center,
-            // ),
             const SizedBox(height: 14),
             Wrap(
               alignment: WrapAlignment.center,
@@ -906,7 +998,12 @@ class _RecommendationGestureCardState extends State<_RecommendationGestureCard> 
   }
 
   String _reasonLabel(BuildContext context, String? code) {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+
     switch (code) {
+      case 'ai_pick':
+      case 'ai':
+        return isEn ? 'AI pick' : 'AI подборка';
       case 'new':
         return context.l10n.recommendationReasonNew;
       case 'high_rated':
@@ -932,9 +1029,8 @@ class _RecommendationGestureCardState extends State<_RecommendationGestureCard> 
           onPanEnd: (_) => _handlePanEnd(constraints),
           onPanCancel: _reset,
           child: AnimatedContainer(
-            duration: _isDragging
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
+            duration:
+            _isDragging ? Duration.zero : const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
             transform: Matrix4.identity()
               ..translate(_offset.dx, _offset.dy)
@@ -997,8 +1093,7 @@ class _RecommendationGestureCardState extends State<_RecommendationGestureCard> 
                       child: IgnorePointer(
                         child: AnimatedOpacity(
                           duration: const Duration(milliseconds: 120),
-                          opacity:
-                          _axis == _GestureAxis.horizontal &&
+                          opacity: _axis == _GestureAxis.horizontal &&
                               horizontalProgress > 0
                               ? horizontalProgress
                               : 0,
@@ -1033,8 +1128,7 @@ class _RecommendationGestureCardState extends State<_RecommendationGestureCard> 
                       child: IgnorePointer(
                         child: AnimatedOpacity(
                           duration: const Duration(milliseconds: 120),
-                          opacity:
-                          _axis == _GestureAxis.vertical &&
+                          opacity: _axis == _GestureAxis.vertical &&
                               verticalProgress > 0
                               ? verticalProgress
                               : 0,
@@ -1148,5 +1242,31 @@ class _RecommendationGestureCardState extends State<_RecommendationGestureCard> 
         );
       },
     );
+  }
+}
+
+String _fallbackNoticeText(BuildContext context, String? code) {
+  final isEn = Localizations.localeOf(context).languageCode == 'en';
+
+  switch (code) {
+    case 'ai_provider_missing_fallback_popular':
+      return isEn
+          ? 'AI provider is not configured now, so I switched recommendations to Popular.'
+          : 'AI-провайдер сейчас не настроен, поэтому рекомендации переключены на популярное.';
+    case 'ai_provider_failed_fallback_popular':
+    case 'ai_request_failed_fallback_popular':
+    case 'ai_failed_fallback_popular':
+      return isEn
+          ? 'AI recommendations are temporarily unavailable, so I am showing Popular instead.'
+          : 'AI-рекомендации временно недоступны, поэтому я показываю популярное.';
+    case 'ai_no_matches_fallback_popular':
+    case 'ai_empty_fallback_popular':
+      return isEn
+          ? 'AI could not find matching catalog items, so I switched to Popular.'
+          : 'AI не нашёл подходящие совпадения в каталоге, поэтому я переключил подборку на популярное.';
+    default:
+      return isEn
+          ? 'AI picks are unavailable right now, so I am showing Popular instead.'
+          : 'AI-подборка сейчас недоступна, поэтому я показываю популярное.';
   }
 }

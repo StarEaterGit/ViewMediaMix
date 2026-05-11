@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../home/domain/home_models.dart';
+
 class MediaDetailExternalLinkVm extends Equatable {
   const MediaDetailExternalLinkVm({
     required this.providerCode,
@@ -86,5 +88,37 @@ class MediaDetailVm extends Equatable {
     isFavorite,
     myRating,
     externalLinks,
+  ];
+}
+
+class MediaDetailSimilarVm extends Equatable {
+  const MediaDetailSimilarVm({
+    required this.items,
+    required this.usedMode,
+    this.fallbackNoticeCode,
+  });
+
+  final List<MediaCardVm> items;
+
+  /// Возможные значения с backend:
+  /// - ai
+  /// - fallback
+  final String usedMode;
+
+  /// Например:
+  /// - ai_provider_missing
+  /// - ai_provider_failed
+  /// - ai_no_titles
+  /// - ai_no_matches
+  final String? fallbackNoticeCode;
+
+  bool get isAi => usedMode == 'ai';
+  bool get isFallback => usedMode != 'ai';
+
+  @override
+  List<Object?> get props => [
+    items,
+    usedMode,
+    fallbackNoticeCode,
   ];
 }

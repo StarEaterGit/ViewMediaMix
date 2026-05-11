@@ -4,3 +4,5 @@ fields:
   batchId: String?
   items: List<RecommendationCardDto>
   nextOffset: int?
+  usedAlgorithmCode: String
+  fallbackNoticeCode: String?

@@ -24,6 +24,8 @@ class MediaDetailState extends Equatable {
     this.detail,
     this.errorMessage,
     this.similarItems = const [],
+    this.similarUsedMode = 'fallback',
+    this.similarFallbackNoticeCode,
     this.similarErrorMessage,
   });
 
@@ -40,7 +42,25 @@ class MediaDetailState extends Equatable {
   final String? errorMessage;
 
   final List<MediaCardVm> similarItems;
+
+  /// Возможные значения:
+  /// - ai
+  /// - fallback
+  final String similarUsedMode;
+
+  /// Причина fallback, если backend её вернул.
+  ///
+  /// Например:
+  /// - ai_provider_missing
+  /// - ai_provider_failed
+  /// - ai_no_titles
+  /// - ai_no_matches
+  final String? similarFallbackNoticeCode;
+
   final String? similarErrorMessage;
+
+  bool get isSimilarAi => similarUsedMode == 'ai';
+  bool get isSimilarFallback => similarUsedMode != 'ai';
 
   MediaDetailState copyWith({
     MediaDetailStatus? status,
@@ -48,6 +68,9 @@ class MediaDetailState extends Equatable {
     MediaDetailVm? detail,
     String? errorMessage,
     List<MediaCardVm>? similarItems,
+    String? similarUsedMode,
+    String? similarFallbackNoticeCode,
+    bool clearSimilarFallbackNoticeCode = false,
     String? similarErrorMessage,
   }) {
     return MediaDetailState(
@@ -56,6 +79,10 @@ class MediaDetailState extends Equatable {
       detail: detail ?? this.detail,
       errorMessage: errorMessage,
       similarItems: similarItems ?? this.similarItems,
+      similarUsedMode: similarUsedMode ?? this.similarUsedMode,
+      similarFallbackNoticeCode: clearSimilarFallbackNoticeCode
+          ? null
+          : similarFallbackNoticeCode ?? this.similarFallbackNoticeCode,
       similarErrorMessage: similarErrorMessage,
     );
   }
@@ -67,6 +94,8 @@ class MediaDetailState extends Equatable {
     detail,
     errorMessage,
     similarItems,
+    similarUsedMode,
+    similarFallbackNoticeCode,
     similarErrorMessage,
   ];
 }

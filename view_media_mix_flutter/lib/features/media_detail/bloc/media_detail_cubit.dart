@@ -57,12 +57,14 @@ class MediaDetailCubit extends Cubit<MediaDetailState> {
       state.copyWith(
         similarStatus: MediaDetailSimilarStatus.loading,
         similarItems: const [],
+        similarUsedMode: 'fallback',
+        clearSimilarFallbackNoticeCode: true,
         similarErrorMessage: null,
       ),
     );
 
     try {
-      final items = await _repository.fetchAiSimilarMedia(
+      final result = await _repository.fetchAiSimilarMedia(
         mediaId: mediaId,
         localeCode: localeCode,
       );
@@ -70,7 +72,9 @@ class MediaDetailCubit extends Cubit<MediaDetailState> {
       emit(
         state.copyWith(
           similarStatus: MediaDetailSimilarStatus.success,
-          similarItems: items,
+          similarItems: result.items,
+          similarUsedMode: result.usedMode,
+          similarFallbackNoticeCode: result.fallbackNoticeCode,
           similarErrorMessage: null,
         ),
       );
@@ -79,6 +83,8 @@ class MediaDetailCubit extends Cubit<MediaDetailState> {
         state.copyWith(
           similarStatus: MediaDetailSimilarStatus.failure,
           similarItems: const [],
+          similarUsedMode: 'fallback',
+          clearSimilarFallbackNoticeCode: true,
           similarErrorMessage: e.toString(),
         ),
       );

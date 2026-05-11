@@ -35,6 +35,15 @@ class RecommendationService {
   static const _aiTitleLimit = 20;
   static const _aiMatchedLimit = 5;
 
+  static const _aiFallbackProviderMissing =
+      'ai_provider_missing_fallback_popular';
+
+  static const _aiFallbackProviderFailed =
+      'ai_provider_failed_fallback_popular';
+
+  static const _aiFallbackNoMatches =
+      'ai_no_matches_fallback_popular';
+
   final RecommendationRepository _repository;
   final HomeFeedRepository _homeRepository;
   final MediaVisibilityPolicy _visibilityPolicy;
@@ -134,6 +143,8 @@ class RecommendationService {
         .toSet();
 
     RecommendationBatch? batch;
+    String? fallbackNoticeCode;
+    String? usedAlgorithmCode;
 
     if (!input.refresh) {
       batch = await _repository.loadLatestBatch(
@@ -142,27 +153,53 @@ class RecommendationService {
         algorithm: strategy.code,
         algorithmVersion: strategy.version,
       );
+
+      if (batch != null) {
+        usedAlgorithmCode = batch.algorithm;
+      }
     }
 
     if (batch == null || batch.id == null) {
-      batch = strategy.code == 'ai_picks_v1'
-          ? await _generateAiBatch(
-        session,
-        profile: profile,
-        userContext: userContext,
-        strategy: strategy,
-        activeTypes: activeTypes,
-        activeTypeIds: activeTypeIds,
-        locale: locale,
-      )
-          : await _generatePopularBatch(
-        session,
-        profile: profile,
-        userContext: userContext,
-        strategy: strategy,
-        activeTypeIds: activeTypeIds,
+      if (strategy.code == 'ai_picks_v1') {
+        final generated = await _generateAiBatch(
+          session,
+          profile: profile,
+          userContext: userContext,
+          strategy: strategy,
+          activeTypes: activeTypes,
+          activeTypeIds: activeTypeIds,
+          locale: locale,
+        );
+
+        batch = generated.batch;
+        usedAlgorithmCode = generated.usedAlgorithmCode;
+        fallbackNoticeCode = generated.fallbackNoticeCode;
+      } else {
+        batch = await _generatePopularBatch(
+          session,
+          profile: profile,
+          userContext: userContext,
+          strategy: strategy,
+          activeTypeIds: activeTypeIds,
+        );
+
+        usedAlgorithmCode = batch.algorithm;
+      }
+    }
+
+    final batchId = batch.id;
+
+    if (batchId == null) {
+      return RecommendationFeedDto(
+        batchId: null,
+        items: const [],
+        nextOffset: null,
+        usedAlgorithmCode: usedAlgorithmCode ?? strategy.code,
+        fallbackNoticeCode: fallbackNoticeCode,
       );
     }
+
+    usedAlgorithmCode ??= batch.algorithm;
 
     final ratedMediaIds = await _repository.loadRatedMediaIds(
       session,
@@ -180,7 +217,7 @@ class RecommendationService {
     );
 
     final limit = input.limit.clamp(1, 10).toInt();
-    final totalRows = await _repository.countBatchRows(session, batch.id!);
+    final totalRows = await _repository.countBatchRows(session, batchId);
 
     final collectedRows = <UserRecommendation>[];
     final collectedMedia = <MediaItem>[];
@@ -190,7 +227,7 @@ class RecommendationService {
     while (collectedRows.length < limit && scanOffset < totalRows) {
       final rows = await _repository.loadBatchRows(
         session,
-        batchId: batch.id!,
+        batchId: batchId,
         offset: scanOffset,
         limit: _scanChunk,
       );
@@ -256,9 +293,11 @@ class RecommendationService {
 
     if (collectedRows.isEmpty) {
       return RecommendationFeedDto(
-        batchId: batch.id.toString(),
+        batchId: batchId.toString(),
         items: const [],
         nextOffset: nextOffset,
+        usedAlgorithmCode: usedAlgorithmCode,
+        fallbackNoticeCode: fallbackNoticeCode,
       );
     }
 
@@ -284,9 +323,11 @@ class RecommendationService {
     }
 
     return RecommendationFeedDto(
-      batchId: batch.id.toString(),
+      batchId: batchId.toString(),
       items: items,
       nextOffset: nextOffset,
+      usedAlgorithmCode: usedAlgorithmCode,
+      fallbackNoticeCode: fallbackNoticeCode,
     );
   }
 
@@ -441,7 +482,7 @@ class RecommendationService {
     );
   }
 
-  Future<RecommendationBatch> _generateAiBatch(
+  Future<_GeneratedRecommendationBatch> _generateAiBatch(
       Session session, {
         required UserProfileExtra profile,
         required HomeUserContext userContext,
@@ -458,11 +499,17 @@ class RecommendationService {
     );
 
     if (visible.isEmpty) {
-      return _saveBatch(
+      final batch = await _saveBatch(
         session,
         profile: profile,
         strategy: strategy,
         entries: const [],
+      );
+
+      return _GeneratedRecommendationBatch(
+        batch: batch,
+        usedAlgorithmCode: strategy.code,
+        fallbackNoticeCode: null,
       );
     }
 
@@ -477,6 +524,7 @@ class RecommendationService {
         profile: profile,
         strategy: strategy,
         visible: visible,
+        fallbackNoticeCode: _aiFallbackProviderMissing,
       );
     }
 
@@ -552,7 +600,19 @@ class RecommendationService {
       });
     }
 
-    final secretJson = _cipher.decryptJson(config.encryptedSecretJson);
+    late final Map<String, String> secretJson;
+
+    try {
+      secretJson = _cipher.decryptJson(config.encryptedSecretJson);
+    } catch (_) {
+      return _generateAiFallbackPopularBatch(
+        session,
+        profile: profile,
+        strategy: strategy,
+        visible: visible,
+        fallbackNoticeCode: _aiFallbackProviderFailed,
+      );
+    }
 
     late final List<String> aiTitles;
 
@@ -572,6 +632,7 @@ class RecommendationService {
         profile: profile,
         strategy: strategy,
         visible: visible,
+        fallbackNoticeCode: _aiFallbackProviderFailed,
       );
     } catch (_) {
       return _generateAiFallbackPopularBatch(
@@ -579,6 +640,7 @@ class RecommendationService {
         profile: profile,
         strategy: strategy,
         visible: visible,
+        fallbackNoticeCode: _aiFallbackProviderFailed,
       );
     }
 
@@ -588,6 +650,7 @@ class RecommendationService {
         profile: profile,
         strategy: strategy,
         visible: visible,
+        fallbackNoticeCode: _aiFallbackNoMatches,
       );
     }
 
@@ -609,6 +672,7 @@ class RecommendationService {
         profile: profile,
         strategy: strategy,
         visible: visible,
+        fallbackNoticeCode: _aiFallbackNoMatches,
       );
     }
 
@@ -624,19 +688,26 @@ class RecommendationService {
       );
     }
 
-    return _saveBatch(
+    final batch = await _saveBatch(
       session,
       profile: profile,
       strategy: strategy,
       entries: entries,
     );
+
+    return _GeneratedRecommendationBatch(
+      batch: batch,
+      usedAlgorithmCode: strategy.code,
+      fallbackNoticeCode: null,
+    );
   }
 
-  Future<RecommendationBatch> _generateAiFallbackPopularBatch(
+  Future<_GeneratedRecommendationBatch> _generateAiFallbackPopularBatch(
       Session session, {
         required UserProfileExtra profile,
         required RecommendationStrategy strategy,
         required List<MediaItem> visible,
+        required String fallbackNoticeCode,
       }) async {
     final fallbackStrategy = _strategyRegistry.resolve('popular_v1');
 
@@ -645,7 +716,7 @@ class RecommendationService {
       candidates: visible,
     );
 
-    return _saveBatch(
+    final batch = await _saveBatch(
       session,
       profile: profile,
       strategy: strategy,
@@ -659,6 +730,12 @@ class RecommendationService {
         ),
       )
           .toList(),
+    );
+
+    return _GeneratedRecommendationBatch(
+      batch: batch,
+      usedAlgorithmCode: fallbackStrategy.code,
+      fallbackNoticeCode: fallbackNoticeCode,
     );
   }
 
@@ -862,6 +939,11 @@ class RecommendationService {
     required List<MediaItem> candidates,
     required Map<UuidValue, Set<String>> titlesByMediaId,
   }) {
+    final candidateById = {
+      for (final item in candidates)
+        if (item.id != null) item.id!: item,
+    };
+
     final candidateByNormalizedTitle = <String, MediaItem>{};
     final normalizedTitlesByItem = <UuidValue, Set<String>>{};
 
@@ -915,10 +997,7 @@ class RecommendationService {
         for (final candidateTitle in entry.value) {
           if (candidateTitle.contains(normalized) ||
               normalized.contains(candidateTitle)) {
-            fuzzy = candidates.firstWhere(
-                  (candidate) => candidate.id == entry.key,
-              orElse: () => candidates.first,
-            );
+            fuzzy = candidateById[entry.key];
             break;
           }
         }
@@ -1114,6 +1193,18 @@ class RecommendationService {
       );
     }
   }
+}
+
+class _GeneratedRecommendationBatch {
+  const _GeneratedRecommendationBatch({
+    required this.batch,
+    required this.usedAlgorithmCode,
+    required this.fallbackNoticeCode,
+  });
+
+  final RecommendationBatch batch;
+  final String usedAlgorithmCode;
+  final String? fallbackNoticeCode;
 }
 
 class _RecommendationRowSeed {

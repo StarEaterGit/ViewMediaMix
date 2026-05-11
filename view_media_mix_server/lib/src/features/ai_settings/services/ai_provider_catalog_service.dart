@@ -21,21 +21,21 @@ class AiProviderCatalogService {
         code: 'openrouter',
         title: 'OpenRouter',
         supportedModels: const [
-          'inclusionai/ling-2.6-1t:free',
+          'openrouter/owl-alpha',
 
-          'mistralai/mistral-7b-instruct:free',
+          'inclusionai/ring-2.6-1t:free',
 
-          'meta-llama/llama-3-8b-instruct:free',
+          'nvidia/nemotron-3-super-120b-a12b:free',
 
-          'google/gemma-7b-it:free',
+          'nvidia/nemotron-3-nano-30b-a3b:free',
 
-          'nousresearch/nous-hermes-2-mixtral-8x7b-dpo:free',
+          'poolside/laguna-xs.2:free',
 
-          'openchat/openchat-7b:free',
+          'poolside/laguna-m.1:free',
 
-          'huggingfaceh4/zephyr-7b-beta:free',
+          'openai/gpt-oss-120b:free',
         ],
-        defaultModel: 'inclusionai/ling-2.6-1t:free',
+        defaultModel: 'poolside/laguna-xs.2:free',
         fields: const [
           AiProviderFieldDescriptor(
             key: 'apiKey',
